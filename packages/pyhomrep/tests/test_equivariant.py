@@ -1,6 +1,6 @@
 import pytest
 from pycombtop import PermutationAction, SimplicialComplex, SimplicialMap
-from pyhomrep import EquivariantHomology, IntegralEquivariantHomology
+from pyhomrep import EquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
 
@@ -17,6 +17,12 @@ RP2_FACETS = [
     {3, 4, 5},
     {3, 4, 6},
 ]
+
+
+def _integral_equivariant_homology(*args, **kwargs):
+    from pyhomrep.integral_equivariant import IntegralEquivariantHomology
+
+    return _integral_equivariant_homology(*args, **kwargs)
 
 
 def tetrahedron_boundary():
