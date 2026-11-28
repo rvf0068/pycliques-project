@@ -1,7 +1,7 @@
 """Tests for exact integral homology actions."""
 
-import pytest
 from pycombtop import PermutationAction, SimplicialComplex
+import pytest
 from sympy import Matrix
 from sympy.combinatorics import Permutation
 
