@@ -247,7 +247,9 @@ def _integer_boundary_matrix(
     }
     entries = {
         (row, column): value
-        for column, boundary in enumerate(_boundary_columns(upper_basis, lower_positions))
+        for column, boundary in enumerate(
+            _boundary_columns(upper_basis, lower_positions)
+        )
         for row, value in boundary.items()
     }
     return SparseMatrix(len(lower_basis), len(upper_basis), entries)
