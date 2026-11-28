@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Hashable
 
+from pycombtop.homology_backend import DEFAULT_MAX_FACES
 from pycombtop import (
     IntegralHomologyMapResult,
     PermutationAction,
@@ -62,7 +63,7 @@ class IntegralEquivariantHomology:
         *,
         reduced: bool = False,
         relative_to: SimplicialComplex | None = None,
-        max_faces: int = 1_000_000,
+        max_faces: int = DEFAULT_MAX_FACES,
         max_boundary_entries: int = 250_000,
     ) -> None:
         if not isinstance(complex_, SimplicialComplex):
