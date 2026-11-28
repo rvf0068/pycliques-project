@@ -76,16 +76,17 @@ def test_integral_equivariant_homology_validates_action_and_element():
     with pytest.raises(ValueError, match="preserve the simplicial complex"):
         IntegralEquivariantHomology(path, invalid)
 
-    interval = SimplicialComplex({0, 1}, [{0, 1}])
-    action = PermutationAction((0, 1), [Permutation([1, 0])])
-    homology = IntegralEquivariantHomology(interval, action)
+    discrete = SimplicialComplex({0, 1, 2}, [{0}, {1}, {2}])
+    action = PermutationAction((0, 1, 2), [Permutation([1, 0, 2])])
+    homology = IntegralEquivariantHomology(discrete, action)
+    transposition = Permutation([1, 0, 2])
 
     with pytest.raises(ValueError, match="not in the acting group"):
-        homology.induced_map(Permutation([0, 1]), 0)
+        homology.induced_map(Permutation([1, 2, 0]), 0)
     with pytest.raises(ValueError, match="degree must be"):
-        homology.induced_map(Permutation([1, 0]), -1)
+        homology.induced_map(transposition, -1)
     with pytest.raises(ValueError, match="degree must be"):
-        homology.induced_map(Permutation([1, 0]), True)
+        homology.induced_map(transposition, True)
 
 
 def test_integral_equivariant_homology_validates_relative_subcomplex():
