@@ -9,8 +9,6 @@ from pycombtop import (
     SimplicialMap,
     induced_integral_homology_map,
 )
-from sympy import Matrix
-
 
 RP2_FACETS = [
     {1, 2, 3},
@@ -41,7 +39,7 @@ def test_identity_induces_identity_on_projective_plane_torsion():
     assert induced.target_torsion_invariants == (2,)
     assert induced.source_betti_number == 0
     assert induced.target_betti_number == 0
-    assert induced.matrix == Matrix([[1]])
+    assert induced.matrix.tolist() == [[1]]
 
 
 def test_relative_interval_reflection_induces_minus_identity():
@@ -60,7 +58,7 @@ def test_relative_interval_reflection_induces_minus_identity():
     assert induced.source_torsion_invariants == ()
     assert induced.target_betti_number == 1
     assert induced.target_torsion_invariants == ()
-    assert induced.matrix == Matrix([[-1]])
+    assert induced.matrix.tolist() == [[-1]]
 
 
 def test_map_to_point_kills_projective_plane_torsion_in_degree_one():
