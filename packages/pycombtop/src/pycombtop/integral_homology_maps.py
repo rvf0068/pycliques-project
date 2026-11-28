@@ -10,7 +10,6 @@ from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 
 import sympy
-from sympy import Matrix, SparseMatrix
 
 from .homology import (
     DEFAULT_MAX_FACES,
@@ -42,7 +41,7 @@ class IntegralHomologyMapResult:
     source_torsion_invariants: tuple[int, ...]
     target_betti_number: int
     target_torsion_invariants: tuple[int, ...]
-    matrix: Matrix
+    matrix: sympy.Matrix
 
 
 def _boundary_matrix(
@@ -51,7 +50,7 @@ def _boundary_matrix(
     *,
     reduced: bool,
     relative_to: SimplicialComplex | None,
-) -> SparseMatrix:
+) -> sympy.SparseMatrix:
     """Build the boundary in a chain basis, including reduced augmentation."""
     if degree == 0:
         has_augmentation = reduced and (
@@ -63,13 +62,13 @@ def _boundary_matrix(
             if has_augmentation
             else {}
         )
-        return SparseMatrix(zero_rows, len(basis.get(0, ())), entries)
+        return sympy.SparseMatrix(zero_rows, len(basis.get(0, ())), entries)
     return _integer_boundary_matrix(
         basis.get(degree, ()), basis.get(degree - 1, ())
     )
 
 
-def _check_matrix_budget(matrix: SparseMatrix, max_boundary_entries: int) -> None:
+def _check_matrix_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) -> None:
     if matrix.rows * matrix.cols > max_boundary_entries:
         raise HomologyResourceLimit(
             "Integral homology boundary matrix exceeds the matrix-entry budget"
@@ -77,8 +76,8 @@ def _check_matrix_budget(matrix: SparseMatrix, max_boundary_entries: int) -> Non
 
 
 def _kernel_smith_data(
-    boundary: SparseMatrix, max_boundary_entries: int
-) -> tuple[Matrix, int]:
+    boundary: sympy.SparseMatrix, max_boundary_entries: int
+) -> tuple[sympy.Matrix, int]:
     """Return a unimodular chain-basis transform and the boundary rank.
 
     If U * boundary * V is in Smith form, the columns of V after the
@@ -88,27 +87,27 @@ def _kernel_smith_data(
     _check_matrix_budget(boundary, max_boundary_entries)
     rows, columns = boundary.shape
     if rows == 0 or columns == 0 or not boundary:
-        return Matrix.eye(columns), 0
-    normal, _, right = sympy.matrices.normalforms.smith_normal_decomp(\n        Matrix(boundary), domain=sympy.ZZ\n    )
+        return sympy.Matrix.eye(columns), 0
+    normal, _, right = sympy.matrices.normalforms.smith_normal_decomp(\n        sympy.Matrix(boundary), domain=sympy.ZZ\n    )
     rank = sum(
         normal[index, index] != 0
         for index in range(min(normal.rows, normal.cols))
     )
-    return Matrix(right), rank
+    return sympy.Matrix(right), rank
 
 
 def _quotient_smith_data(
-    relations: SparseMatrix, max_boundary_entries: int
-) -> tuple[Matrix, tuple[int, ...], tuple[tuple[int, ...], int]]:
+    relations: sympy.SparseMatrix, max_boundary_entries: int
+) -> tuple[sympy.Matrix, tuple[int, ...], tuple[tuple[int, ...], int]]:
     """Return the SNF left transform and active torsion/free generator indices."""
     _check_matrix_budget(relations, max_boundary_entries)
     rows, columns = relations.shape
     if rows == 0 or columns == 0 or not relations:
-        transform = Matrix.eye(rows)
+        transform = sympy.Matrix.eye(rows)
         diagonal = (0,) * rows
     else:
-        normal, left, _ = sympy.matrices.normalforms.smith_normal_decomp(\n            Matrix(relations), domain=sympy.ZZ\n        )
-        transform = Matrix(left)
+        normal, left, _ = sympy.matrices.normalforms.smith_normal_decomp(\n            sympy.Matrix(relations), domain=sympy.ZZ\n        )
+        transform = sympy.Matrix(left)
         diagonal = tuple(
             abs(int(normal[index, index]))
             if index < min(normal.rows, normal.cols)
@@ -140,7 +139,7 @@ def _relative_chain_map(
     target_basis: tuple[tuple[Hashable, ...], ...],
     source_order: tuple[Hashable, ...],
     target_order: tuple[Hashable, ...],
-) -> SparseMatrix:
+) -> sympy.SparseMatrix:
     """Restrict the ambient chain map to the relative quotient bases."""
     ambient = induced_chain_map(
         simplicial_map,
@@ -296,16 +295,16 @@ def induced_integral_homology_map(
     _check_matrix_budget(source_next_boundary, max_boundary_entries)
     _check_matrix_budget(target_next_boundary, max_boundary_entries)
 
-    source_coordinates = source_transform.inv() * Matrix(source_next_boundary)
-    target_coordinates = target_transform.inv() * Matrix(target_next_boundary)
+    source_coordinates = source_transform.inv() * sympy.Matrix(source_next_boundary)
+    target_coordinates = target_transform.inv() * sympy.Matrix(target_next_boundary)
     source_relations = source_coordinates[source_boundary_rank :, :]
     target_relations = target_coordinates[target_boundary_rank :, :]
 
     source_snf, source_active, source_group = _quotient_smith_data(
-        SparseMatrix(source_relations), max_boundary_entries
+        sympy.SparseMatrix(source_relations), max_boundary_entries
     )
     target_snf, target_active, target_group = _quotient_smith_data(
-        SparseMatrix(target_relations), max_boundary_entries
+        sympy.SparseMatrix(target_relations), max_boundary_entries
     )
     source_torsion, source_free_rank = source_group
     target_torsion, target_free_rank = target_group
@@ -321,7 +320,7 @@ def induced_integral_homology_map(
     source_cycle_representatives = (
         source_kernel * source_snf.inv()
     ).extract(range(source_kernel.rows), source_active)
-    target_chain_images = Matrix(chain_map) * source_cycle_representatives
+    target_chain_images = sympy.Matrix(chain_map) * source_cycle_representatives
     target_kernel_coordinates = (
         target_transform.inv() * target_chain_images
     )[target_boundary_rank :, :]
