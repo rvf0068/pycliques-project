@@ -13,8 +13,7 @@ from fractions import Fraction
 from itertools import combinations
 from typing import Literal
 
-from sympy.matrices.normalforms import smith_normal_form
-from sympy import Matrix, SparseMatrix, ZZ
+import sympy
 
 from .homology_backend import (
     DEFAULT_MAX_FACES,
@@ -241,7 +240,7 @@ def _chain_bases(
 def _integer_boundary_matrix(
     upper_basis: tuple[tuple[Hashable, ...], ...],
     lower_basis: tuple[tuple[Hashable, ...], ...],
-) -> SparseMatrix:
+) -> sympy.SparseMatrix:
     """Build an integer boundary matrix, projecting relative faces to zero."""
     lower_positions = {
         frozenset(simplex): index for index, simplex in enumerate(lower_basis)
@@ -253,11 +252,11 @@ def _integer_boundary_matrix(
         )
         for row, value in boundary.items()
     }
-    return SparseMatrix(len(lower_basis), len(upper_basis), entries)
+    return sympy.SparseMatrix(len(lower_basis), len(upper_basis), entries)
 
 
 def _smith_rank_and_torsion(
-    boundary: SparseMatrix, *, max_boundary_entries: int
+    boundary: sympy.SparseMatrix, *, max_boundary_entries: int
 ) -> tuple[int, tuple[int, ...]]:
     """Return the integer rank and non-unit Smith factors of a boundary map."""
     rows, columns = boundary.shape
@@ -265,7 +264,9 @@ def _smith_rank_and_torsion(
         raise HomologyResourceLimit(
             "Integral homology boundary matrix exceeds the matrix-entry budget"
         )
-    normal = smith_normal_form(Matrix(boundary), domain=ZZ)
+    normal = sympy.matrices.normalforms.smith_normal_form(
+        sympy.Matrix(boundary), domain=sympy.ZZ
+    )
     factors = tuple(
         abs(int(normal[index, index]))
         for index in range(min(rows, columns))
