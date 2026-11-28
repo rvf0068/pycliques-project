@@ -155,9 +155,7 @@ def test_integral_equivariant_homology_validates_permutation_argument():
 def test_rational_invariant_betti_number_matches_signed_orbit_chains():
     from pyhomrep import OrbitChainComplex
 
-    circle = SimplicialComplex(
-        (0, 1, 2), [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = SimplicialComplex((0, 1, 2), [{0, 1}, {1, 2}, {0, 2}])
     rotation = Permutation([1, 2, 0])
     rotation_action = PermutationAction((0, 1, 2), [rotation])
     rotation_homology = _integral_equivariant_homology(circle, rotation_action)
