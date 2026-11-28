@@ -1784,7 +1784,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "pycliques", editable = "packages/pycliques" },
     { name = "scipy", specifier = ">=1.11" },
-    { name = "sympy" },
+    { name = "sympy", specifier = ">=1.14.0" },
 ]
 
 [[package]]
