@@ -8,9 +8,7 @@ sympy = __import__("sympy")
 
 PermutationAction = pycombtop.PermutationAction
 SimplicialComplex = pycombtop.SimplicialComplex
-Permutation = __import__(
-    "sympy.combinatorics", fromlist=["Permutation"]
-).Permutation
+Permutation = __import__("sympy.combinatorics", fromlist=["Permutation"]).Permutation
 Matrix = sympy.Matrix
 
 
@@ -29,9 +27,7 @@ RP2_FACETS = [
 
 
 def _integral_equivariant_homology(*args, **kwargs):
-    module = __import__(
-        "pyhomrep", fromlist=["IntegralEquivariantHomology"]
-    )
+    module = __import__("pyhomrep", fromlist=["IntegralEquivariantHomology"])
     return module.IntegralEquivariantHomology(*args, **kwargs)
 
 
@@ -58,9 +54,7 @@ def test_integral_action_on_relative_interval_orientation_class():
     boundary = SimplicialComplex((0, 1), [{0}, {1}])
     reflection = Permutation([1, 0])
     action = PermutationAction((0, 1), [reflection])
-    homology = _integral_equivariant_homology(
-        interval, action, relative_to=boundary
-    )
+    homology = _integral_equivariant_homology(interval, action, relative_to=boundary)
 
     induced = homology.induced_map(reflection, 1)
 
@@ -108,17 +102,13 @@ def test_integral_equivariant_homology_validates_relative_subcomplex():
     swap_action = PermutationAction((0, 1), [Permutation([1, 0])])
 
     with pytest.raises(ValueError, match="relative complex must be invariant"):
-        _integral_equivariant_homology(
-            interval, swap_action, relative_to=endpoint
-        )
+        _integral_equivariant_homology(interval, swap_action, relative_to=endpoint)
 
 
 def test_integral_equivariant_homology_forwards_resource_limits():
     interval = SimplicialComplex({0, 1}, [{0, 1}])
     identity_action = PermutationAction((0, 1), [])
-    homology = _integral_equivariant_homology(
-        interval, identity_action, max_faces=1
-    )
+    homology = _integral_equivariant_homology(interval, identity_action, max_faces=1)
     resource_limit = __import__("pycombtop").HomologyResourceLimit
 
     with pytest.raises(resource_limit, match="face enumeration"):
