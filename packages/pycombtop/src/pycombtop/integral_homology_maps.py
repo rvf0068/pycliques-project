@@ -17,7 +17,7 @@ from .homology import (
     _chain_bases,
     _integer_boundary_matrix,
 )
-from .simplex import SimplicialComplex
+from .simplex import Simplex, SimplicialComplex
 from .simplicial_maps import (
     SimplicialMap,
     induced_chain_map,
@@ -162,8 +162,8 @@ def _relative_chain_map(
             )
         )
     }
-    source_columns = [source_positions[frozenset(simplex)] for simplex in source_basis]
-    target_rows = [target_positions[frozenset(simplex)] for simplex in target_basis]
+    source_columns = [source_positions[Simplex(simplex)] for simplex in source_basis]
+    target_rows = [target_positions[Simplex(simplex)] for simplex in target_basis]
     return ambient.extract(target_rows, source_columns)
 
 
