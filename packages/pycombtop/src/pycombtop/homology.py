@@ -13,8 +13,8 @@ from fractions import Fraction
 from itertools import combinations
 from typing import Literal
 
-from sympy import Matrix, SparseMatrix, ZZ
 from sympy.matrices.normalforms import smith_normal_form
+from sympy import Matrix, SparseMatrix, ZZ
 
 from .homology_backend import (
     DEFAULT_MAX_FACES,
