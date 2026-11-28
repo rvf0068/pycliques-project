@@ -524,7 +524,7 @@ def integral_simplicial_homology(
 
     top = max(basis)
     boundary_ranks = [0] * (top + 2)
-    torsion = [()] * (top + 1)
+    torsion: list[tuple[int, ...]] = [()] * (top + 1)
     has_augmentation = reduced and (relative_to is None or not relative_to.facet_set)
     if has_augmentation and basis.get(0):
         boundary_ranks[0] = 1
