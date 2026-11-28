@@ -113,3 +113,43 @@ def test_integral_equivariant_homology_forwards_resource_limits():
 
     with pytest.raises(resource_limit, match="face enumeration"):
         homology.induced_map(Permutation(size=2), 0)
+
+
+
+def test_integral_equivariant_homology_validates_constructor_arguments():
+    interval = SimplicialComplex((0, 1), [{0, 1}])
+    identity_action = PermutationAction((0, 1), [])
+
+    with pytest.raises(TypeError, match="complex_ must be"):
+        _integral_equivariant_homology(object(), identity_action)
+    with pytest.raises(TypeError, match="action must be"):
+        _integral_equivariant_homology(interval, object())
+    with pytest.raises(TypeError, match="reduced must be"):
+        _integral_equivariant_homology(interval, identity_action, reduced=1)
+    with pytest.raises(TypeError, match="relative_to must be"):
+        _integral_equivariant_homology(
+            interval, identity_action, relative_to=object()
+        )
+    with pytest.raises(ValueError, match="max_faces must be"):
+        _integral_equivariant_homology(interval, identity_action, max_faces=0)
+    with pytest.raises(ValueError, match="max_faces must be"):
+        _integral_equivariant_homology(interval, identity_action, max_faces=True)
+    with pytest.raises(ValueError, match="max_boundary_entries must be"):
+        _integral_equivariant_homology(
+            interval, identity_action, max_boundary_entries=0
+        )
+    with pytest.raises(ValueError, match="max_boundary_entries must be"):
+        _integral_equivariant_homology(
+            interval, identity_action, max_boundary_entries=True
+        )
+
+
+def test_integral_equivariant_homology_validates_permutation_argument():
+    interval = SimplicialComplex((0, 1), [{0, 1}])
+    identity_action = PermutationAction((0, 1), [])
+    homology = _integral_equivariant_homology(interval, identity_action)
+
+    with pytest.raises(TypeError, match="permutation must be"):
+        homology.induced_map(object(), 0)
+    with pytest.raises(ValueError, match="degree exceeds the action-set size"):
+        homology.induced_map(Permutation([1, 0, 2]), 0)
