@@ -321,6 +321,9 @@ def induced_integral_homology_map(
 
     matrix = full_coordinates.extract(target_active, range(len(source_active)))
     target_torsion_count = len(target_torsion)
+    for row, order in enumerate(target_torsion):
+        for column in range(matrix.cols):
+            matrix[row, column] = int(matrix[row, column]) % order
 
     # Check that the chosen lift respects every source torsion relation.
     for column, order in enumerate(source_torsion):
