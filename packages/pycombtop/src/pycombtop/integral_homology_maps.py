@@ -22,7 +22,6 @@ from .simplicial_maps import (
     SimplicialMap,
     induced_chain_map,
     simplicial_chain_basis,
-    _ordered_vertices,
 )
 from .simplex import SimplicialComplex
 
@@ -108,7 +107,7 @@ def _quotient_smith_data(
         transform = Matrix.eye(rows)
         diagonal = (0,) * rows
     else:
-        normal, left, _ = smith_normal_decomp(Matrix(relations), domain=sympy.ZZ)
+        normal, left, _ = smith_normal_decomp(Matrix(relations), domain=ZZ)
         transform = Matrix(left)
         diagonal = tuple(
             abs(int(normal[index, index]))
@@ -120,6 +119,18 @@ def _quotient_smith_data(
     torsion = tuple(value for value in diagonal if value > 1)
     free_rank = sum(value == 0 for value in diagonal)
     return transform, active, (torsion, free_rank)
+
+
+def _ordered_vertex_tuple(
+    complex_: SimplicialComplex, vertex_order: Iterable[Hashable] | None
+) -> tuple[Hashable, ...]:
+    """Return the vertex order encoded by the oriented zero-simplex basis."""
+    return tuple(
+        next(iter(simplex))
+        for simplex in simplicial_chain_basis(
+            complex_, 0, vertex_order=vertex_order
+        )
+    )
 
 
 def _relative_chain_map(
@@ -234,11 +245,11 @@ def induced_integral_homology_map(
     _validate_map_of_pairs(
         simplicial_map, source_relative_to, target_relative_to
     )
-    source_order = _ordered_vertices(
-        simplicial_map.source.vertex_set, source_vertex_order
+    source_order = _ordered_vertex_tuple(
+        simplicial_map.source, source_vertex_order
     )
-    target_order = _ordered_vertices(
-        simplicial_map.target.vertex_set, target_vertex_order
+    target_order = _ordered_vertex_tuple(
+        simplicial_map.target, target_vertex_order
     )
 
     source_chains = _chain_bases(
