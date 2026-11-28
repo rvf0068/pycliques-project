@@ -136,6 +136,10 @@ from .indexed_relative_collapse import (
     indexed_relative_collapse,
     verify_indexed_relative_collapse,
 )
+from .integral_homology_maps import (
+    IntegralHomologyMapResult,
+    induced_integral_homology_map,
+)
 from .integral_morse import (
     IntegralMorseCertificate,
     bipartite_shore_facets,
@@ -497,6 +501,8 @@ __all__ = [
     "IntegralHomologyResult",
     "integral_simplicial_homology",
     "simplicial_homology",
+    "IntegralHomologyMapResult",
+    "induced_integral_homology_map",
     # unified homotopy classification
     "HomotopyClassification",
     "HomotopyClassificationStatus",

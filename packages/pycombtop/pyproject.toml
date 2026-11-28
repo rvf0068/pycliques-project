@@ -11,7 +11,7 @@ dependencies = [
     "networkx>=3.6",
     "numpy",
     "pycliques",
-    "sympy",
+    "sympy>=1.14.0",
     "scipy>=1.11",
     "gudhi==3.13.0",
 ]
