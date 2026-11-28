@@ -73,9 +73,7 @@ def _check_matrix_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) 
         )
 
 
-def _check_smith_budget(
-    matrix: sympy.SparseMatrix, max_boundary_entries: int
-) -> None:
+def _check_smith_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) -> None:
     """Bound both the input matrix and the square SNF transformations."""
     _check_matrix_budget(matrix, max_boundary_entries)
     if max(matrix.rows, matrix.cols) ** 2 > max_boundary_entries:
