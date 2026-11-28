@@ -29,3 +29,12 @@ Smith normal form is computed exactly with SymPy. The
 `max_boundary_entries` parameter bounds the size of each boundary matrix
 used in that calculation; exceeding a resource limit raises
 `HomologyResourceLimit` rather than returning partial homology.
+
+The integral result also provides `betti_numbers_over(field)`, which
+recovers the Betti profile over `"Q"` or a prime field `GF(p)` from the
+universal coefficient theorem, without recomputing boundary matrices. For
+`GF(p)`, a torsion invariant divisible by `p` contributes one dimension
+in its own degree and one in the next degree. This works with the same
+reduced and relative conventions as the integral calculation. For example,
+the `Z/2` in `H_1(RP^2; Z)` accounts for both nonzero reduced mod-2
+Betti numbers of the projective plane.

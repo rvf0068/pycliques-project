@@ -88,6 +88,36 @@ class IntegralHomologyResult:
             return ()
         return self.torsion_invariants[degree]
 
+    def betti_numbers_over(self, field: CoefficientField) -> tuple[int, ...]:
+        """Recover field Betti numbers from integral homology via the UCT.
+
+        For a prime field GF(p), each invariant factor divisible by p
+        contributes one dimension in its degree and one dimension in the
+        next degree. Over Q, only the free ranks contribute. The result
+        uses the same reduced/relative convention as this integral result.
+        """
+        normalized_field = _normalize_field(field)
+        if normalized_field == "Q":
+            return self.betti_numbers
+
+        assert type(normalized_field) is int
+        prime = normalized_field
+        result = []
+        for degree, free_rank in enumerate(self.betti_numbers):
+            torsion_here = sum(
+                invariant % prime == 0 for invariant in self.torsion_invariants[degree]
+            )
+            torsion_below = (
+                sum(
+                    invariant % prime == 0
+                    for invariant in self.torsion_invariants[degree - 1]
+                )
+                if degree > 0
+                else 0
+            )
+            result.append(free_rank + torsion_here + torsion_below)
+        return tuple(result)
+
 
 def _is_prime(number: int) -> bool:
     if number < 2:
