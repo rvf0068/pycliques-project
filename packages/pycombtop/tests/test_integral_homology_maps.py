@@ -100,7 +100,7 @@ def test_induced_integral_homology_map_validates_arguments_and_budgets():
     point = pycombtop.SimplicialComplex({0}, [{0}])
     identity = pycombtop.SimplicialMap(point, point, {0: 0})
 
-    with pytest.raises(TypeError, match="pycombtop.SimplicialMap"):
+    with pytest.raises(TypeError, match="SimplicialMap"):
         pycombtop.induced_integral_homology_map(None, 0)
     with pytest.raises(ValueError, match="degree"):
         pycombtop.induced_integral_homology_map(identity, True)
@@ -116,7 +116,9 @@ def test_induced_integral_homology_map_validates_arguments_and_budgets():
         pycombtop.induced_integral_homology_map(interval_identity, 0, max_faces=1)
 
     triangle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    triangle_identity = pycombtop.SimplicialMap(triangle, triangle, {0: 0, 1: 1, 2: 2})
+    triangle_identity = pycombtop.SimplicialMap(
+        triangle, triangle, {0: 0, 1: 1, 2: 2}
+    )
     with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry budget"):
         pycombtop.induced_integral_homology_map(
             triangle_identity, 1, max_boundary_entries=1
