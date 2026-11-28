@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from collections.abc import Hashable
 
-from pycombtop.homology_backend import DEFAULT_MAX_FACES
 from pycombtop import (
     IntegralHomologyMapResult,
     PermutationAction,
@@ -18,6 +17,7 @@ from pycombtop import (
     SimplicialMap,
     induced_integral_homology_map,
 )
+from pycombtop.homology_backend import DEFAULT_MAX_FACES
 from sympy.combinatorics import Permutation
 
 
