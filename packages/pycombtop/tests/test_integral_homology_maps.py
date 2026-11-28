@@ -38,6 +38,16 @@ def test_identity_induces_identity_on_projective_plane_torsion():
     assert induced.target_betti_number == 0
     assert induced.matrix.tolist() == [[1]]
 
+    reduced_h0 = pycombtop.induced_integral_homology_map(identity, 0)
+    assert reduced_h0.source_betti_number == 0
+    assert reduced_h0.matrix.shape == (0, 0)
+
+    ordinary_h0 = pycombtop.induced_integral_homology_map(
+        identity, 0, reduced=False
+    )
+    assert ordinary_h0.source_betti_number == 1
+    assert ordinary_h0.matrix.tolist() == [[1]]
+
 
 def test_relative_interval_reflection_induces_minus_identity():
     interval = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
