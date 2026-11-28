@@ -1,11 +1,8 @@
-import importlib
-
 import pytest
 from pycombtop import PermutationAction, SimplicialComplex, SimplicialMap
+from pyhomrep import EquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
-
-from pyhomrep import EquivariantHomology
 
 
 RP2_FACETS = [
@@ -23,10 +20,11 @@ RP2_FACETS = [
 
 
 def _integral_equivariant_homology(*args, **kwargs):
-    homology_type = importlib.import_module(
-        "pyhomrep.integral_equivariant"
-    ).IntegralEquivariantHomology
-    return homology_type(*args, **kwargs)
+    module = __import__(
+        "pyhomrep.integral_equivariant",
+        fromlist=["IntegralEquivariantHomology"],
+    )
+    return module.IntegralEquivariantHomology(*args, **kwargs)
 
 
 def tetrahedron_boundary():
