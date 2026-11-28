@@ -1,9 +1,9 @@
 """Tests for exact integral equivariant homology."""
 
 import pytest
-import sympy
 
-import pycombtop
+pycombtop = __import__("pycombtop")
+sympy = __import__("sympy")
 
 
 PermutationAction = pycombtop.PermutationAction
