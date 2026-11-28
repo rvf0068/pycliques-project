@@ -74,7 +74,7 @@ def test_map_to_point_kills_projective_plane_torsion_in_degree_one():
     assert induced.matrix.shape == (0, 1)
 
 
-def test_pycombtop.induced_integral_homology_map_validates_map_of_pairs():
+def test_induced_integral_homology_map_validates_map_of_pairs():
     interval = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
     endpoint = pycombtop.SimplicialComplex({0, 1}, [{0}])
     other_endpoint = pycombtop.SimplicialComplex({0, 1}, [{1}])
@@ -96,7 +96,7 @@ def test_pycombtop.induced_integral_homology_map_validates_map_of_pairs():
         )
 
 
-def test_pycombtop.induced_integral_homology_map_validates_arguments_and_budgets():
+def test_induced_integral_homology_map_validates_arguments_and_budgets():
     point = pycombtop.SimplicialComplex({0}, [{0}])
     identity = pycombtop.SimplicialMap(point, point, {0: 0})
 
