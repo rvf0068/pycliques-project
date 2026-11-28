@@ -1,13 +1,13 @@
 import pytest
+from sympy import Matrix
+from sympy.combinatorics import Permutation
+
 from pycombtop import (
     HomologyResourceLimit,
     PermutationAction,
     SimplicialComplex,
     SimplicialMap,
 )
-from sympy import Matrix
-from sympy.combinatorics import Permutation
-
 from pyhomrep import EquivariantHomology
 
 
