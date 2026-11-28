@@ -237,6 +237,7 @@ def _chain_bases(
             )
     return basis
 
+
 def _integer_boundary_matrix(
     upper_basis: tuple[tuple[Hashable, ...], ...],
     lower_basis: tuple[tuple[Hashable, ...], ...],
