@@ -4,6 +4,7 @@ import pytest
 from sympy import Matrix
 
 from pycombtop import (
+    HomologyResourceLimit,
     IntegralHomologyMapResult,
     SimplicialComplex,
     SimplicialMap,
@@ -28,7 +29,9 @@ RP2_FACETS = [
 def test_identity_induces_identity_on_projective_plane_torsion():
     projective_plane = SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
     identity = SimplicialMap(
-        projective_plane, projective_plane, {vertex: vertex for vertex in projective_plane.vertex_set}
+        projective_plane,
+        projective_plane,
+        {vertex: vertex for vertex in projective_plane.vertex_set},
     )
 
     induced = induced_integral_homology_map(identity, 1)
@@ -112,5 +115,14 @@ def test_induced_integral_homology_map_validates_arguments_and_budgets():
         induced_integral_homology_map(identity, 0, max_faces=0)
     with pytest.raises(ValueError, match="max_boundary_entries"):
         induced_integral_homology_map(identity, 0, max_boundary_entries=0)
-    with pytest.raises(Exception, match="face enumeration"):
-        induced_integral_homology_map(identity, 0, max_faces=1)
+    interval = SimplicialComplex({0, 1}, [{0, 1}])
+    interval_identity = SimplicialMap(interval, interval, {0: 0, 1: 1})
+    with pytest.raises(HomologyResourceLimit, match="face enumeration"):
+        induced_integral_homology_map(interval_identity, 0, max_faces=1)
+
+    triangle = SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    triangle_identity = SimplicialMap(triangle, triangle, {0: 0, 1: 1, 2: 2})
+    with pytest.raises(HomologyResourceLimit, match="matrix-entry budget"):
+        induced_integral_homology_map(
+            triangle_identity, 1, max_boundary_entries=1
+        )
