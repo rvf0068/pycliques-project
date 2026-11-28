@@ -85,6 +85,10 @@ from .homology import (
     simplicial_homology,
 )
 from .homology_backend import HomologyResourceLimit
+from .integral_homology_maps import (
+    IntegralHomologyMapResult,
+    induced_integral_homology_map,
+)
 from .homotopy_classifier import (
     HomotopyClassification,
     HomotopyClassificationStatus,
@@ -497,6 +501,8 @@ __all__ = [
     "IntegralHomologyResult",
     "integral_simplicial_homology",
     "simplicial_homology",
+    "IntegralHomologyMapResult",
+    "induced_integral_homology_map",
     # unified homotopy classification
     "HomotopyClassification",
     "HomotopyClassificationStatus",
