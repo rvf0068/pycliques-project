@@ -192,3 +192,12 @@ def test_rational_invariant_betti_number_validates_degree():
         homology.rational_invariant_betti_number(-1)
     with pytest.raises(ValueError, match="degree must be"):
         homology.rational_invariant_betti_number(True)
+
+
+def test_rational_invariant_betti_number_for_trivial_group_action():
+    circle = SimplicialComplex((0, 1, 2), [{0, 1}, {1, 2}, {0, 2}])
+    trivial_action = PermutationAction((0, 1, 2), [])
+    homology = _integral_equivariant_homology(circle, trivial_action)
+
+    assert homology.rational_invariant_betti_number(1) == 1
+    assert homology.rational_invariant_betti_number(2) == 0
