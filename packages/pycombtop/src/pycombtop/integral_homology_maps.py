@@ -80,10 +80,11 @@ def _check_matrix_budget(matrix: SparseMatrix, max_boundary_entries: int) -> Non
 def _kernel_smith_data(
     boundary: SparseMatrix, max_boundary_entries: int
 ) -> tuple[Matrix, int]:
-    """Return an integer basis of ker(boundary) and its rank.
+    """Return a unimodular chain-basis transform and the boundary rank.
 
     If U * boundary * V is in Smith form, the columns of V after the
-    nonzero diagonal entries form a basis of the integral kernel.
+    nonzero diagonal entries form a basis of the integral kernel. Retaining
+    the full V also gives exact coordinates for vectors in that kernel.
     """
     _check_matrix_budget(boundary, max_boundary_entries)
     rows, columns = boundary.shape
@@ -96,7 +97,7 @@ def _kernel_smith_data(
         normal[index, index] != 0
         for index in range(min(normal.rows, normal.cols))
     )
-    return Matrix(right[:, rank:]), rank
+    return Matrix(right), rank
 
 
 def _quotient_smith_data(
@@ -230,12 +231,6 @@ def induced_integral_homology_map(
         raise ValueError("max_faces must be a positive integer")
     if type(max_boundary_entries) is not int or max_boundary_entries < 1:
         raise ValueError("max_boundary_entries must be a positive integer")
-    if (source_relative_to is None) != (target_relative_to is None):
-        if source_relative_to is not None and source_relative_to.facet_set:
-            _validate_map_of_pairs(
-                simplicial_map, source_relative_to, target_relative_to
-            )
-
     _validate_map_of_pairs(
         simplicial_map, source_relative_to, target_relative_to
     )
@@ -273,12 +268,14 @@ def induced_integral_homology_map(
         reduced=reduced,
         relative_to=target_relative_to,
     )
-    source_kernel, source_boundary_rank = _kernel_smith_data(
+    source_transform, source_boundary_rank = _kernel_smith_data(
         source_boundary, max_boundary_entries
     )
-    target_kernel, target_boundary_rank = _kernel_smith_data(
+    target_transform, target_boundary_rank = _kernel_smith_data(
         target_boundary, max_boundary_entries
     )
+    source_kernel = source_transform[:, source_boundary_rank :]
+    target_kernel = target_transform[:, target_boundary_rank :]
 
     source_next_boundary = _integer_boundary_matrix(
         source_chains.get(degree + 1, ()), source_basis
@@ -289,8 +286,8 @@ def induced_integral_homology_map(
     _check_matrix_budget(source_next_boundary, max_boundary_entries)
     _check_matrix_budget(target_next_boundary, max_boundary_entries)
 
-    source_coordinates = source_kernel.inv() * Matrix(source_next_boundary)
-    target_coordinates = target_kernel.inv() * Matrix(target_next_boundary)
+    source_coordinates = source_transform.inv() * Matrix(source_next_boundary)
+    target_coordinates = target_transform.inv() * Matrix(target_next_boundary)
     source_relations = source_coordinates[source_boundary_rank :, :]
     target_relations = target_coordinates[target_boundary_rank :, :]
 
@@ -319,7 +316,7 @@ def induced_integral_homology_map(
         ).extract(range(source_kernel.rows), source_active)
         target_chain_images = Matrix(chain_map) * source_cycle_representatives
         target_kernel_coordinates = (
-            target_kernel.inv() * target_chain_images
+            target_transform.inv() * target_chain_images
         )[target_boundary_rank :, :]
         full_coordinates = target_snf * target_kernel_coordinates
 
