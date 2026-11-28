@@ -38,3 +38,12 @@ in its own degree and one in the next degree. This works with the same
 reduced and relative conventions as the integral calculation. For example,
 the `Z/2` in `H_1(RP^2; Z)` accounts for both nonzero reduced mod-2
 Betti numbers of the projective plane.
+
+The induced map on integral homology is available through
+`induced_integral_homology_map(f, degree)`. It also accepts maps of pairs
+using `source_relative_to` and `target_relative_to`. The result records
+the source and target free ranks and torsion invariant factors, together
+with an integer matrix in Smith-normal-form generators. Nontrivial torsion
+generators precede free generators; entries in target torsion rows are
+understood modulo the corresponding target invariant factor. This supplies
+the exact homomorphism, not merely its effect on Betti numbers.
