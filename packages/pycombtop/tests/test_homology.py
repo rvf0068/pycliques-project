@@ -246,3 +246,108 @@ def test_gudhi_backend_reports_a_missing_optional_module(monkeypatch):
     monkeypatch.setitem(sys.modules, "gudhi", None)
     with pytest.raises(ImportError, match="unavailable"):
         pycombtop.homology_backend.gudhi_betti_facets([{0}])
+
+
+def test_integral_homology_detects_projective_plane_torsion():
+    projective_plane = pycombtop.SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
+
+    reduced = pycombtop.integral_simplicial_homology(projective_plane)
+    ordinary = pycombtop.integral_simplicial_homology(projective_plane, reduced=False)
+
+    assert reduced.betti_numbers == (0, 0, 0)
+    assert reduced.torsion_invariants == ((), (2,), ())
+    assert ordinary.betti_numbers == (1, 0, 0)
+    assert ordinary.torsion_invariants == ((), (2,), ())
+    assert reduced.torsion_invariants_in_degree(1) == (2,)
+    assert reduced.torsion_invariants_in_degree(8) == ()
+    assert reduced.max_dimension == 2
+    assert reduced.backend == "sympy"
+
+
+def test_integral_homology_agrees_with_field_coefficients_via_uct():
+    projective_plane = pycombtop.SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
+
+    integral = pycombtop.integral_simplicial_homology(projective_plane)
+    mod_two = pycombtop.simplicial_homology(
+        projective_plane, field=2, backend="python"
+    )
+    mod_three = pycombtop.simplicial_homology(
+        projective_plane, field=3, backend="python"
+    )
+    rational = pycombtop.simplicial_homology(
+        projective_plane, field="Q", backend="python"
+    )
+
+    assert integral.torsion_invariants[1] == (2,)
+    assert mod_two.betti_numbers == (0, 1, 1)
+    assert mod_three.betti_numbers == (0, 0, 0)
+    assert rational.betti_numbers == integral.betti_numbers
+
+
+def test_integral_relative_homology_of_a_pair():
+    disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    boundary = pycombtop.SimplicialComplex(
+        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
+    )
+    point = pycombtop.SimplicialComplex({1}, [{1}])
+    projective_plane = pycombtop.SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
+
+    disk_pair = pycombtop.integral_simplicial_homology(
+        disk, relative_to=boundary
+    )
+    torsion_pair = pycombtop.integral_simplicial_homology(
+        projective_plane, relative_to=point
+    )
+
+    assert disk_pair.betti_numbers == (0, 0, 1)
+    assert disk_pair.torsion_invariants == ((), (), ())
+    assert disk_pair.relative is True
+    assert torsion_pair.betti_numbers == (0, 0, 0)
+    assert torsion_pair.torsion_invariants == ((), (2,), ())
+
+
+def test_integral_homology_handles_empty_and_reduced_conventions():
+    void = pycombtop.SimplicialComplex({"ghost"}, [])
+    empty_face = pycombtop.SimplicialComplex(set(), [set()])
+    disconnected = pycombtop.SimplicialComplex(
+        {"left", "right"}, [{"left"}, {"right"}]
+    )
+    circle = pycombtop.SimplicialComplex(
+        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
+    )
+
+    assert pycombtop.integral_simplicial_homology(void).betti_numbers == ()
+    assert pycombtop.integral_simplicial_homology(empty_face).betti_numbers == ()
+    assert pycombtop.integral_simplicial_homology(
+        disconnected
+    ).betti_numbers == (1,)
+    assert pycombtop.integral_simplicial_homology(
+        disconnected, reduced=False
+    ).betti_numbers == (2,)
+    assert pycombtop.integral_simplicial_homology(
+        circle, relative_to=pycombtop.SimplicialComplex(set(), [])
+    ).betti_numbers == (0, 1)
+
+
+def test_integral_homology_resource_limits_and_validation():
+    triangle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
+
+    with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry"):
+        pycombtop.integral_simplicial_homology(
+            triangle, max_boundary_entries=8
+        )
+    with pytest.raises(pycombtop.HomologyResourceLimit):
+        pycombtop.integral_simplicial_homology(triangle, max_faces=6)
+    with pytest.raises(ValueError, match="subcomplex"):
+        pycombtop.integral_simplicial_homology(triangle, relative_to=unrelated)
+    with pytest.raises(ValueError, match="max_boundary_entries"):
+        pycombtop.integral_simplicial_homology(
+            triangle, max_boundary_entries=0
+        )
+    with pytest.raises(TypeError, match="reduced"):
+        pycombtop.integral_simplicial_homology(triangle, reduced=1)
+    with pytest.raises(ValueError, match="degree"):
+        pycombtop.integral_simplicial_homology(
+            triangle
+        ).torsion_invariants_in_degree(-1)
