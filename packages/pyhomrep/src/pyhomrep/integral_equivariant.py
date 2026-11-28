@@ -17,7 +17,6 @@ from pycombtop import (
     SimplicialMap,
     induced_integral_homology_map,
 )
-from pycombtop.homology_backend import DEFAULT_MAX_FACES
 from sympy.combinatorics import Permutation
 
 
@@ -63,7 +62,7 @@ class IntegralEquivariantHomology:
         *,
         reduced: bool = False,
         relative_to: SimplicialComplex | None = None,
-        max_faces: int = DEFAULT_MAX_FACES,
+        max_faces: int = 250_000,
         max_boundary_entries: int = 250_000,
     ) -> None:
         if not isinstance(complex_, SimplicialComplex):
