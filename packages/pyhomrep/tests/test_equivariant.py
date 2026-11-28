@@ -497,7 +497,6 @@ def test_relative_equivariant_homology_validates_relative_argument_type():
         EquivariantHomology(complex_, action, relative_to=object())
 
 
-
 def test_integral_group_action_on_projective_plane_torsion():
     projective_plane = SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
     involution = Permutation([0, 1, 3, 2, 5, 4])
