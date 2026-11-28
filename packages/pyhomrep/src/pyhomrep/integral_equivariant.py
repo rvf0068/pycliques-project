@@ -71,9 +71,7 @@ class IntegralEquivariantHomology:
             raise TypeError("action must be a PermutationAction")
         if type(reduced) is not bool:
             raise TypeError("reduced must be a bool")
-        if relative_to is not None and not isinstance(
-            relative_to, SimplicialComplex
-        ):
+        if relative_to is not None and not isinstance(relative_to, SimplicialComplex):
             raise TypeError("relative_to must be a SimplicialComplex or None")
         if type(max_faces) is not int or max_faces < 1:
             raise ValueError("max_faces must be a positive integer")
