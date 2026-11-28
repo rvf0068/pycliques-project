@@ -15,10 +15,10 @@ from pyhomrep.decomposition import (
     unitary_representation,
 )
 from pyhomrep.equivariant import EquivariantHomology
-from pyhomrep.integral_equivariant import IntegralEquivariantHomology
 
 # Graph utilities
 from pyhomrep.graphs import matching_graph
+from pyhomrep.integral_equivariant import IntegralEquivariantHomology
 
 # Matrix representations
 from pyhomrep.matrix import MatrixRepresentation, regular_representation
