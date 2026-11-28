@@ -1,7 +1,6 @@
 """Tests for exact induced maps on integral simplicial homology."""
 
 import pytest
-from sympy import Matrix
 
 from pycombtop import (
     HomologyResourceLimit,
@@ -10,6 +9,7 @@ from pycombtop import (
     SimplicialMap,
     induced_integral_homology_map,
 )
+from sympy import Matrix
 
 
 RP2_FACETS = [
