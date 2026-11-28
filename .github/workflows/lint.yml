@@ -26,11 +26,6 @@ jobs:
       - name: Install Dependencies
         run: uv sync --locked --python 3.11 --no-default-groups --group lint --group test
 
-      - name: Diagnostic Ruff import fix
-        run: |
-          uv run --no-sync ruff check --fix packages/pycombtop/src/pycombtop/integral_homology_maps.py
-          git diff -- packages/pycombtop/src/pycombtop/integral_homology_maps.py
-
       - name: Ruff check
         run: uv run --no-sync ruff check packages/
 
