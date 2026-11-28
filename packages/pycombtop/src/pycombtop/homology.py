@@ -1,8 +1,8 @@
-"""Unified exact simplicial homology over fields.
+"""Unified exact simplicial homology over fields and the integers.
 
 The portable backend uses sparse exact column reduction over prime fields or
-the rationals. GUDHI is an accelerated backend for absolute prime-field
-homology.
+the rationals. Integral homology uses exact Smith normal forms over ZZ.
+GUDHI is an accelerated backend for absolute prime-field homology.
 """
 
 from __future__ import annotations
@@ -56,7 +56,6 @@ class HomologyResult:
         if degree >= len(self.betti_numbers):
             return 0
         return self.betti_numbers[degree]
-
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,7 +200,6 @@ def _boundary_columns(
         yield column
 
 
-
 def _chain_bases(
     complex_: SimplicialComplex,
     *,
@@ -238,7 +236,6 @@ def _chain_bases(
                 )
             )
     return basis
-
 
 def _integer_boundary_matrix(
     upper_basis: tuple[tuple[Hashable, ...], ...],
@@ -479,6 +476,15 @@ def integral_simplicial_homology(
     With reduced=True, augmentation is included for an absolute complex or
     a pair with void A; for nonvoid A the relative chain complex is ordinary
     relative homology, matching simplicial_homology.
+
+    The torsion computation uses the exact sequence
+    0 -> H_d -> C_d / im(boundary_(d+1)) -> im(boundary_d) -> 0.
+    Since im(boundary_d) is a free abelian group, this sequence splits.
+    Thus the torsion subgroup of H_d is exactly the torsion subgroup of
+    the cokernel of boundary_(d+1), whose invariant factors are given by
+    its Smith normal form. The free rank is computed from the two boundary
+    ranks. No Smith transformation matrices or rational kernel bases are
+    needed.
 
     max_boundary_entries bounds the number of row-by-column entries in each
     matrix passed to Smith normal form.
