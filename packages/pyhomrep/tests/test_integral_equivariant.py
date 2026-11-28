@@ -115,7 +115,6 @@ def test_integral_equivariant_homology_forwards_resource_limits():
         homology.induced_map(Permutation(size=2), 0)
 
 
-
 def test_integral_equivariant_homology_validates_constructor_arguments():
     interval = SimplicialComplex((0, 1), [{0, 1}])
     identity_action = PermutationAction((0, 1), [])
@@ -127,9 +126,7 @@ def test_integral_equivariant_homology_validates_constructor_arguments():
     with pytest.raises(TypeError, match="reduced must be"):
         _integral_equivariant_homology(interval, identity_action, reduced=1)
     with pytest.raises(TypeError, match="relative_to must be"):
-        _integral_equivariant_homology(
-            interval, identity_action, relative_to=object()
-        )
+        _integral_equivariant_homology(interval, identity_action, relative_to=object())
     with pytest.raises(ValueError, match="max_faces must be"):
         _integral_equivariant_homology(interval, identity_action, max_faces=0)
     with pytest.raises(ValueError, match="max_faces must be"):
