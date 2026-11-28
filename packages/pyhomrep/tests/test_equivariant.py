@@ -22,7 +22,7 @@ RP2_FACETS = [
 def _integral_equivariant_homology(*args, **kwargs):
     from pyhomrep.integral_equivariant import IntegralEquivariantHomology
 
-    return _integral_equivariant_homology(*args, **kwargs)
+    return IntegralEquivariantHomology(*args, **kwargs)
 
 
 def tetrahedron_boundary():
