@@ -123,25 +123,25 @@ class IntegralEquivariantHomology:
             simplicial_map = SimplicialMap(self.complex, self.complex, vertex_map)
             if self.max_faces is None:
                 result = induced_integral_homology_map(
-                simplicial_map,
-                degree,
-                reduced=self.reduced,
-                source_relative_to=self.relative_to,
-                target_relative_to=self.relative_to,
-                source_vertex_order=self.action.elements,
-                target_vertex_order=self.action.elements,
-                max_boundary_entries=self.max_boundary_entries,
+                    simplicial_map,
+                    degree,
+                    reduced=self.reduced,
+                    source_relative_to=self.relative_to,
+                    target_relative_to=self.relative_to,
+                    source_vertex_order=self.action.elements,
+                    target_vertex_order=self.action.elements,
+                    max_boundary_entries=self.max_boundary_entries,
                 )
             else:
                 result = induced_integral_homology_map(
-                simplicial_map,
-                degree,
-                reduced=self.reduced,
-                source_relative_to=self.relative_to,
-                target_relative_to=self.relative_to,
-                source_vertex_order=self.action.elements,
-                target_vertex_order=self.action.elements,
-                max_boundary_entries=self.max_boundary_entries,
+                    simplicial_map,
+                    degree,
+                    reduced=self.reduced,
+                    source_relative_to=self.relative_to,
+                    target_relative_to=self.relative_to,
+                    source_vertex_order=self.action.elements,
+                    target_vertex_order=self.action.elements,
+                    max_boundary_entries=self.max_boundary_entries,
                     max_faces=self.max_faces,
                 )
             if (
