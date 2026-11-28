@@ -15,7 +15,7 @@ GUDHI_MAX_FIELD = 46_337
 
 
 class HomologyResourceLimit(RuntimeError):
-    """Exact homology could not complete within the explicit face budget."""
+    """Exact homology could not complete within an explicit resource budget."""
 
 
 def _is_prime(number: int) -> bool:
