@@ -20,9 +20,9 @@ from .homology import (
 )
 from .simplicial_maps import (
     SimplicialMap,
-    _ordered_vertices,
     induced_chain_map,
     simplicial_chain_basis,
+    _ordered_vertices,
 )
 from .simplex import SimplicialComplex
 
@@ -331,7 +331,9 @@ def induced_integral_homology_map(
             matrix[row, column]
             for row in range(target_torsion_count, matrix.rows)
         ):
-            raise ArithmeticError("torsion generator maps nontrivially to a free summand")
+            raise ArithmeticError(
+                "torsion generator maps nontrivially to a free summand"
+            )
 
     return IntegralHomologyMapResult(
         degree,
