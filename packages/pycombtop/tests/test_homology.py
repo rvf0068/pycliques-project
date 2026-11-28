@@ -282,9 +282,7 @@ def test_integral_homology_agrees_with_field_coefficients_via_uct():
     assert integral.betti_numbers_over("Q") == rational.betti_numbers
     assert rational.betti_numbers == integral.betti_numbers
 
-    ordinary = pycombtop.integral_simplicial_homology(
-        projective_plane, reduced=False
-    )
+    ordinary = pycombtop.integral_simplicial_homology(projective_plane, reduced=False)
     ordinary_mod_two = pycombtop.simplicial_homology(
         projective_plane, field=2, reduced=False, backend="python"
     )
