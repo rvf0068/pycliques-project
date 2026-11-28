@@ -1,8 +1,9 @@
 import pytest
 from pycombtop import PermutationAction, SimplicialComplex, SimplicialMap
-from pyhomrep import EquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
+
+from pyhomrep import EquivariantHomology
 
 
 _HOMOLOGY_RESOURCE_LIMIT = __import__("pycombtop").HomologyResourceLimit
