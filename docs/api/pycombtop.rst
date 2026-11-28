@@ -71,6 +71,12 @@ group-action matrices or the action on torsion subgroups.
    :show-inheritance:
    :member-order: bysource
 
+.. automodule:: pycombtop.integral_homology_maps
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :member-order: bysource
+
 
 Homotopy Type
 -------------
