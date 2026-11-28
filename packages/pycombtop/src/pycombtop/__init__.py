@@ -78,7 +78,12 @@ from .hom_complex import (
     is_multihomomorphism,
     iter_multihomomorphisms,
 )
-from .homology import HomologyResult, simplicial_homology
+from .homology import (
+    HomologyResult,
+    IntegralHomologyResult,
+    integral_simplicial_homology,
+    simplicial_homology,
+)
 from .homology_backend import HomologyResourceLimit
 from .homotopy_classifier import (
     HomotopyClassification,
@@ -489,6 +494,8 @@ __all__ = [
     # unified exact simplicial homology
     "HomologyResourceLimit",
     "HomologyResult",
+    "IntegralHomologyResult",
+    "integral_simplicial_homology",
     "simplicial_homology",
     # unified homotopy classification
     "HomotopyClassification",

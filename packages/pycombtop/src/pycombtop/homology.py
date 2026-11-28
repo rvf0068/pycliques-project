@@ -1,8 +1,8 @@
-"""Unified exact simplicial homology over fields.
+"""Unified exact simplicial homology over fields and the integers.
 
 The portable backend uses sparse exact column reduction over prime fields or
-the rationals. GUDHI is an accelerated backend for absolute prime-field
-homology.
+the rationals. Integral homology uses exact Smith normal forms over ZZ.
+GUDHI is an accelerated backend for absolute prime-field homology.
 """
 
 from __future__ import annotations
@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations
 from typing import Literal
+
+import sympy
 
 from .homology_backend import (
     DEFAULT_MAX_FACES,
@@ -53,6 +55,38 @@ class HomologyResult:
         if degree >= len(self.betti_numbers):
             return 0
         return self.betti_numbers[degree]
+
+
+@dataclass(frozen=True, slots=True)
+class IntegralHomologyResult:
+    """Exact integral simplicial homology, including torsion invariant factors."""
+
+    betti_numbers: tuple[int, ...]
+    torsion_invariants: tuple[tuple[int, ...], ...]
+    reduced: bool
+    relative: bool
+    backend: Literal["sympy"] = "sympy"
+
+    @property
+    def max_dimension(self) -> int:
+        """Return the highest degree represented, or -1 for no chains."""
+        return len(self.betti_numbers) - 1
+
+    def betti_number(self, degree: int) -> int:
+        """Return the free rank of homology in a nonnegative degree."""
+        if type(degree) is not int or degree < 0:
+            raise ValueError("degree must be a nonnegative integer")
+        if degree >= len(self.betti_numbers):
+            return 0
+        return self.betti_numbers[degree]
+
+    def torsion_invariants_in_degree(self, degree: int) -> tuple[int, ...]:
+        """Return the invariant factors of the torsion subgroup in degree."""
+        if type(degree) is not int or degree < 0:
+            raise ValueError("degree must be a nonnegative integer")
+        if degree >= len(self.torsion_invariants):
+            return ()
+        return self.torsion_invariants[degree]
 
 
 def _is_prime(number: int) -> bool:
@@ -165,16 +199,14 @@ def _boundary_columns(
         yield column
 
 
-def _python_betti_numbers(
+def _chain_bases(
     complex_: SimplicialComplex,
     *,
-    field: CoefficientField,
-    reduced: bool,
     relative_to: SimplicialComplex | None,
     vertex_order: tuple[Hashable, ...],
     max_faces: int,
-) -> tuple[int, ...]:
-    """Compute exact Betti numbers from the simplicial boundary complex."""
+) -> dict[int, tuple[tuple[Hashable, ...], ...]]:
+    """Build ordered bases of the (possibly relative) simplicial chains."""
     vertex_ranks = {vertex: index for index, vertex in enumerate(vertex_order)}
     ambient_faces = _enumerate_faces(
         complex_.facet_set, vertex_ranks, max_faces=max_faces
@@ -202,6 +234,63 @@ def _python_betti_numbers(
                     ),
                 )
             )
+    return basis
+
+
+def _integer_boundary_matrix(
+    upper_basis: tuple[tuple[Hashable, ...], ...],
+    lower_basis: tuple[tuple[Hashable, ...], ...],
+) -> sympy.SparseMatrix:
+    """Build an integer boundary matrix, projecting relative faces to zero."""
+    lower_positions = {
+        frozenset(simplex): index for index, simplex in enumerate(lower_basis)
+    }
+    entries = {
+        (row, column): value
+        for column, boundary in enumerate(
+            _boundary_columns(upper_basis, lower_positions)
+        )
+        for row, value in boundary.items()
+    }
+    return sympy.SparseMatrix(len(lower_basis), len(upper_basis), entries)
+
+
+def _smith_rank_and_torsion(
+    boundary: sympy.SparseMatrix, *, max_boundary_entries: int
+) -> tuple[int, tuple[int, ...]]:
+    """Return the integer rank and non-unit Smith factors of a boundary map."""
+    rows, columns = boundary.shape
+    if rows * columns > max_boundary_entries:
+        raise HomologyResourceLimit(
+            "Integral homology boundary matrix exceeds the matrix-entry budget"
+        )
+    normal = sympy.matrices.normalforms.smith_normal_form(
+        sympy.Matrix(boundary), domain=sympy.ZZ
+    )
+    factors = tuple(
+        abs(int(normal[index, index]))
+        for index in range(min(rows, columns))
+        if normal[index, index] != 0
+    )
+    return len(factors), tuple(value for value in factors if value > 1)
+
+
+def _python_betti_numbers(
+    complex_: SimplicialComplex,
+    *,
+    field: CoefficientField,
+    reduced: bool,
+    relative_to: SimplicialComplex | None,
+    vertex_order: tuple[Hashable, ...],
+    max_faces: int,
+) -> tuple[int, ...]:
+    """Compute exact Betti numbers from the simplicial boundary complex."""
+    basis = _chain_bases(
+        complex_,
+        relative_to=relative_to,
+        vertex_order=vertex_order,
+        max_faces=max_faces,
+    )
 
     if not basis:
         return ()
@@ -364,4 +453,102 @@ def simplicial_homology(
         reduced,
         relative_to is not None,
         "python",
+    )
+
+
+def integral_simplicial_homology(
+    complex_: SimplicialComplex,
+    *,
+    reduced: bool = True,
+    relative_to: SimplicialComplex | None = None,
+    vertex_order: Iterable[Hashable] | None = None,
+    max_faces: int = DEFAULT_MAX_FACES,
+    max_boundary_entries: int = 250_000,
+) -> IntegralHomologyResult:
+    """Compute exact reduced or ordinary integral homology of a finite pair.
+
+    The free rank of each group is returned in betti_numbers; torsion is
+    specified by torsion_invariants. For example, factors (2, 6) mean
+    Z/2 plus Z/6. Smith normal form is applied to integer boundary matrices.
+    No floating-point arithmetic or coefficient-field inference is used.
+
+    The matrix-entry budget bounds the dense exact normal-form calculation.
+    Exceeding either resource budget raises HomologyResourceLimit rather
+    than returning an incomplete or fabricated result.
+
+    For a relative pair (X, A), the chain groups are C_*(X) / C_*(A).
+    With reduced=True, augmentation is included for an absolute complex or
+    a pair with void A; for nonvoid A the relative chain complex is ordinary
+    relative homology, matching simplicial_homology.
+
+    The torsion computation uses the exact sequence
+    0 -> H_d -> C_d / im(boundary_(d+1)) -> im(boundary_d) -> 0.
+    Since im(boundary_d) is a free abelian group, this sequence splits.
+    Thus the torsion subgroup of H_d is exactly the torsion subgroup of
+    the cokernel of boundary_(d+1), whose invariant factors are given by
+    its Smith normal form. The free rank is computed from the two boundary
+    ranks. No Smith transformation matrices or rational kernel bases are
+    needed.
+
+    max_boundary_entries bounds the number of row-by-column entries in each
+    matrix passed to Smith normal form.
+    """
+    if not isinstance(complex_, SimplicialComplex):
+        raise TypeError("complex_ must be a SimplicialComplex")
+    if relative_to is not None and not isinstance(relative_to, SimplicialComplex):
+        raise TypeError("relative_to must be a SimplicialComplex or None")
+    if type(reduced) is not bool:
+        raise TypeError("reduced must be a bool")
+    if type(max_faces) is not int or max_faces < 1:
+        raise ValueError("max_faces must be a positive integer")
+    if type(max_boundary_entries) is not int or max_boundary_entries < 1:
+        raise ValueError("max_boundary_entries must be a positive integer")
+
+    explicit_order = None if vertex_order is None else tuple(vertex_order)
+    if explicit_order is None:
+        try:
+            ordered_vertices = _ordered_vertices(complex_.vertex_set, None)
+        except ValueError:
+            ordered_vertices = tuple(complex_.vertex_set)
+    else:
+        ordered_vertices = _ordered_vertices(complex_.vertex_set, explicit_order)
+
+    basis = _chain_bases(
+        complex_,
+        relative_to=relative_to,
+        vertex_order=ordered_vertices,
+        max_faces=max_faces,
+    )
+    if not basis:
+        return IntegralHomologyResult((), (), reduced, relative_to is not None)
+
+    top = max(basis)
+    boundary_ranks = [0] * (top + 2)
+    torsion: list[tuple[int, ...]] = [()] * (top + 1)
+    has_augmentation = reduced and (relative_to is None or not relative_to.facet_set)
+    if has_augmentation and basis.get(0):
+        boundary_ranks[0] = 1
+
+    for degree in range(1, top + 1):
+        boundary = _integer_boundary_matrix(
+            basis.get(degree, ()), basis.get(degree - 1, ())
+        )
+        rank, factors = _smith_rank_and_torsion(
+            boundary, max_boundary_entries=max_boundary_entries
+        )
+        boundary_ranks[degree] = rank
+        torsion[degree - 1] = factors
+
+    free_ranks = tuple(
+        len(basis.get(degree, ())) - boundary_ranks[degree] - boundary_ranks[degree + 1]
+        for degree in range(top + 1)
+    )
+    if any(number < 0 for number in free_ranks):
+        raise AssertionError("Invalid negative integral Betti number")
+
+    return IntegralHomologyResult(
+        free_ranks,
+        tuple(torsion),
+        reduced,
+        relative_to is not None,
     )
