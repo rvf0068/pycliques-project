@@ -98,9 +98,7 @@ class IntegralEquivariantHomology:
             raise TypeError("permutation must be a SymPy Permutation")
         if permutation.size > len(self.action):
             raise ValueError("permutation degree exceeds the action-set size")
-        normalized = Permutation(
-            permutation.array_form, size=len(self.action)
-        )
+        normalized = Permutation(permutation.array_form, size=len(self.action))
         if not self.action.group.contains(normalized):
             raise ValueError("permutation is not in the acting group")
         return normalized
@@ -124,9 +122,7 @@ class IntegralEquivariantHomology:
                 vertex: self.action.elements[element(position)]
                 for position, vertex in enumerate(self.action.elements)
             }
-            simplicial_map = SimplicialMap(
-                self.complex, self.complex, vertex_map
-            )
+            simplicial_map = SimplicialMap(self.complex, self.complex, vertex_map)
             result = induced_integral_homology_map(
                 simplicial_map,
                 degree,
@@ -140,8 +136,7 @@ class IntegralEquivariantHomology:
             )
             if (
                 result.source_betti_number != result.target_betti_number
-                or result.source_torsion_invariants
-                != result.target_torsion_invariants
+                or result.source_torsion_invariants != result.target_torsion_invariants
             ):
                 raise ArithmeticError(
                     "a simplicial automorphism changed the integral homology group"
@@ -149,9 +144,7 @@ class IntegralEquivariantHomology:
             self._cache[key] = result
         return self._cache[key]
 
-    def generator_maps(
-        self, degree: int
-    ) -> tuple[IntegralHomologyMapResult, ...]:
+    def generator_maps(self, degree: int) -> tuple[IntegralHomologyMapResult, ...]:
         """Return the integral homology maps of the supplied action generators.
 
         Results are in the same order as :attr:`action.generators`. No group
@@ -160,6 +153,5 @@ class IntegralEquivariantHomology:
         if type(degree) is not int or degree < 0:
             raise ValueError("degree must be a nonnegative integer")
         return tuple(
-            self.induced_map(generator, degree)
-            for generator in self.action.generators
+            self.induced_map(generator, degree) for generator in self.action.generators
         )
