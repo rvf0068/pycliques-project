@@ -362,7 +362,8 @@ def test_integral_homology_rejects_invalid_complex_and_face_budget():
         pycombtop.integral_simplicial_homology([])  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="relative_to"):
         pycombtop.integral_simplicial_homology(
-            triangle, relative_to=[]  # type: ignore[arg-type]
+            triangle,
+            relative_to=[],  # type: ignore[arg-type]
         )
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.integral_simplicial_homology(triangle, max_faces=0)
