@@ -58,12 +58,12 @@ For a pair (X, A), pass A as relative_to. Every facet of A must be a face
 of X. Face enumeration is bounded by max_faces; exceeding the budget raises
 HomologyResourceLimit rather than returning a partial profile.
 
-Integral homology is computed by integral_simplicial_homology. Its result
+Integral homology is computed by ``integral_simplicial_homology``. Its result
 stores the free ranks and torsion invariant factors. The method
-IntegralHomologyResult.betti_numbers_over(field) derives the corresponding
-field Betti profile over Q or GF(p) from the universal coefficient theorem.
-This is a rank-level comparison; it does not construct integral group-action
-matrices or the action on torsion subgroups.
+``IntegralHomologyResult.betti_numbers_over(field)`` derives the corresponding
+field Betti profile over ``Q`` or ``GF(p)`` from the universal coefficient
+theorem. This is a rank-level comparison; it does not construct integral
+group-action matrices or the action on torsion subgroups.
 
 .. automodule:: pycombtop.homology
    :members:
