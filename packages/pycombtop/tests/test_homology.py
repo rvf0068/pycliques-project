@@ -367,3 +367,18 @@ def test_integral_homology_rejects_invalid_complex_and_face_budget():
         )
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.integral_simplicial_homology(triangle, max_faces=0)
+
+
+def test_integral_homology_result_accessors_validate_degrees():
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
+    result = pycombtop.integral_simplicial_homology(circle)
+
+    assert result.betti_number(1) == 1
+    assert result.betti_number(4) == 0
+    assert result.torsion_invariants_in_degree(4) == ()
+    with pytest.raises(ValueError, match="degree"):
+        result.betti_number(-1)
+    with pytest.raises(ValueError, match="degree"):
+        result.betti_number(1.0)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="degree"):
+        result.torsion_invariants_in_degree(1.0)  # type: ignore[arg-type]
