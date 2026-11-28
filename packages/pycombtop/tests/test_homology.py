@@ -335,3 +335,34 @@ def test_integral_homology_resource_limits_and_validation():
         pycombtop.integral_simplicial_homology(triangle).torsion_invariants_in_degree(
             -1
         )
+
+
+def test_integral_homology_accepts_ambiguous_labels_and_explicit_vertex_order():
+    class SameRepr:
+        def __repr__(self):
+            return "same"
+
+    first, second = SameRepr(), SameRepr()
+    edge = pycombtop.SimplicialComplex({first, second}, [{first, second}])
+
+    default_order = pycombtop.integral_simplicial_homology(edge)
+    explicit_order = pycombtop.integral_simplicial_homology(
+        edge, vertex_order=[first, second]
+    )
+
+    assert default_order.betti_numbers == (0, 0)
+    assert explicit_order.betti_numbers == default_order.betti_numbers
+    assert explicit_order.torsion_invariants == default_order.torsion_invariants
+
+
+def test_integral_homology_rejects_invalid_complex_and_face_budget():
+    triangle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+
+    with pytest.raises(TypeError, match="complex_"):
+        pycombtop.integral_simplicial_homology([])  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="relative_to"):
+        pycombtop.integral_simplicial_homology(
+            triangle, relative_to=[]  # type: ignore[arg-type]
+        )
+    with pytest.raises(ValueError, match="max_faces"):
+        pycombtop.integral_simplicial_homology(triangle, max_faces=0)
