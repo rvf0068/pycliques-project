@@ -201,3 +201,20 @@ def test_rational_invariant_betti_number_for_trivial_group_action():
 
     assert homology.rational_invariant_betti_number(1) == 1
     assert homology.rational_invariant_betti_number(2) == 0
+
+
+def test_rational_invariant_betti_number_intersects_multiple_generator_fixed_spaces():
+    from pyhomrep import OrbitChainComplex
+
+    circle = SimplicialComplex((0, 1, 2), [{0, 1}, {1, 2}, {0, 2}])
+    rotation = Permutation([1, 2, 0])
+    reflection = Permutation([1, 0, 2])
+    dihedral_action = PermutationAction((0, 1, 2), [rotation, reflection])
+    homology = _integral_equivariant_homology(circle, dihedral_action)
+    orbit_chains = OrbitChainComplex(circle, dihedral_action)
+
+    rotation_map, reflection_map = homology.generator_maps(1)
+    assert rotation_map.matrix == Matrix([[1]])
+    assert reflection_map.matrix == Matrix([[-1]])
+    assert homology.rational_invariant_betti_number(1) == 0
+    assert orbit_chains.betti_number(1) == 0
