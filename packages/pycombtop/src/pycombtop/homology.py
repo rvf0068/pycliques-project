@@ -525,9 +525,7 @@ def integral_simplicial_homology(
     top = max(basis)
     boundary_ranks = [0] * (top + 2)
     torsion = [()] * (top + 1)
-    has_augmentation = reduced and (
-        relative_to is None or not relative_to.facet_set
-    )
+    has_augmentation = reduced and (relative_to is None or not relative_to.facet_set)
     if has_augmentation and basis.get(0):
         boundary_ranks[0] = 1
 
@@ -542,9 +540,7 @@ def integral_simplicial_homology(
         torsion[degree - 1] = factors
 
     free_ranks = tuple(
-        len(basis.get(degree, ()))
-        - boundary_ranks[degree]
-        - boundary_ranks[degree + 1]
+        len(basis.get(degree, ())) - boundary_ranks[degree] - boundary_ranks[degree + 1]
         for degree in range(top + 1)
     )
     if any(number < 0 for number in free_ranks):
