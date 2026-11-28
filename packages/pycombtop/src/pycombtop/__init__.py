@@ -85,10 +85,6 @@ from .homology import (
     simplicial_homology,
 )
 from .homology_backend import HomologyResourceLimit
-from .integral_homology_maps import (
-    IntegralHomologyMapResult,
-    induced_integral_homology_map,
-)
 from .homotopy_classifier import (
     HomotopyClassification,
     HomotopyClassificationStatus,
@@ -139,6 +135,10 @@ from .hopf_wedge import (
 from .indexed_relative_collapse import (
     indexed_relative_collapse,
     verify_indexed_relative_collapse,
+)
+from .integral_homology_maps import (
+    IntegralHomologyMapResult,
+    induced_integral_homology_map,
 )
 from .integral_morse import (
     IntegralMorseCertificate,
