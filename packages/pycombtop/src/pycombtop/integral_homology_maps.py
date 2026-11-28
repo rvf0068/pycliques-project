@@ -12,17 +12,17 @@ from dataclasses import dataclass
 import sympy
 
 from .homology import (
-    _chain_bases,
-    _integer_boundary_matrix,
     DEFAULT_MAX_FACES,
     HomologyResourceLimit,
+    _chain_bases,
+    _integer_boundary_matrix,
 )
+from .simplex import SimplicialComplex
 from .simplicial_maps import (
     SimplicialMap,
     induced_chain_map,
     simplicial_chain_basis,
 )
-from .simplex import SimplicialComplex
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,9 +63,7 @@ def _boundary_matrix(
             else {}
         )
         return sympy.SparseMatrix(zero_rows, len(basis.get(0, ())), entries)
-    return _integer_boundary_matrix(
-        basis.get(degree, ()), basis.get(degree - 1, ())
-    )
+    return _integer_boundary_matrix(basis.get(degree, ()), basis.get(degree - 1, ()))
 
 
 def _check_matrix_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) -> None:
@@ -92,8 +90,7 @@ def _kernel_smith_data(
         sympy.Matrix(boundary), domain=sympy.ZZ
     )
     rank = sum(
-        normal[index, index] != 0
-        for index in range(min(normal.rows, normal.cols))
+        normal[index, index] != 0 for index in range(min(normal.rows, normal.cols))
     )
     return sympy.Matrix(right), rank
 
@@ -130,9 +127,7 @@ def _ordered_vertex_tuple(
     """Return the vertex order encoded by the oriented zero-simplex basis."""
     return tuple(
         next(iter(simplex))
-        for simplex in simplicial_chain_basis(
-            complex_, 0, vertex_order=vertex_order
-        )
+        for simplex in simplicial_chain_basis(complex_, 0, vertex_order=vertex_order)
     )
 
 
@@ -167,12 +162,8 @@ def _relative_chain_map(
             )
         )
     }
-    source_columns = [
-        source_positions[frozenset(simplex)] for simplex in source_basis
-    ]
-    target_rows = [
-        target_positions[frozenset(simplex)] for simplex in target_basis
-    ]
+    source_columns = [source_positions[frozenset(simplex)] for simplex in source_basis]
+    target_rows = [target_positions[frozenset(simplex)] for simplex in target_basis]
     return ambient.extract(target_rows, source_columns)
 
 
@@ -245,15 +236,9 @@ def induced_integral_homology_map(
         raise ValueError("max_faces must be a positive integer")
     if type(max_boundary_entries) is not int or max_boundary_entries < 1:
         raise ValueError("max_boundary_entries must be a positive integer")
-    _validate_map_of_pairs(
-        simplicial_map, source_relative_to, target_relative_to
-    )
-    source_order = _ordered_vertex_tuple(
-        simplicial_map.source, source_vertex_order
-    )
-    target_order = _ordered_vertex_tuple(
-        simplicial_map.target, target_vertex_order
-    )
+    _validate_map_of_pairs(simplicial_map, source_relative_to, target_relative_to)
+    source_order = _ordered_vertex_tuple(simplicial_map.source, source_vertex_order)
+    target_order = _ordered_vertex_tuple(simplicial_map.target, target_vertex_order)
 
     source_chains = _chain_bases(
         simplicial_map.source,
@@ -288,7 +273,7 @@ def induced_integral_homology_map(
     target_transform, target_boundary_rank = _kernel_smith_data(
         target_boundary, max_boundary_entries
     )
-    source_kernel = source_transform[:, source_boundary_rank :]
+    source_kernel = source_transform[:, source_boundary_rank:]
 
     source_next_boundary = _integer_boundary_matrix(
         source_chains.get(degree + 1, ()), source_basis
@@ -301,8 +286,8 @@ def induced_integral_homology_map(
 
     source_coordinates = source_transform.inv() * sympy.Matrix(source_next_boundary)
     target_coordinates = target_transform.inv() * sympy.Matrix(target_next_boundary)
-    source_relations = source_coordinates[source_boundary_rank :, :]
-    target_relations = target_coordinates[target_boundary_rank :, :]
+    source_relations = source_coordinates[source_boundary_rank:, :]
+    target_relations = target_coordinates[target_boundary_rank:, :]
 
     source_snf, source_active, source_group = _quotient_smith_data(
         sympy.SparseMatrix(source_relations), max_boundary_entries
@@ -321,13 +306,13 @@ def induced_integral_homology_map(
         source_order,
         target_order,
     )
-    source_cycle_representatives = (
-        source_kernel * source_snf.inv()
-    ).extract(range(source_kernel.rows), source_active)
+    source_cycle_representatives = (source_kernel * source_snf.inv()).extract(
+        range(source_kernel.rows), source_active
+    )
     target_chain_images = sympy.Matrix(chain_map) * source_cycle_representatives
-    target_kernel_coordinates = (
-        target_transform.inv() * target_chain_images
-    )[target_boundary_rank :, :]
+    target_kernel_coordinates = (target_transform.inv() * target_chain_images)[
+        target_boundary_rank:, :
+    ]
     full_coordinates = target_snf * target_kernel_coordinates
 
     matrix = full_coordinates.extract(target_active, range(len(source_active)))
@@ -341,10 +326,7 @@ def induced_integral_homology_map(
         for row in range(target_torsion_count):
             if (order * int(matrix[row, column])) % target_torsion[row] != 0:
                 raise ArithmeticError("induced map does not respect torsion relations")
-        if any(
-            matrix[row, column]
-            for row in range(target_torsion_count, matrix.rows)
-        ):
+        if any(matrix[row, column] for row in range(target_torsion_count, matrix.rows)):
             raise ArithmeticError(
                 "torsion generator maps nontrivially to a free summand"
             )
