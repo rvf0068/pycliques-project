@@ -11,7 +11,12 @@ from dataclasses import dataclass
 
 import sympy
 
-from . import homology
+from .homology import (
+    _chain_bases,
+    _integer_boundary_matrix,
+    DEFAULT_MAX_FACES,
+    HomologyResourceLimit,
+)
 from .simplicial_maps import (
     SimplicialMap,
     induced_chain_map,
@@ -58,14 +63,14 @@ def _boundary_matrix(
             else {}
         )
         return sympy.SparseMatrix(zero_rows, len(basis.get(0, ())), entries)
-    return homology._integer_boundary_matrix(
+    return _integer_boundary_matrix(
         basis.get(degree, ()), basis.get(degree - 1, ())
     )
 
 
 def _check_matrix_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) -> None:
     if matrix.rows * matrix.cols > max_boundary_entries:
-        raise homology.HomologyResourceLimit(
+        raise HomologyResourceLimit(
             "Integral homology boundary matrix exceeds the matrix-entry budget"
         )
 
@@ -202,7 +207,7 @@ def induced_integral_homology_map(
     target_relative_to: SimplicialComplex | None = None,
     source_vertex_order: Iterable[Hashable] | None = None,
     target_vertex_order: Iterable[Hashable] | None = None,
-    max_faces: int = homology.DEFAULT_MAX_FACES,
+    max_faces: int = DEFAULT_MAX_FACES,
     max_boundary_entries: int = 250_000,
 ) -> IntegralHomologyMapResult:
     """Compute the exact homomorphism induced on integral homology.
@@ -250,13 +255,13 @@ def induced_integral_homology_map(
         simplicial_map.target, target_vertex_order
     )
 
-    source_chains = homology._chain_bases(
+    source_chains = _chain_bases(
         simplicial_map.source,
         relative_to=source_relative_to,
         vertex_order=source_order,
         max_faces=max_faces,
     )
-    target_chains = homology._chain_bases(
+    target_chains = _chain_bases(
         simplicial_map.target,
         relative_to=target_relative_to,
         vertex_order=target_order,
@@ -285,10 +290,10 @@ def induced_integral_homology_map(
     )
     source_kernel = source_transform[:, source_boundary_rank :]
 
-    source_next_boundary = homology._integer_boundary_matrix(
+    source_next_boundary = _integer_boundary_matrix(
         source_chains.get(degree + 1, ()), source_basis
     )
-    target_next_boundary = homology._integer_boundary_matrix(
+    target_next_boundary = _integer_boundary_matrix(
         target_chains.get(degree + 1, ()), target_basis
     )
     _check_matrix_budget(source_next_boundary, max_boundary_entries)
