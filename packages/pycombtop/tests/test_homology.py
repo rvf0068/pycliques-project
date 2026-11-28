@@ -277,9 +277,36 @@ def test_integral_homology_agrees_with_field_coefficients_via_uct():
     )
 
     assert integral.torsion_invariants[1] == (2,)
-    assert mod_two.betti_numbers == (0, 1, 1)
-    assert mod_three.betti_numbers == (0, 0, 0)
+    assert integral.betti_numbers_over(2) == mod_two.betti_numbers == (0, 1, 1)
+    assert integral.betti_numbers_over(3) == mod_three.betti_numbers == (0, 0, 0)
+    assert integral.betti_numbers_over("Q") == rational.betti_numbers
     assert rational.betti_numbers == integral.betti_numbers
+
+    ordinary = pycombtop.integral_simplicial_homology(
+        projective_plane, reduced=False
+    )
+    ordinary_mod_two = pycombtop.simplicial_homology(
+        projective_plane, field=2, reduced=False, backend="python"
+    )
+    assert ordinary.betti_numbers_over(2) == ordinary_mod_two.betti_numbers
+
+    point = pycombtop.SimplicialComplex({1}, [{1}])
+    relative = pycombtop.integral_simplicial_homology(
+        projective_plane, relative_to=point
+    )
+    relative_mod_two = pycombtop.simplicial_homology(
+        projective_plane, relative_to=point, field=2, backend="python"
+    )
+    assert relative.betti_numbers_over(2) == relative_mod_two.betti_numbers
+
+
+def test_integral_homology_field_profile_validates_coefficients():
+    complex_ = pycombtop.SimplicialComplex({0}, [{0}])
+    integral = pycombtop.integral_simplicial_homology(complex_)
+
+    for invalid_field in (0, 1, 4, True, "F2"):
+        with pytest.raises(ValueError, match="field"):
+            integral.betti_numbers_over(invalid_field)
 
 
 def test_integral_relative_homology_of_a_pair():
