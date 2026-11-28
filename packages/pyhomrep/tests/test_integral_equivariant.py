@@ -2,9 +2,10 @@
 
 import pytest
 from pycombtop import PermutationAction, SimplicialComplex
-from pyhomrep import IntegralEquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
+
+from pyhomrep import IntegralEquivariantHomology
 
 
 RP2_FACETS = [
