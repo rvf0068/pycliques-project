@@ -507,7 +507,7 @@ def test_integral_group_action_on_projective_plane_torsion():
     projective_plane = SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
     involution = Permutation([0, 1, 3, 2, 5, 4])
     action = PermutationAction((1, 2, 3, 4, 5, 6), [involution])
-    homology = IntegralEquivariantHomology(projective_plane, action)
+    homology = _integral_equivariant_homology(projective_plane, action)
 
     generator_map = homology.generator_maps(1)[0]
     element_map = homology.induced_map(involution, 1)
@@ -526,7 +526,7 @@ def test_integral_action_on_relative_interval_orientation_class():
     boundary = SimplicialComplex((0, 1), [{0}, {1}])
     reflection = Permutation([1, 0])
     action = PermutationAction((0, 1), [reflection])
-    homology = IntegralEquivariantHomology(
+    homology = _integral_equivariant_homology(
         interval, action, relative_to=boundary
     )
 
@@ -542,7 +542,7 @@ def test_integral_equivariant_homology_supports_reduced_homology():
     disconnected = SimplicialComplex({0, 1}, [{0}, {1}])
     swap = Permutation([1, 0])
     action = PermutationAction((0, 1), [swap])
-    homology = IntegralEquivariantHomology(disconnected, action, reduced=True)
+    homology = _integral_equivariant_homology(disconnected, action, reduced=True)
 
     induced = homology.induced_map(swap, 0)
 
@@ -555,11 +555,11 @@ def test_integral_equivariant_homology_validates_action_and_element():
     path = SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}])
     invalid = PermutationAction((0, 1, 2), [Permutation([1, 2, 0])])
     with pytest.raises(ValueError, match="preserve the simplicial complex"):
-        IntegralEquivariantHomology(path, invalid)
+        _integral_equivariant_homology(path, invalid)
 
     discrete = SimplicialComplex({0, 1, 2}, [{0}, {1}, {2}])
     action = PermutationAction((0, 1, 2), [Permutation([1, 0, 2])])
-    homology = IntegralEquivariantHomology(discrete, action)
+    homology = _integral_equivariant_homology(discrete, action)
     transposition = Permutation([1, 0, 2])
 
     with pytest.raises(ValueError, match="not in the acting group"):
@@ -576,7 +576,7 @@ def test_integral_equivariant_homology_validates_relative_subcomplex():
     swap_action = PermutationAction((0, 1), [Permutation([1, 0])])
 
     with pytest.raises(ValueError, match="relative complex must be invariant"):
-        IntegralEquivariantHomology(
+        _integral_equivariant_homology(
             interval, swap_action, relative_to=endpoint
         )
 
@@ -584,7 +584,7 @@ def test_integral_equivariant_homology_validates_relative_subcomplex():
 def test_integral_equivariant_homology_forwards_resource_limits():
     interval = SimplicialComplex({0, 1}, [{0, 1}])
     identity_action = PermutationAction((0, 1), [])
-    homology = IntegralEquivariantHomology(
+    homology = _integral_equivariant_homology(
         interval, identity_action, max_faces=1
     )
 
