@@ -15,6 +15,7 @@ from pyhomrep.decomposition import (
     unitary_representation,
 )
 from pyhomrep.equivariant import EquivariantHomology
+from pyhomrep.integral_equivariant import IntegralEquivariantHomology
 
 # Graph utilities
 from pyhomrep.graphs import matching_graph
@@ -73,6 +74,7 @@ __all__ = [
     "PChain",
     "OrbitChainComplex",
     "EquivariantHomology",
+    "IntegralEquivariantHomology",
     "homology_map_rank",
     "bouc_decomposition",
     "decompose_induced_character",
