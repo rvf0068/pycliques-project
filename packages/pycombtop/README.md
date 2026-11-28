@@ -47,3 +47,6 @@ with an integer matrix in Smith-normal-form generators. Nontrivial torsion
 generators precede free generators; entries in target torsion rows are
 understood modulo the corresponding target invariant factor. This supplies
 the exact homomorphism, not merely its effect on Betti numbers.
+Because the Smith decomposition also constructs square unimodular
+transformation matrices, `max_boundary_entries` bounds those matrices as
+well as the boundary and homology-presentation matrices.
