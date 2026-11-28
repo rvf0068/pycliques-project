@@ -73,6 +73,17 @@ def _check_matrix_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) 
         )
 
 
+def _check_smith_budget(
+    matrix: sympy.SparseMatrix, max_boundary_entries: int
+) -> None:
+    """Bound both the input matrix and the square SNF transformations."""
+    _check_matrix_budget(matrix, max_boundary_entries)
+    if max(matrix.rows, matrix.cols) ** 2 > max_boundary_entries:
+        raise HomologyResourceLimit(
+            "Integral homology Smith transformation exceeds the matrix-entry budget"
+        )
+
+
 def _kernel_smith_data(
     boundary: sympy.SparseMatrix, max_boundary_entries: int
 ) -> tuple[sympy.Matrix, int]:
@@ -82,7 +93,7 @@ def _kernel_smith_data(
     nonzero diagonal entries form a basis of the integral kernel. Retaining
     the full V also gives exact coordinates for vectors in that kernel.
     """
-    _check_matrix_budget(boundary, max_boundary_entries)
+    _check_smith_budget(boundary, max_boundary_entries)
     rows, columns = boundary.shape
     if rows == 0 or columns == 0 or not boundary:
         return sympy.Matrix.eye(columns), 0
@@ -99,7 +110,7 @@ def _quotient_smith_data(
     relations: sympy.SparseMatrix, max_boundary_entries: int
 ) -> tuple[sympy.Matrix, tuple[int, ...], tuple[tuple[int, ...], int]]:
     """Return the SNF left transform and active torsion/free generator indices."""
-    _check_matrix_budget(relations, max_boundary_entries)
+    _check_smith_budget(relations, max_boundary_entries)
     rows, columns = relations.shape
     if rows == 0 or columns == 0 or not relations:
         transform = sympy.Matrix.eye(rows)
@@ -215,8 +226,8 @@ def induced_integral_homology_map(
     quotient chain complex is unaugmented, as in the homology interfaces.
 
     The algorithm computes integral kernel bases and Smith transformations
-    exactly. Both face enumeration and each boundary/presentation matrix are
-    subject to explicit resource limits.
+    exactly. Both face enumeration and each Smith input/transformation matrix
+    are subject to explicit resource limits.
     """
     if not isinstance(simplicial_map, SimplicialMap):
         raise TypeError("simplicial_map must be a SimplicialMap instance")
