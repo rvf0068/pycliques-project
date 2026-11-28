@@ -268,9 +268,7 @@ def test_integral_homology_agrees_with_field_coefficients_via_uct():
     projective_plane = pycombtop.SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
 
     integral = pycombtop.integral_simplicial_homology(projective_plane)
-    mod_two = pycombtop.simplicial_homology(
-        projective_plane, field=2, backend="python"
-    )
+    mod_two = pycombtop.simplicial_homology(projective_plane, field=2, backend="python")
     mod_three = pycombtop.simplicial_homology(
         projective_plane, field=3, backend="python"
     )
@@ -286,15 +284,11 @@ def test_integral_homology_agrees_with_field_coefficients_via_uct():
 
 def test_integral_relative_homology_of_a_pair():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    boundary = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    boundary = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     point = pycombtop.SimplicialComplex({1}, [{1}])
     projective_plane = pycombtop.SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
 
-    disk_pair = pycombtop.integral_simplicial_homology(
-        disk, relative_to=boundary
-    )
+    disk_pair = pycombtop.integral_simplicial_homology(disk, relative_to=boundary)
     torsion_pair = pycombtop.integral_simplicial_homology(
         projective_plane, relative_to=point
     )
@@ -309,18 +303,12 @@ def test_integral_relative_homology_of_a_pair():
 def test_integral_homology_handles_empty_and_reduced_conventions():
     void = pycombtop.SimplicialComplex({"ghost"}, [])
     empty_face = pycombtop.SimplicialComplex(set(), [set()])
-    disconnected = pycombtop.SimplicialComplex(
-        {"left", "right"}, [{"left"}, {"right"}]
-    )
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    disconnected = pycombtop.SimplicialComplex({"left", "right"}, [{"left"}, {"right"}])
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
 
     assert pycombtop.integral_simplicial_homology(void).betti_numbers == ()
     assert pycombtop.integral_simplicial_homology(empty_face).betti_numbers == ()
-    assert pycombtop.integral_simplicial_homology(
-        disconnected
-    ).betti_numbers == (1,)
+    assert pycombtop.integral_simplicial_homology(disconnected).betti_numbers == (1,)
     assert pycombtop.integral_simplicial_homology(
         disconnected, reduced=False
     ).betti_numbers == (2,)
@@ -334,20 +322,16 @@ def test_integral_homology_resource_limits_and_validation():
     unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
 
     with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry"):
-        pycombtop.integral_simplicial_homology(
-            triangle, max_boundary_entries=8
-        )
+        pycombtop.integral_simplicial_homology(triangle, max_boundary_entries=8)
     with pytest.raises(pycombtop.HomologyResourceLimit):
         pycombtop.integral_simplicial_homology(triangle, max_faces=6)
     with pytest.raises(ValueError, match="subcomplex"):
         pycombtop.integral_simplicial_homology(triangle, relative_to=unrelated)
     with pytest.raises(ValueError, match="max_boundary_entries"):
-        pycombtop.integral_simplicial_homology(
-            triangle, max_boundary_entries=0
-        )
+        pycombtop.integral_simplicial_homology(triangle, max_boundary_entries=0)
     with pytest.raises(TypeError, match="reduced"):
         pycombtop.integral_simplicial_homology(triangle, reduced=1)
     with pytest.raises(ValueError, match="degree"):
-        pycombtop.integral_simplicial_homology(
-            triangle
-        ).torsion_invariants_in_degree(-1)
+        pycombtop.integral_simplicial_homology(triangle).torsion_invariants_in_degree(
+            -1
+        )
