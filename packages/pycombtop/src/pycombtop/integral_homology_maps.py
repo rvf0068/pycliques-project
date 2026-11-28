@@ -9,8 +9,8 @@ from __future__ import annotations
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 
-from sympy import Matrix, SparseMatrix, ZZ
-from sympy.matrices.normalforms import smith_normal_decomp
+import sympy
+from sympy import Matrix, SparseMatrix
 
 from .homology import (
     DEFAULT_MAX_FACES,
@@ -89,7 +89,7 @@ def _kernel_smith_data(
     rows, columns = boundary.shape
     if rows == 0 or columns == 0 or not boundary:
         return Matrix.eye(columns), 0
-    normal, _, right = smith_normal_decomp(Matrix(boundary), domain=ZZ)
+    normal, _, right = sympy.matrices.normalforms.smith_normal_decomp(\n        Matrix(boundary), domain=sympy.ZZ\n    )
     rank = sum(
         normal[index, index] != 0
         for index in range(min(normal.rows, normal.cols))
@@ -107,7 +107,7 @@ def _quotient_smith_data(
         transform = Matrix.eye(rows)
         diagonal = (0,) * rows
     else:
-        normal, left, _ = smith_normal_decomp(Matrix(relations), domain=ZZ)
+        normal, left, _ = sympy.matrices.normalforms.smith_normal_decomp(\n            Matrix(relations), domain=sympy.ZZ\n        )
         transform = Matrix(left)
         diagonal = tuple(
             abs(int(normal[index, index]))
