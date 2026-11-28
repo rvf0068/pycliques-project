@@ -280,3 +280,56 @@ assert relative_homology.character(swap, 1) == -1
 
 The induced-map methods also accept maps of pairs: every simplex of the
 source relative subcomplex must map into the target relative subcomplex.
+
+
+### Exact integral equivariant homology
+
+`IntegralEquivariantHomology` extends the finite-group action interface to
+integral homology, where torsion is retained rather than discarded by passing
+to a field. It reuses `PermutationAction` and
+`pycombtop.induced_integral_homology_map`; it does not enumerate the acting
+group.
+
+For each requested group element, `induced_map(g, r)` returns an
+`IntegralHomologyMapResult`. Its matrix is expressed in Smith-normal-form
+generators: torsion summands come first, followed by free summands, and
+entries in a torsion row are interpreted modulo that summand's invariant
+factor. Thus this is not, in general, an ordinary integer matrix
+representation. `generator_maps(r)` evaluates the supplied generators in
+their original order. Results are cached by group element and degree.
+
+For example, the standard six-vertex triangulation of the real projective
+plane has (H_1(\\mathbb{RP}^2;\\mathbb Z) \\cong \\mathbb Z/2).
+The involution below is a simplicial automorphism, and its induced map is
+computed on the torsion generator:
+
+```python
+from pycombtop import PermutationAction, SimplicialComplex
+from pyhomrep import IntegralEquivariantHomology
+from sympy.combinatorics import Permutation
+
+facets = [
+    {1, 2, 3}, {1, 2, 4}, {1, 3, 5}, {1, 4, 6}, {1, 5, 6},
+    {2, 3, 6}, {2, 4, 5}, {2, 5, 6}, {3, 4, 5}, {3, 4, 6},
+]
+projective_plane = SimplicialComplex({1, 2, 3, 4, 5, 6}, facets)
+involution = Permutation([0, 1, 3, 2, 5, 4])
+action = PermutationAction((1, 2, 3, 4, 5, 6), [involution])
+homology = IntegralEquivariantHomology(projective_plane, action)
+
+induced = homology.induced_map(involution, 1)
+assert induced.source_torsion_invariants == (2,)
+assert induced.matrix.tolist() == [[1]]
+```
+
+The same interface supports reduced and relative integral homology. For a
+relative interval ((I, \\partial I)), reflection acts by (-1) on the
+free generator of (H_1(I,\\partial I;\\mathbb Z)). Resource limits for
+face enumeration and Smith transformations are forwarded to the underlying
+integral homology-map routine.
+
+The group action is inherited functorially from the simplicial automorphisms,
+so its defining group relations hold on homology. The current interface
+provides exact maps for requested elements and supplied generators; it does
+not yet decompose modules over group rings or classify integral
+representations.
