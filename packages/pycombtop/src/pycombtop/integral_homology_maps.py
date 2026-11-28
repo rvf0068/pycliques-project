@@ -9,8 +9,8 @@ from __future__ import annotations
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 
-import sympy
 from sympy import Matrix, SparseMatrix
+from sympy.matrices.normalforms import smith_normal_decomp
 
 from .homology import (
     DEFAULT_MAX_FACES,
@@ -90,9 +90,7 @@ def _kernel_smith_data(
     rows, columns = boundary.shape
     if rows == 0 or columns == 0 or not boundary:
         return Matrix.eye(columns), 0
-    normal, _, right = sympy.matrices.normalforms.smith_normal_decomp(
-        Matrix(boundary), domain=sympy.ZZ
-    )
+    normal, _, right = smith_normal_decomp(Matrix(boundary), domain=ZZ)
     rank = sum(
         normal[index, index] != 0
         for index in range(min(normal.rows, normal.cols))
@@ -110,9 +108,7 @@ def _quotient_smith_data(
         transform = Matrix.eye(rows)
         diagonal = (0,) * rows
     else:
-        normal, left, _ = sympy.matrices.normalforms.smith_normal_decomp(
-            Matrix(relations), domain=sympy.ZZ
-        )
+        normal, left, _ = smith_normal_decomp(Matrix(relations), domain=sympy.ZZ)
         transform = Matrix(left)
         diagonal = tuple(
             abs(int(normal[index, index]))
@@ -180,7 +176,9 @@ def _validate_map_of_pairs(
         )
     for facet in source_relative_to.facet_set:
         image = frozenset(simplicial_map(vertex) for vertex in facet)
-        if not any(image <= target_facet for target_facet in target_relative_to.facet_set):
+        if not any(
+            image <= target_facet for target_facet in target_relative_to.facet_set
+        ):
             raise ValueError(
                 "simplicial_map must send the source relative subcomplex into target"
             )
@@ -277,7 +275,6 @@ def induced_integral_homology_map(
         target_boundary, max_boundary_entries
     )
     source_kernel = source_transform[:, source_boundary_rank :]
-    target_kernel = target_transform[:, target_boundary_rank :]
 
     source_next_boundary = _integer_boundary_matrix(
         source_chains.get(degree + 1, ()), source_basis
@@ -330,7 +327,10 @@ def induced_integral_homology_map(
         for row in range(target_torsion_count):
             if (order * int(matrix[row, column])) % target_torsion[row] != 0:
                 raise ArithmeticError("induced map does not respect torsion relations")
-        if any(matrix[row, column] for row in range(target_torsion_count, matrix.rows)):
+        if any(
+            matrix[row, column]
+            for row in range(target_torsion_count, matrix.rows)
+        ):
             raise ArithmeticError("torsion generator maps nontrivially to a free summand")
 
     return IntegralHomologyMapResult(
