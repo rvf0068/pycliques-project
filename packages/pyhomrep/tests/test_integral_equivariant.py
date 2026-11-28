@@ -1,9 +1,10 @@
 """Tests for exact integral equivariant homology."""
 
 import pytest
-from pycombtop import PermutationAction, SimplicialComplex
 from sympy import Matrix
 from sympy.combinatorics import Permutation
+
+from pycombtop import PermutationAction, SimplicialComplex
 
 
 RP2_FACETS = [
