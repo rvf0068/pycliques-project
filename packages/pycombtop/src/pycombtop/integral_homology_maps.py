@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 
-from sympy import Matrix, SparseMatrix
+from sympy import Matrix, SparseMatrix, ZZ
 from sympy.matrices.normalforms import smith_normal_decomp
 
 from .homology import (
