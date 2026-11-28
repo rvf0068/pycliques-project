@@ -210,12 +210,33 @@ def _chain_bases(
     max_faces: int,
 ) -> dict[int, tuple[tuple[Hashable, ...], ...]]:
     """Build ordered bases of the (possibly relative) simplicial chains."""
-    basis = _chain_bases(
-        complex_,
-        relative_to=relative_to,
-        vertex_order=vertex_order,
-        max_faces=max_faces,
+    vertex_ranks = {vertex: index for index, vertex in enumerate(vertex_order)}
+    ambient_faces = _enumerate_faces(
+        complex_.facet_set, vertex_ranks, max_faces=max_faces
     )
+
+    relative_faces: dict[int, set[frozenset[Hashable]]] = {}
+    if relative_to is not None:
+        for facet in relative_to.facet_set:
+            if not any(facet <= ambient for ambient in complex_.facet_set):
+                raise ValueError("relative_to must be a subcomplex of complex_")
+        relative_faces = _enumerate_faces(
+            relative_to.facet_set, vertex_ranks, max_faces=None
+        )
+
+    basis: dict[int, tuple[tuple[Hashable, ...], ...]] = {}
+    for degree, faces in ambient_faces.items():
+        quotient_faces = faces - relative_faces.get(degree, set())
+        if quotient_faces:
+            basis[degree] = tuple(
+                tuple(sorted(face, key=vertex_ranks.__getitem__))
+                for face in sorted(
+                    quotient_faces,
+                    key=lambda simplex: tuple(
+                        sorted(vertex_ranks[vertex] for vertex in simplex)
+                    ),
+                )
+            )
     return basis
 
 
@@ -263,33 +284,12 @@ def _python_betti_numbers(
     max_faces: int,
 ) -> tuple[int, ...]:
     """Compute exact Betti numbers from the simplicial boundary complex."""
-    vertex_ranks = {vertex: index for index, vertex in enumerate(vertex_order)}
-    ambient_faces = _enumerate_faces(
-        complex_.facet_set, vertex_ranks, max_faces=max_faces
+    basis = _chain_bases(
+        complex_,
+        relative_to=relative_to,
+        vertex_order=vertex_order,
+        max_faces=max_faces,
     )
-
-    relative_faces: dict[int, set[frozenset[Hashable]]] = {}
-    if relative_to is not None:
-        for facet in relative_to.facet_set:
-            if not any(facet <= ambient for ambient in complex_.facet_set):
-                raise ValueError("relative_to must be a subcomplex of complex_")
-        relative_faces = _enumerate_faces(
-            relative_to.facet_set, vertex_ranks, max_faces=None
-        )
-
-    basis: dict[int, tuple[tuple[Hashable, ...], ...]] = {}
-    for degree, faces in ambient_faces.items():
-        quotient_faces = faces - relative_faces.get(degree, set())
-        if quotient_faces:
-            basis[degree] = tuple(
-                tuple(sorted(face, key=vertex_ranks.__getitem__))
-                for face in sorted(
-                    quotient_faces,
-                    key=lambda simplex: tuple(
-                        sorted(vertex_ranks[vertex] for vertex in simplex)
-                    ),
-                )
-            )
 
     if not basis:
         return ()
