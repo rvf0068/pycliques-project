@@ -105,8 +105,7 @@ class IntegralHomologyResult:
         result = []
         for degree, free_rank in enumerate(self.betti_numbers):
             torsion_here = sum(
-                invariant % prime == 0
-                for invariant in self.torsion_invariants[degree]
+                invariant % prime == 0 for invariant in self.torsion_invariants[degree]
             )
             torsion_below = (
                 sum(
