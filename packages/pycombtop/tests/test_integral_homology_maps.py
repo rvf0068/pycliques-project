@@ -121,3 +121,14 @@ def test_induced_integral_homology_map_validates_arguments_and_budgets():
         pycombtop.induced_integral_homology_map(
             triangle_identity, 1, max_boundary_entries=1
         )
+
+    many_points = pycombtop.SimplicialComplex(
+        set(range(50)), [{vertex} for vertex in range(50)]
+    )
+    many_points_identity = pycombtop.SimplicialMap(
+        many_points, many_points, {vertex: vertex for vertex in many_points.vertex_set}
+    )
+    with pytest.raises(pycombtop.HomologyResourceLimit, match="Smith transformation"):
+        pycombtop.induced_integral_homology_map(
+            many_points_identity, 0, max_boundary_entries=1_000
+        )
