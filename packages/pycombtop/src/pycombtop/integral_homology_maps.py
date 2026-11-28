@@ -102,7 +102,7 @@ def _kernel_smith_data(
 
 def _quotient_smith_data(
     relations: SparseMatrix, max_boundary_entries: int
-) -> tuple[Matrix, tuple[int, ...], tuple[int, ...]]:
+) -> tuple[Matrix, tuple[int, ...], tuple[tuple[int, ...], int]]:
     """Return the SNF left transform and active torsion/free generator indices."""
     _check_matrix_budget(relations, max_boundary_entries)
     rows, columns = relations.shape
@@ -115,7 +115,9 @@ def _quotient_smith_data(
         )
         transform = Matrix(left)
         diagonal = tuple(
-            int(normal[index, index]) if index < min(normal.rows, normal.cols) else 0
+            abs(int(normal[index, index]))
+            if index < min(normal.rows, normal.cols)
+            else 0
             for index in range(rows)
         )
     active = tuple(index for index, value in enumerate(diagonal) if value != 1)
@@ -308,20 +310,16 @@ def induced_integral_homology_map(
         source_order,
         target_order,
     )
-    if source_kernel.cols == 0 or target_kernel.cols == 0:
-        full_coordinates = Matrix(target_kernel.cols - target_boundary_rank, 0, [])
-    else:
-        source_cycle_representatives = (
-            source_kernel * source_snf.inv()
-        ).extract(range(source_kernel.rows), source_active)
-        target_chain_images = Matrix(chain_map) * source_cycle_representatives
-        target_kernel_coordinates = (
-            target_transform.inv() * target_chain_images
-        )[target_boundary_rank :, :]
-        full_coordinates = target_snf * target_kernel_coordinates
+    source_cycle_representatives = (
+        source_kernel * source_snf.inv()
+    ).extract(range(source_kernel.rows), source_active)
+    target_chain_images = Matrix(chain_map) * source_cycle_representatives
+    target_kernel_coordinates = (
+        target_transform.inv() * target_chain_images
+    )[target_boundary_rank :, :]
+    full_coordinates = target_snf * target_kernel_coordinates
 
     matrix = full_coordinates.extract(target_active, range(len(source_active)))
-    source_torsion_count = len(source_torsion)
     target_torsion_count = len(target_torsion)
 
     # Check that the chosen lift respects every source torsion relation.
