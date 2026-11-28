@@ -5,9 +5,10 @@ from pycombtop import (
     SimplicialComplex,
     SimplicialMap,
 )
-from pyhomrep import EquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
+
+from pyhomrep import EquivariantHomology
 
 
 RP2_FACETS = [
