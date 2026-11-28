@@ -73,10 +73,11 @@ def _check_matrix_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) 
         )
 
 
-def _check_smith_budget(matrix: sympy.SparseMatrix, max_boundary_entries: int) -> None:
-    """Bound both the input matrix and the square SNF transformations."""
-    _check_matrix_budget(matrix, max_boundary_entries)
-    if max(matrix.rows, matrix.cols) ** 2 > max_boundary_entries:
+def _check_smith_transform_budget(
+    dimensions: tuple[int, ...], max_boundary_entries: int
+) -> None:
+    """Bound the square unimodular transformations returned by Smith form."""
+    if any(dimension**2 > max_boundary_entries for dimension in dimensions):
         raise HomologyResourceLimit(
             "Integral homology Smith transformation exceeds the matrix-entry budget"
         )
@@ -91,10 +92,12 @@ def _kernel_smith_data(
     nonzero diagonal entries form a basis of the integral kernel. Retaining
     the full V also gives exact coordinates for vectors in that kernel.
     """
-    _check_smith_budget(boundary, max_boundary_entries)
+    _check_matrix_budget(boundary, max_boundary_entries)
     rows, columns = boundary.shape
-    if rows == 0 or columns == 0 or not boundary:
+    if rows == 0 or columns == 0:
+        _check_smith_transform_budget((columns,), max_boundary_entries)
         return sympy.Matrix.eye(columns), 0
+    _check_smith_transform_budget((rows, columns), max_boundary_entries)
     normal, _, right = sympy.matrices.normalforms.smith_normal_decomp(
         sympy.Matrix(boundary), domain=sympy.ZZ
     )
@@ -108,12 +111,14 @@ def _quotient_smith_data(
     relations: sympy.SparseMatrix, max_boundary_entries: int
 ) -> tuple[sympy.Matrix, tuple[int, ...], tuple[tuple[int, ...], int]]:
     """Return the SNF left transform and active torsion/free generator indices."""
-    _check_smith_budget(relations, max_boundary_entries)
+    _check_matrix_budget(relations, max_boundary_entries)
     rows, columns = relations.shape
-    if rows == 0 or columns == 0 or not relations:
+    if rows == 0 or columns == 0:
+        _check_smith_transform_budget((rows,), max_boundary_entries)
         transform = sympy.Matrix.eye(rows)
         diagonal = (0,) * rows
     else:
+        _check_smith_transform_budget((rows, columns), max_boundary_entries)
         normal, left, _ = sympy.matrices.normalforms.smith_normal_decomp(
             sympy.Matrix(relations), domain=sympy.ZZ
         )
