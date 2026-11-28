@@ -1,5 +1,10 @@
 import pytest
-from pycombtop import PermutationAction, SimplicialComplex, SimplicialMap
+from pycombtop import (
+    HomologyResourceLimit,
+    PermutationAction,
+    SimplicialComplex,
+    SimplicialMap,
+)
 from pyhomrep import EquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
@@ -589,8 +594,6 @@ def test_integral_equivariant_homology_forwards_resource_limits():
     homology = _integral_equivariant_homology(
         interval, identity_action, max_faces=1
     )
-
-    from pycombtop import HomologyResourceLimit
 
     with pytest.raises(HomologyResourceLimit, match="face enumeration"):
         homology.induced_map(Permutation(size=2), 0)
