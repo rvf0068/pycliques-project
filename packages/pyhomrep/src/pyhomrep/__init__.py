@@ -18,6 +18,7 @@ from pyhomrep.equivariant import EquivariantHomology
 
 # Graph utilities
 from pyhomrep.graphs import matching_graph
+from pyhomrep.integral_equivariant import IntegralEquivariantHomology
 
 # Matrix representations
 from pyhomrep.matrix import MatrixRepresentation, regular_representation
@@ -73,6 +74,7 @@ __all__ = [
     "PChain",
     "OrbitChainComplex",
     "EquivariantHomology",
+    "IntegralEquivariantHomology",
     "homology_map_rank",
     "bouc_decomposition",
     "decompose_induced_character",
