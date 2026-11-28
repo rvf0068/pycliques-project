@@ -15,3 +15,17 @@ Use `kind` to distinguish a proved wedge, reduced Betti numbers over GF(2), and 
 For exact simplicial homology, use `simplicial_homology(X, field=2)`. Select a prime field with `field=p`, rational coefficients with `field="Q"`, or the portable exact reducer with `backend="python"`. Relative homology is available with `relative_to=A`. The automatic backend uses GUDHI when appropriate and falls back to the pure-Python implementation.
 
 [Certified reductions and references](https://github.com/rvf0068/pycliques-project/blob/main/docs/certified_homotopy.md)
+
+
+## Integral homology
+
+Use `integral_simplicial_homology(X)` for exact homology over the integers.
+The result separates the free rank (`betti_numbers`) from the torsion
+invariant factors (`torsion_invariants`). For example, the projective plane
+has reduced integral homology `H_1 = Z/2`, although its rational Betti
+numbers are all zero. Relative pairs are supported through `relative_to=A`.
+
+Smith normal form is computed exactly with SymPy. The
+`max_boundary_entries` parameter bounds the size of each boundary matrix
+used in that calculation; exceeding a resource limit raises
+`HomologyResourceLimit` rather than returning partial homology.
