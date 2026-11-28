@@ -62,7 +62,7 @@ class IntegralEquivariantHomology:
         *,
         reduced: bool = False,
         relative_to: SimplicialComplex | None = None,
-        max_faces: int = 250_000,
+        max_faces: int | None = None,
         max_boundary_entries: int = 250_000,
     ) -> None:
         if not isinstance(complex_, SimplicialComplex):
@@ -73,7 +73,7 @@ class IntegralEquivariantHomology:
             raise TypeError("reduced must be a bool")
         if relative_to is not None and not isinstance(relative_to, SimplicialComplex):
             raise TypeError("relative_to must be a SimplicialComplex or None")
-        if type(max_faces) is not int or max_faces < 1:
+        if max_faces is not None and (type(max_faces) is not int or max_faces < 1):
             raise ValueError("max_faces must be a positive integer")
         if type(max_boundary_entries) is not int or max_boundary_entries < 1:
             raise ValueError("max_boundary_entries must be a positive integer")
@@ -121,7 +121,8 @@ class IntegralEquivariantHomology:
                 for position, vertex in enumerate(self.action.elements)
             }
             simplicial_map = SimplicialMap(self.complex, self.complex, vertex_map)
-            result = induced_integral_homology_map(
+            if self.max_faces is None:
+                result = induced_integral_homology_map(
                 simplicial_map,
                 degree,
                 reduced=self.reduced,
@@ -129,9 +130,20 @@ class IntegralEquivariantHomology:
                 target_relative_to=self.relative_to,
                 source_vertex_order=self.action.elements,
                 target_vertex_order=self.action.elements,
-                max_faces=self.max_faces,
                 max_boundary_entries=self.max_boundary_entries,
-            )
+                )
+            else:
+                result = induced_integral_homology_map(
+                simplicial_map,
+                degree,
+                reduced=self.reduced,
+                source_relative_to=self.relative_to,
+                target_relative_to=self.relative_to,
+                source_vertex_order=self.action.elements,
+                target_vertex_order=self.action.elements,
+                max_boundary_entries=self.max_boundary_entries,
+                    max_faces=self.max_faces,
+                )
             if (
                 result.source_betti_number != result.target_betti_number
                 or result.source_torsion_invariants != result.target_torsion_invariants
