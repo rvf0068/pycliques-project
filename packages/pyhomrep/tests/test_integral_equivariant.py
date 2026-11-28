@@ -8,7 +8,9 @@ sympy = __import__("sympy")
 
 PermutationAction = pycombtop.PermutationAction
 SimplicialComplex = pycombtop.SimplicialComplex
-Permutation = sympy.combinatorics.Permutation
+Permutation = __import__(
+    "sympy.combinatorics", fromlist=["Permutation"]
+).Permutation
 Matrix = sympy.Matrix
 
 
