@@ -840,10 +840,22 @@ are not homotopy equivalent, by naturality of Steenrod operations. The
 profiles and Steenrod-square ranks remain inconclusive; they do not prove
 homotopy equivalence.
 
-The homology face budget and the separate Steenrod matrix-entry and cup-i
-term budgets return an inconclusive result when exhausted. The result
-records the profiles actually compared and any diagnostic. No heuristic
-or matching invariant profile is treated as a homotopy-equivalence proof.
+For a graded-ring obstruction, set ``compare_cohomology_rings=True``.
+For every field in ``fields``, the comparison computes the exact ordinary
+cup products and compares the ranks of all maps
+``H^p tensor H^q -> H^(p+q)``. These are the ranks of the linear maps induced
+from the tensor products, so they are independent of the chosen cohomology
+bases. A rank mismatch proves that the graded cohomology rings are not
+isomorphic and hence that the complexes are not homotopy equivalent.
+Agreement is only a partial ring fingerprint, not a graded-ring isomorphism
+test, and remains inconclusive.
+
+The homology face budget, Steenrod matrix-entry and cup-i term budgets, and
+the cohomology multiplication-matrix budget
+``max_cohomology_product_entries`` (default 250000 per ring computation)
+return an inconclusive result when exhausted. The result records the profiles
+actually compared and any diagnostic. No heuristic or matching invariant
+profile is treated as a homotopy-equivalence proof.
 
 .. code-block:: python
 
