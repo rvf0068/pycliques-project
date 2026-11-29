@@ -94,9 +94,9 @@ vertex ordering follow the conventions of simplicial_cohomology. The
 max_faces argument bounds simplex enumeration, while max_product_entries
 bounds the total size of the multiplication matrices. Exceeding either limit
 raises HomologyResourceLimit before the corresponding expensive operation.
-Integral cup products are not included in this increment because the
-integral cohomology API currently returns group invariants rather than
-explicit integral cocycle representatives.
+Integral cup products are not included in this increment. The integral
+cohomology API now exposes explicit cocycle generators, but it does not yet
+compute their Alexander--Whitney products or an integral cohomology ring.
 
 .. automodule:: pycombtop.cohomology_ring
    :members:
