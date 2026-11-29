@@ -89,9 +89,7 @@ def test_empty_complex_has_no_cohomology_ring_basis_or_unit():
 
 
 def test_cohomology_ring_result_validates_degrees_and_basis_indices():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     ring = pycombtop.simplicial_cohomology_ring(circle)
 
     assert ring.cup_product_matrix(5, 0).shape == (0, 0)
