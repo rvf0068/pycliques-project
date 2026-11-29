@@ -611,8 +611,7 @@ def test_matching_integral_cohomology_profiles_remain_inconclusive():
     assert result.integral_cohomology_profiles
     assert all(
         source_rank == target_rank and source_torsion == target_torsion
-        for _, source_rank, source_torsion, target_rank, target_torsion
-        in result.integral_cohomology_profiles
+        for _, source_rank, source_torsion, target_rank, target_torsion in result.integral_cohomology_profiles
     )
 
 
@@ -637,10 +636,6 @@ def test_integral_cohomology_comparison_validates_options():
     moore = _moore_space_z3()
 
     with pytest.raises(TypeError, match="compare_integral_cohomology must be boolean"):
-        pycombtop.compare_homotopy(
-            moore, moore, compare_integral_cohomology=1
-        )
+        pycombtop.compare_homotopy(moore, moore, compare_integral_cohomology=1)
     with pytest.raises(ValueError, match="max_integral_boundary_entries"):
-        pycombtop.compare_homotopy(
-            moore, moore, max_integral_boundary_entries=0
-        )
+        pycombtop.compare_homotopy(moore, moore, max_integral_boundary_entries=0)
