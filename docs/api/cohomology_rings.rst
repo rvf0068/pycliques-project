@@ -88,14 +88,14 @@ The cochains are evaluated in the quotient chain bases, so cochains vanish
 on simplices of A. For example, the cup square of the degree-one relative
 class of (RP^2, point) is nonzero over GF(2).
 
-This API computes ordinary, not reduced, cohomology. Coefficient fields,
-vertex ordering, and the max_faces resource budget follow the conventions of
-The max_product_entries argument bounds the total size of the multiplication
-matrices and raises HomologyResourceLimit before allocation when the requested
-output would exceed the budget.\n:func:\`pycombtop.simplicial_cohomology\`. Integral cup products are not
-included in this increment because the integral cohomology API currently
-returns group invariants rather than explicit integral cocycle
-representatives.
+This API computes ordinary, not reduced, cohomology. Coefficient fields and
+vertex ordering follow the conventions of simplicial_cohomology. The
+max_faces argument bounds simplex enumeration, while max_product_entries
+bounds the total size of the multiplication matrices. Exceeding either limit
+raises HomologyResourceLimit before the corresponding expensive operation.
+Integral cup products are not included in this increment because the
+integral cohomology API currently returns group invariants rather than
+explicit integral cocycle representatives.
 
 .. automodule:: pycombtop.cohomology_ring
    :members:
