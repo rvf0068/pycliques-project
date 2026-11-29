@@ -264,9 +264,7 @@ def test_torus_and_sphere_wedge_are_separated_by_the_cup_product():
     torus = pycombtop.torus_complex()
     sphere_wedge = _torus_homology_wedge()
 
-    homology_only = pycombtop.compare_homotopy(
-        torus, sphere_wedge, backend="python"
-    )
+    homology_only = pycombtop.compare_homotopy(torus, sphere_wedge, backend="python")
     assert homology_only.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
     assert homology_only.field_profiles == (
         (2, (0, 2, 1), (0, 2, 1)),
