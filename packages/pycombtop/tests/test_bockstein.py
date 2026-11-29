@@ -72,15 +72,10 @@ def test_klein_bottle_bockstein_detects_integral_two_torsion():
     assert bockstein.bockstein_matrix(0) == sympy.zeros(2, 1)
 
 
-
 def test_odd_primary_bockstein_detects_three_torsion():
     moore_space = _moore_space_z3()
-    integral = pycombtop.integral_simplicial_cohomology(
-        moore_space, reduced=False
-    )
-    bockstein = pycombtop.simplicial_bockstein(
-        moore_space, prime=3, reduced=False
-    )
+    integral = pycombtop.integral_simplicial_cohomology(moore_space, reduced=False)
+    bockstein = pycombtop.simplicial_bockstein(moore_space, prime=3, reduced=False)
 
     assert integral.betti_numbers == (1, 0, 0)
     assert integral.torsion_invariants == ((), (), (3,))
