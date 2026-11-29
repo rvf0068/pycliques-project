@@ -271,3 +271,111 @@ def poset_homotopy_equivalence_from_adjunction(
             (target_composite, identity_poset_map(left.target))
         ),
     )
+
+
+@dataclass(frozen=True)
+class PosetClosureOperatorCertificate:
+    """A proposed extensive, idempotent endomorphism of a finite poset."""
+
+    operator: PosetMap
+
+
+@dataclass(frozen=True)
+class PosetInteriorOperatorCertificate:
+    """A proposed reductive, idempotent endomorphism of a finite poset."""
+
+    operator: PosetMap
+
+
+def _verify_poset_idempotent_operator(
+    operator: PosetMap, *, extensive: bool
+) -> bool:
+    """Check an order endomorphism is idempotent and extensive or reductive."""
+    if not isinstance(operator, PosetMap):
+        return False
+    source, target = operator.source, operator.target
+    if not isinstance(source, Poset) or not isinstance(target, Poset) or source != target:
+        return False
+
+    try:
+        for point in source:
+            image = operator(point)
+            if image not in source or operator(image) != image:
+                return False
+            if extensive:
+                if not source.leq(point, image):
+                    return False
+            elif not source.leq(image, point):
+                return False
+    except (KeyError, TypeError, ValueError):
+        return False
+    return True
+
+
+def verify_poset_closure_operator(
+    certificate: PosetClosureOperatorCertificate,
+) -> bool:
+    """Verify monotonicity, extensivity, and idempotence of a closure operator."""
+    if not isinstance(certificate, PosetClosureOperatorCertificate):
+        return False
+    return _verify_poset_idempotent_operator(certificate.operator, extensive=True)
+
+
+def verify_poset_interior_operator(
+    certificate: PosetInteriorOperatorCertificate,
+) -> bool:
+    """Verify monotonicity, reductivity, and idempotence of an interior operator."""
+    if not isinstance(certificate, PosetInteriorOperatorCertificate):
+        return False
+    return _verify_poset_idempotent_operator(certificate.operator, extensive=False)
+
+
+def _fixed_point_subposet(operator: PosetMap) -> Poset:
+    """Return the induced subposet of points fixed by an endomorphism."""
+    return operator.source.induced(
+        point for point in operator.source if operator(point) == point
+    )
+
+
+def poset_adjunction_from_closure_operator(
+    certificate: PosetClosureOperatorCertificate,
+) -> PosetAdjunctionCertificate:
+    """Build the closure-map/inclusion adjunction on the fixed-point subposet.
+
+    For a closure operator c, the corestriction c:P->Fix(c) is left adjoint
+    to the inclusion Fix(c)->P.
+    """
+    if not verify_poset_closure_operator(certificate):
+        raise ValueError("expected a verified poset closure operator")
+
+    operator = certificate.operator
+    fixed = _fixed_point_subposet(operator)
+    left = PosetMap(
+        operator.source,
+        fixed,
+        {point: operator(point) for point in operator.source},
+    )
+    right = PosetMap(fixed, operator.source, {point: point for point in fixed})
+    return PosetAdjunctionCertificate(left, right)
+
+
+def poset_adjunction_from_interior_operator(
+    certificate: PosetInteriorOperatorCertificate,
+) -> PosetAdjunctionCertificate:
+    """Build the inclusion/interior-map adjunction on the fixed-point subposet.
+
+    For an interior operator i, the inclusion Fix(i)->P is left adjoint to
+    the corestriction i:P->Fix(i).
+    """
+    if not verify_poset_interior_operator(certificate):
+        raise ValueError("expected a verified poset interior operator")
+
+    operator = certificate.operator
+    fixed = _fixed_point_subposet(operator)
+    left = PosetMap(fixed, operator.source, {point: point for point in fixed})
+    right = PosetMap(
+        operator.source,
+        fixed,
+        {point: operator(point) for point in operator.source},
+    )
+    return PosetAdjunctionCertificate(left, right)
