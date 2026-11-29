@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from collections.abc import Hashable, Iterable, Mapping
 from sympy.combinatorics import Permutation, PermutationGroup
+from typing import TYPE_CHECKING
 
-from .posets import Poset
-from .simplex import SimplicialComplex
+if TYPE_CHECKING:
+    from .posets import Poset
+    from .simplex import SimplicialComplex
 
 
 class PermutationAction:
@@ -186,6 +188,8 @@ def poset_automorphism_action(
     ordered label set, so it acts on the vertices of ``order_complex(poset)``
     without any relabeling adapter.
     """
+    from .posets import Poset
+
     if not isinstance(poset, Poset):
         raise TypeError("poset must be a Poset")
     if isinstance(generator_maps, Mapping):
