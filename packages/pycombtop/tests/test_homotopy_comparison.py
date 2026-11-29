@@ -639,3 +639,31 @@ def test_integral_cohomology_comparison_validates_options():
         pycombtop.compare_homotopy(moore, moore, compare_integral_cohomology=1)
     with pytest.raises(ValueError, match="max_integral_boundary_entries"):
         pycombtop.compare_homotopy(moore, moore, max_integral_boundary_entries=0)
+
+@pytest.mark.parametrize(
+    ("compare_steenrod_squares", "compare_cohomology_rings"),
+    [
+        (True, True),
+        (False, True),
+        (True, False),
+    ],
+)
+def test_integral_cohomology_combined_comparison_diagnostics(
+    compare_steenrod_squares: bool,
+    compare_cohomology_rings: bool,
+):
+    result = pycombtop.compare_homotopy(
+        point(),
+        point(),
+        compare_steenrod_squares=compare_steenrod_squares,
+        compare_cohomology_rings=compare_cohomology_rings,
+        compare_integral_cohomology=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.is_equivalent is None
+    assert result.integral_cohomology_profiles
+    assert "integral cohomology" in result.reason
+    assert "does not prove homotopy equivalence" in result.reason
+
