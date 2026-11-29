@@ -181,7 +181,6 @@ def simplicial_bockstein(
     matrices: list[sympy.Matrix] = []
     for degree in range(len(cohomology.betti_numbers)):
         source_basis = chains.get(degree, ())
-        target_basis = chains.get(degree + 1, ())
         source_representatives = cohomology.cocycle_basis(degree)
         target_dimension = cohomology.betti_number(degree + 1)
         matrix = sympy.zeros(target_dimension, len(source_representatives))
