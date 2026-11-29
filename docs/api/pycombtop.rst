@@ -290,7 +290,7 @@ order-preserving maps in which each consecutive pair is pointwise
 comparable in one direction across the entire source. The direction may
 change along the zig-zag. **PosetHomotopyCertificate** stores the maps,
 and **verify_poset_homotopy_certificate** replays these conditions.
-A **``PosetHomotopyEquivalenceCertificate``** additionally supplies maps in
+A ``PosetHomotopyEquivalenceCertificate`` additionally supplies maps in
 both directions and homotopies of both composites to the corresponding
 identities; **verify_poset_homotopy_equivalence** checks the endpoints as
 well as every intermediate comparison.
