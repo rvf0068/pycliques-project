@@ -134,3 +134,41 @@ def test_adjunction_constructor_rejects_malformed_certificate():
         poset_adjunction_from_closure_operator(object())
     with pytest.raises(ValueError, match="verified poset interior operator"):
         poset_adjunction_from_interior_operator(object())
+
+
+def test_operator_verifiers_reject_malformed_operator_payloads():
+    from typing import cast
+
+    assert not verify_poset_closure_operator(
+        PosetClosureOperatorCertificate(cast(PosetMap, object()))
+    )
+    assert not verify_poset_interior_operator(
+        PosetInteriorOperatorCertificate(cast(PosetMap, object()))
+    )
+
+
+def test_operator_verifier_rejects_an_image_outside_the_endomorphism_poset():
+    poset = Poset((0,))
+    other = Poset((1,))
+    operator = PosetMap(poset, other, {0: 1})
+
+    # Simulate a forged PosetMap whose endpoints are reset after construction.
+    operator.target = poset
+    assert not verify_poset_closure_operator(
+        PosetClosureOperatorCertificate(operator)
+    )
+
+
+def test_operator_verifier_fails_closed_on_relation_errors(monkeypatch):
+    from collections.abc import Hashable
+
+    poset = Poset((0,))
+    operator = PosetMap(poset, poset, {0: 0})
+
+    def failing_leq(self: Poset, lower: Hashable, upper: Hashable) -> bool:
+        raise ValueError("synthetic malformed relation")
+
+    monkeypatch.setattr(Poset, "leq", failing_leq)
+    assert not verify_poset_closure_operator(
+        PosetClosureOperatorCertificate(operator)
+    )
