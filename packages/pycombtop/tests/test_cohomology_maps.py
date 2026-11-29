@@ -301,6 +301,8 @@ def test_group_action_rejects_invalid_arguments_and_resource_limits():
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.induced_cohomology_action(action, circle, 1, max_faces=0)
 
+
+
 def test_group_action_rejects_noninvariant_complex_or_relative_subcomplex():
     circle = _circle()
     action = pycombtop.PermutationAction((0, 1, 2), (Permutation([0, 2, 1], size=3),))
