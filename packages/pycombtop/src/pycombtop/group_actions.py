@@ -177,7 +177,6 @@ class PermutationAction:
                 raise ValueError("relative complex must be invariant under the action")
 
 
-
 def poset_automorphism_action(
     poset: Poset,
     generator_maps: Iterable[Mapping[Hashable, Hashable]],
