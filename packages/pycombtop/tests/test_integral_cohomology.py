@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import pytest
-
 import pycombtop
+import pytest
 
 
 def test_projective_plane_integral_cohomology_detects_degree_shifted_torsion():
@@ -52,7 +51,10 @@ def test_integral_cohomology_dimensions_agree_with_field_cohomology():
                 field_cohomology = pycombtop.simplicial_cohomology(
                     complex_, field=field, reduced=reduced
                 )
-                assert integral.betti_numbers_over(field) == field_cohomology.betti_numbers
+                assert (
+                    integral.betti_numbers_over(field)
+                    == field_cohomology.betti_numbers
+                )
 
 
 def test_relative_integral_cohomology_of_pairs_and_void_subcomplex():
