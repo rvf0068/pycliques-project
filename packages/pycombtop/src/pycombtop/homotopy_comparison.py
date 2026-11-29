@@ -141,10 +141,7 @@ def compare_homotopy(
         raise ValueError("fields must not contain duplicates")
     if type(compare_steenrod_squares) is not bool:
         raise TypeError("compare_steenrod_squares must be boolean")
-    if (
-        type(max_steenrod_matrix_entries) is not int
-        or max_steenrod_matrix_entries < 1
-    ):
+    if type(max_steenrod_matrix_entries) is not int or max_steenrod_matrix_entries < 1:
         raise ValueError("max_steenrod_matrix_entries must be a positive integer")
     if (
         type(max_steenrod_operation_terms) is not int
@@ -254,9 +251,7 @@ def compare_homotopy(
                 target_rank = _matrix_rank_mod_two(
                     target_squares.square_matrix(degree, square)
                 )
-                steenrod_profiles.append(
-                    (degree, square, source_rank, target_rank)
-                )
+                steenrod_profiles.append((degree, square, source_rank, target_rank))
                 if source_rank != target_rank:
                     return HomotopyComparisonResult(
                         status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
