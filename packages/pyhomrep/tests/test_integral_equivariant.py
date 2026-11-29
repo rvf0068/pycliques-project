@@ -259,14 +259,14 @@ def test_integral_group_relations_hold_on_torsion_homology():
 
 
 def test_integral_rational_invariants_match_orbit_chains_on_sphere():
+    from pyhomrep import OrbitChainComplex
+
     sphere = pycombtop.sphere_complex(2)
     transposition = Permutation([1, 0, 2, 3])
     four_cycle = Permutation([1, 2, 3, 0])
     action = PermutationAction(tuple(range(4)), [transposition, four_cycle])
 
     homology = _integral_equivariant_homology(sphere, action)
-    from pyhomrep import OrbitChainComplex
-
     orbit_chains = OrbitChainComplex(sphere, action)
 
     for degree in range(3):
