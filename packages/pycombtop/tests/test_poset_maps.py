@@ -195,6 +195,15 @@ def test_poset_adjunction_verifier_rejects_invalid_pairs_and_empty_case():
     assert not verify_poset_adjunction_certificate(invalid)
     with pytest.raises(ValueError, match="verified poset adjunction"):
         poset_homotopy_equivalence_from_adjunction(invalid)
+
+    # The unit holds, but the counit fails at target element "a".
+    counit_source = Poset((0, 1), ((0, 1),))
+    counit_target = Poset(("a", "b"), (("a", "b"),))
+    counit_left = PosetMap(counit_source, counit_target, {0: "b", 1: "b"})
+    counit_right = PosetMap(counit_target, counit_source, {"a": 0, "b": 1})
+    assert not verify_poset_adjunction_certificate(
+        PosetAdjunctionCertificate(counit_left, counit_right)
+    )
     assert not verify_poset_adjunction_certificate(object())
 
     empty = Poset(())
@@ -203,4 +212,27 @@ def test_poset_adjunction_verifier_rejects_invalid_pairs_and_empty_case():
     assert verify_poset_adjunction_certificate(empty_adjunction)
     assert verify_poset_homotopy_equivalence(
         poset_homotopy_equivalence_from_adjunction(empty_adjunction)
+    )
+
+
+def test_poset_adjunction_verifier_rejects_malformed_maps_and_endpoints():
+    from typing import cast
+
+    from pycombtop import (
+        PosetAdjunctionCertificate,
+        verify_poset_adjunction_certificate,
+    )
+
+    source = Poset((0, 1), ((0, 1),))
+    target = Poset(("a", "b"), (("a", "b"),))
+    left = PosetMap(source, target, {0: "a", 1: "b"})
+    right = PosetMap(target, source, {"a": 0, "b": 1})
+
+    malformed = PosetAdjunctionCertificate(cast(PosetMap, object()), right)
+    assert not verify_poset_adjunction_certificate(malformed)
+
+    other_source = Poset(("x", "y"), (("x", "y"),))
+    mismatched_right = PosetMap(target, other_source, {"a": "x", "b": "y"})
+    assert not verify_poset_adjunction_certificate(
+        PosetAdjunctionCertificate(left, mismatched_right)
     )
