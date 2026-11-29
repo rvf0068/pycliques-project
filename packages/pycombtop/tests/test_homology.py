@@ -408,6 +408,7 @@ def test_integral_homology_result_accessors_validate_degrees():
     with pytest.raises(ValueError, match="degree"):
         result.torsion_invariants_in_degree(1.0)  # type: ignore[arg-type]
 
+
 @pytest.mark.parametrize(
     "complex_constructor",
     [pycombtop.torus_complex, pycombtop.klein_bottle_complex],
