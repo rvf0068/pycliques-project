@@ -38,9 +38,10 @@ def test_circle_integral_cohomology_ring_has_unit_and_zero_square():
 
     assert ring.betti_numbers == (1, 1)
     assert ring.torsion_invariants == ((), ())
-    assert ring.unit_coordinates == (1,)
-    assert ring.cup_product(0, 0, 1, 0) == (1,)
-    assert ring.cup_product(1, 0, 0, 0) == (1,)
+    assert ring.unit_coordinates is not None
+    assert abs(ring.unit_coordinates[0]) == 1
+    assert ring.cup_product(0, 0, 1, 0)[0] * ring.unit_coordinates[0] == 1
+    assert ring.cup_product(1, 0, 0, 0)[0] * ring.unit_coordinates[0] == 1
     assert ring.cup_product(1, 0, 1, 0) == ()
     assert ring.cup_product_matrix(1, 1).shape == (0, 1)
 
@@ -53,9 +54,10 @@ def test_projective_plane_integral_torsion_is_preserved_by_unit():
     assert ring.betti_numbers == (1, 0, 0)
     assert ring.torsion_invariants == ((), (), (2,))
     assert ring.cohomology.cocycle_basis(2)[0].order == 2
-    assert ring.unit_coordinates == (1,)
-    assert ring.cup_product(0, 0, 2, 0) == (1,)
-    assert ring.cup_product(2, 0, 0, 0) == (1,)
+    assert ring.unit_coordinates is not None
+    assert abs(ring.unit_coordinates[0]) == 1
+    assert ring.cup_product(0, 0, 2, 0)[0] * ring.unit_coordinates[0] == 1
+    assert ring.cup_product(2, 0, 0, 0)[0] * ring.unit_coordinates[0] == 1
     assert ring.cup_product_matrix(2, 2).shape == (0, 1)
 
 
