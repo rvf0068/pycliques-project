@@ -4,6 +4,8 @@ from pycombtop import (
     Poset,
     SimplicialComplex,
     boolean_lattice,
+    order_complex,
+    poset_automorphism_action,
 )
 from sympy.combinatorics import Permutation, PermutationGroup
 
@@ -90,3 +92,46 @@ def test_invariant_subcomplex_validation():
     noninvariant = SimplicialComplex({0}, facet_set=[{0}])
     with pytest.raises(ValueError, match="must be invariant"):
         action.validate_invariant_subcomplex(ambient, noninvariant)
+
+
+
+def test_poset_automorphism_action_on_rank_selected_boolean_lattice():
+    poset = boolean_lattice(3, ranks=(1, 2))
+    ground_generators = (
+        {0: 1, 1: 0, 2: 2},
+        {0: 1, 1: 2, 2: 0},
+    )
+    generator_maps = tuple(
+        {
+            face: frozenset(permutation[vertex] for vertex in face)
+            for face in poset
+        }
+        for permutation in ground_generators
+    )
+
+    action = poset_automorphism_action(poset, generator_maps)
+
+    assert action.elements == poset.elements
+    assert action.group.order() == 6
+    action.validate_poset(poset)
+    action.validate_complex(order_complex(poset))
+
+
+def test_poset_automorphism_action_validates_generator_maps():
+    chain = Poset((0, 1, 2), ((0, 1), (1, 2)))
+
+    with pytest.raises(TypeError, match="poset must be"):
+        poset_automorphism_action(object(), ())
+    with pytest.raises(TypeError, match="iterable of mappings"):
+        poset_automorphism_action(chain, {0: 0, 1: 1, 2: 2})
+    with pytest.raises(TypeError, match="each generator map must be a mapping"):
+        poset_automorphism_action(chain, (object(),))
+    with pytest.raises(ValueError, match="must be total"):
+        poset_automorphism_action(chain, ({0: 0, 1: 1},))
+    with pytest.raises(ValueError, match="must be a bijection"):
+        poset_automorphism_action(chain, ({0: 0, 1: 0, 2: 2},))
+    with pytest.raises(ValueError, match="poset automorphism"):
+        poset_automorphism_action(chain, ({0: 2, 1: 1, 2: 0},))
+
+    trivial = poset_automorphism_action(chain, ())
+    assert trivial.group.order() == 1
