@@ -93,6 +93,35 @@ def test_steenrod_squares_support_reduced_and_relative_cohomology():
     assert relative.square_matrix(1, 1) == sympy.Matrix([[1]])
 
 
+def test_cp2_top_square_agrees_in_reduced_and_relative_cohomology():
+    projective_plane = pycombtop.SimplicialComplex(
+        set(range(9)), _kuehnel_cp2_facets()
+    )
+    vertex = next(iter(projective_plane.vertex_set))
+    point = pycombtop.SimplicialComplex({vertex}, [{vertex}])
+
+    reduced = pycombtop.simplicial_steenrod_squares(projective_plane)
+    relative = pycombtop.simplicial_steenrod_squares(
+        projective_plane, relative_to=point
+    )
+    relative_ring = pycombtop.simplicial_cohomology_ring(
+        projective_plane, field=2, relative_to=point
+    )
+
+    assert reduced.reduced is True
+    assert reduced.relative is False
+    assert reduced.betti_numbers == (0, 0, 1, 0, 1)
+    assert reduced.square_matrix(2, 2) == sympy.Matrix([[1]])
+
+    assert relative.reduced is True
+    assert relative.relative is True
+    assert relative.betti_numbers == (0, 0, 1, 0, 1)
+    assert relative.square_matrix(2, 2) == sympy.Matrix([[1]])
+    assert tuple(relative.square_matrix(2, 2)[:, 0]) == (
+        relative_ring.cup_product(2, 0, 2, 0)
+    )
+
+
 def test_positive_squares_vanish_on_torus_degree_one_classes():
     torus = pycombtop.torus_complex()
     squares = pycombtop.simplicial_steenrod_squares(torus, reduced=False)
