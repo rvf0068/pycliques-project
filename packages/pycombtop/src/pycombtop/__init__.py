@@ -296,6 +296,7 @@ from .s_collapses import (
     verify_dismantling_certificate,
     verify_s_collapse_move,
 )
+from .steenrod import SteenrodSquaresResult, simplicial_steenrod_squares
 from .simplex import (
     Simplex,
     SimplicialComplex,
@@ -561,6 +562,8 @@ __all__ = [
     "induced_cohomology_action",
     "CohomologyRingResult",
     "simplicial_cohomology_ring",
+    "SteenrodSquaresResult",
+    "simplicial_steenrod_squares",
     # unified exact simplicial homology
     "HomologyResourceLimit",
     "HomologyResult",
