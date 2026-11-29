@@ -1,5 +1,12 @@
 import pytest
-from pycombtop import PermutationAction, SimplicialComplex, SimplicialMap
+from pycombtop import (
+    PermutationAction,
+    SimplicialComplex,
+    SimplicialMap,
+    boolean_lattice,
+    order_complex,
+    poset_automorphism_action,
+)
 from pyhomrep import EquivariantHomology
 from sympy import Matrix
 from sympy.combinatorics import Permutation
@@ -491,3 +498,28 @@ def test_equivariant_homology_validates_constructor_argument_types():
         EquivariantHomology(object(), action)
     with pytest.raises(TypeError, match="action must be"):
         EquivariantHomology(complex_, object())
+
+
+
+def test_equivariant_homology_on_rank_selected_boolean_order_complex():
+    poset = boolean_lattice(3, ranks=(1, 2))
+    ground_generators = (
+        {0: 1, 1: 0, 2: 2},
+        {0: 1, 1: 2, 2: 0},
+    )
+    generator_maps = tuple(
+        {
+            face: frozenset(permutation[vertex] for vertex in face)
+            for face in poset
+        }
+        for permutation in ground_generators
+    )
+    action = poset_automorphism_action(poset, generator_maps)
+    complex_ = order_complex(poset)
+
+    homology = EquivariantHomology(complex_, action)
+    transposition, three_cycle = action.generators
+
+    assert action.group.order() == 6
+    assert homology.representation_matrix(transposition, 1) == Matrix([[-1]])
+    assert homology.representation_matrix(three_cycle, 1) == Matrix([[1]])
