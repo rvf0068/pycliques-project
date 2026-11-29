@@ -248,9 +248,7 @@ def test_cohomology_face_budget_and_input_validation():
 
 
 def test_cohomology_result_accessors_validate_degrees():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     result = pycombtop.simplicial_cohomology(circle)
 
     assert result.max_dimension == 1
