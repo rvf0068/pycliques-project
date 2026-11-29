@@ -21,6 +21,7 @@ def _kuehnel_cp2_facets() -> list[set[int]]:
 
     def vertex(x: int, y: int) -> int:
         return 3 * x + y
+
     special = [{vertex(x, y) for y in range(3)} for x in range(3)]
     nonvertical = [
         {vertex(x, (slope * x + intercept) % 3) for x in range(3)}
@@ -64,12 +65,8 @@ def test_kuehnel_projective_plane_has_nonzero_sq2_in_degree_two():
     assert len(facets) == 36
     projective_plane = pycombtop.SimplicialComplex(set(range(9)), facets)
 
-    squares = pycombtop.simplicial_steenrod_squares(
-        projective_plane, reduced=False
-    )
-    ring = pycombtop.simplicial_cohomology_ring(
-        projective_plane, field=2
-    )
+    squares = pycombtop.simplicial_steenrod_squares(projective_plane, reduced=False)
+    ring = pycombtop.simplicial_cohomology_ring(projective_plane, field=2)
 
     assert squares.betti_numbers == (1, 0, 1, 0, 1)
     assert squares.square_matrix(2, 0) == sympy.eye(1)
@@ -147,9 +144,7 @@ def test_empty_complex_has_empty_steenrod_result():
 
 
 def test_steenrod_square_resource_limits_and_input_validation():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     projective_plane = pycombtop.projective_plane_complex()
     unrelated = pycombtop.SimplicialComplex({10, 11}, [{10, 11}])
 
