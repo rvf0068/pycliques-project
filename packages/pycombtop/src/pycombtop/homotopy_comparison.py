@@ -14,6 +14,7 @@ from enum import Enum
 
 import sympy
 
+from .cohomology import integral_simplicial_cohomology
 from .cohomology_ring import simplicial_cohomology_ring
 from .homology import (
     CoefficientField,
@@ -51,9 +52,11 @@ class HomotopyComparisonResult:
     positive Steenrod-square comparisons; ranks are computed over GF(2).
     cohomology_ring_profiles stores (field, left_degree, right_degree,
     source_rank, target_rank) tuples for completed cup-product comparisons.
-    A positive result stores the verified simplicial homotopy-equivalence
-    certificate. A negative result is justified by a homology mismatch or,
-    when requested, a Steenrod-square or cup-product rank mismatch.
+    integral_cohomology_profiles stores (degree, source_free_rank,
+    source_torsion, target_free_rank, target_torsion) tuples. A positive
+    result stores the verified simplicial homotopy-equivalence certificate.
+    A negative result is justified by a homology, Steenrod, ring, or integral
+    cohomology mismatch, depending on the selected comparisons.
     """
 
     status: HomotopyComparisonStatus
@@ -66,6 +69,9 @@ class HomotopyComparisonResult:
     steenrod_profiles: tuple[tuple[int, int, int, int], ...] = ()
     cohomology_ring_profiles: tuple[
         tuple[CoefficientField, int, int, int, int], ...
+    ] = ()
+    integral_cohomology_profiles: tuple[
+        tuple[int, int, tuple[int, ...], int, tuple[int, ...]], ...
     ] = ()
 
     @property
@@ -120,6 +126,8 @@ def compare_homotopy(
     max_steenrod_operation_terms: int = 2_000_000,
     compare_cohomology_rings: bool = False,
     max_cohomology_product_entries: int = 250_000,
+    compare_integral_cohomology: bool = False,
+    max_integral_boundary_entries: int = 250_000,
 ) -> HomotopyComparisonResult:
     """Compare finite simplicial complexes without overclaiming.
 
@@ -142,7 +150,10 @@ def compare_homotopy(
     H^p tensor H^q -> H^(p+q) are also compared over every selected field.
     These ranks are basis-independent; a mismatch proves that the graded
     cohomology rings are not isomorphic. Matching ranks are only a partial
-    ring fingerprint and remain inconclusive.
+    ring fingerprint and remain inconclusive. If
+    compare_integral_cohomology is true, free ranks and torsion invariant
+    factors of integral cohomology are compared degree by degree. A mismatch
+    proves non-equivalence; matching integral groups remain inconclusive.
 
     HomologyResourceLimit is converted into an inconclusive result. Other
     invalid inputs, including invalid coefficient fields, raise their usual
@@ -178,6 +189,13 @@ def compare_homotopy(
         or max_cohomology_product_entries < 1
     ):
         raise ValueError("max_cohomology_product_entries must be a positive integer")
+    if type(compare_integral_cohomology) is not bool:
+        raise TypeError("compare_integral_cohomology must be boolean")
+    if (
+        type(max_integral_boundary_entries) is not int
+        or max_integral_boundary_entries < 1
+    ):
+        raise ValueError("max_integral_boundary_entries must be a positive integer")
 
     certificate_diagnostic = None
     if certificate is not None:
@@ -380,12 +398,109 @@ def compare_homotopy(
                 cohomology_ring_profiles=tuple(cohomology_ring_profiles),
             )
 
-    if compare_steenrod_squares and compare_cohomology_rings:
+    integral_cohomology_profiles: list[
+        tuple[int, int, tuple[int, ...], int, tuple[int, ...]]
+    ] = []
+    if compare_integral_cohomology:
+        try:
+            source_integral = integral_simplicial_cohomology(
+                source,
+                reduced=True,
+                max_faces=max_faces,
+                max_boundary_entries=max_integral_boundary_entries,
+            )
+            target_integral = integral_simplicial_cohomology(
+                target,
+                reduced=True,
+                max_faces=max_faces,
+                max_boundary_entries=max_integral_boundary_entries,
+            )
+        except HomologyResourceLimit as error:
+            return HomotopyComparisonResult(
+                status=HomotopyComparisonStatus.INCONCLUSIVE,
+                reason=(
+                    "The integral cohomology comparison exceeded its configured "
+                    "resource limit."
+                ),
+                field_profiles=tuple(profiles),
+                diagnostic=(
+                    f"{certificate_diagnostic} {error}"
+                    if certificate_diagnostic
+                    else str(error)
+                ),
+                steenrod_profiles=tuple(steenrod_profiles),
+                cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+            )
+
+        max_degree = max(source_integral.max_dimension, target_integral.max_dimension)
+        for degree in range(max_degree + 1):
+            source_rank = source_integral.betti_number(degree)
+            target_rank = target_integral.betti_number(degree)
+            source_torsion = source_integral.torsion_invariants_in_degree(degree)
+            target_torsion = target_integral.torsion_invariants_in_degree(degree)
+            integral_cohomology_profiles.append(
+                (
+                    degree,
+                    source_rank,
+                    source_torsion,
+                    target_rank,
+                    target_torsion,
+                )
+            )
+            if source_rank != target_rank or source_torsion != target_torsion:
+                return HomotopyComparisonResult(
+                    status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
+                    reason=(
+                        f"Integral cohomology differs in degree {degree}: "
+                        "the free ranks or torsion invariant factors are not "
+                        "isomorphic; homotopy equivalences preserve integral "
+                        "cohomology groups."
+                    ),
+                    field_profiles=tuple(profiles),
+                    diagnostic=diagnostic,
+                    steenrod_profiles=tuple(steenrod_profiles),
+                    cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                    integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                )
+
+    if (
+        compare_steenrod_squares
+        and compare_cohomology_rings
+        and compare_integral_cohomology
+    ):
+        inconclusive_reason = (
+            "The requested reduced homology profiles, positive Steenrod-square "
+            "ranks, graded cohomology multiplication-map ranks, and integral "
+            "cohomology groups agree, but no homotopy-equivalence certificate "
+            "was supplied. Agreement of these invariants does not prove "
+            "homotopy equivalence."
+        )
+    elif compare_steenrod_squares and compare_cohomology_rings:
         inconclusive_reason = (
             "The requested reduced homology profiles, positive Steenrod-square "
             "ranks, and graded cohomology multiplication-map ranks agree, but "
             "no homotopy-equivalence certificate was supplied. Agreement of "
             "these invariants does not prove homotopy equivalence."
+        )
+    elif compare_cohomology_rings and compare_integral_cohomology:
+        inconclusive_reason = (
+            "The requested reduced homology, graded cohomology multiplication-map, "
+            "and integral cohomology profiles agree, but no homotopy-equivalence "
+            "certificate was supplied. Agreement of these invariants does not "
+            "prove homotopy equivalence."
+        )
+    elif compare_steenrod_squares and compare_integral_cohomology:
+        inconclusive_reason = (
+            "The requested reduced homology, positive Steenrod-square, and "
+            "integral cohomology profiles agree, but no homotopy-equivalence "
+            "certificate was supplied. Agreement of these invariants does not "
+            "prove homotopy equivalence."
+        )
+    elif compare_integral_cohomology:
+        inconclusive_reason = (
+            "The requested reduced homology and integral cohomology profiles "
+            "agree, but no homotopy-equivalence certificate was supplied. "
+            "Agreement of these invariants does not prove homotopy equivalence."
         )
     elif compare_cohomology_rings:
         inconclusive_reason = (
@@ -413,4 +528,5 @@ def compare_homotopy(
         steenrod_profiles=tuple(steenrod_profiles),
         cohomology_ring_profiles=tuple(cohomology_ring_profiles),
         diagnostic=certificate_diagnostic,
+        integral_cohomology_profiles=tuple(integral_cohomology_profiles),
     )

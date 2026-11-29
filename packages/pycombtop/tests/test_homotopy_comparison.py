@@ -44,6 +44,19 @@ def _kuehnel_cp2() -> pycombtop.SimplicialComplex:
     return pycombtop.SimplicialComplex(set(range(9)), facets)
 
 
+def _moore_space_z3() -> pycombtop.SimplicialComplex:
+    """Triangulate the mapping cone of the degree-three map S^1 -> S^1."""
+    facets = []
+    for index in range(9):
+        current = 9 + index % 3
+        following = 9 + (index + 1) % 3
+        facets.append({index, (index + 1) % 9, following})
+        facets.append({index, current, following})
+    for index in range(9):
+        facets.append({12, index, (index + 1) % 9})
+    return pycombtop.SimplicialComplex(set(range(13)), facets)
+
+
 def _torus_homology_wedge() -> pycombtop.SimplicialComplex:
     """Return S^1 wedge S^1 wedge S^2 with disjoint labels off the basepoint."""
     first_circle = pycombtop.sphere_complex(1)
@@ -560,3 +573,121 @@ def test_rejected_certificate_diagnostic_survives_steenrod_inconclusive_result()
     assert result.diagnostic == (
         "The supplied homotopy-equivalence certificate did not verify."
     )
+
+
+def test_integral_cohomology_detects_odd_primary_torsion_missed_by_default_fields():
+    moore = _moore_space_z3()
+    point_complex = point()
+
+    ordinary = pycombtop.compare_homotopy(moore, point_complex, backend="python")
+    assert ordinary.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert ordinary.field_profiles == ((2, (), ()), ("Q", (), ()))
+
+    enriched = pycombtop.compare_homotopy(
+        moore,
+        point_complex,
+        compare_integral_cohomology=True,
+        backend="python",
+    )
+
+    assert enriched.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert enriched.is_equivalent is False
+    assert (2, 0, (3,), 0, ()) in enriched.integral_cohomology_profiles
+    assert "Integral cohomology differs in degree 2" in enriched.reason
+
+
+def test_matching_integral_cohomology_profiles_remain_inconclusive():
+    moore = _moore_space_z3()
+
+    result = pycombtop.compare_homotopy(
+        moore,
+        moore,
+        compare_integral_cohomology=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.is_equivalent is None
+    assert result.integral_cohomology_profiles
+    assert all(
+        profile[1] == profile[3] and profile[2] == profile[4]
+        for profile in result.integral_cohomology_profiles
+    )
+
+
+def test_integral_cohomology_resource_limit_is_inconclusive():
+    moore = _moore_space_z3()
+
+    result = pycombtop.compare_homotopy(
+        moore,
+        moore,
+        compare_integral_cohomology=True,
+        max_integral_boundary_entries=1,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.integral_cohomology_profiles == ()
+    assert "integral cohomology comparison" in result.reason
+    assert "matrix-entry budget" in (result.diagnostic or "")
+
+
+def test_integral_cohomology_comparison_validates_options():
+    moore = _moore_space_z3()
+
+    with pytest.raises(TypeError, match="compare_integral_cohomology must be boolean"):
+        pycombtop.compare_homotopy(moore, moore, compare_integral_cohomology=1)
+    with pytest.raises(ValueError, match="max_integral_boundary_entries"):
+        pycombtop.compare_homotopy(moore, moore, max_integral_boundary_entries=0)
+
+
+@pytest.mark.parametrize(
+    ("compare_steenrod_squares", "compare_cohomology_rings"),
+    [
+        (True, True),
+        (False, True),
+        (True, False),
+    ],
+)
+def test_integral_cohomology_combined_comparison_diagnostics(
+    compare_steenrod_squares: bool,
+    compare_cohomology_rings: bool,
+):
+    result = pycombtop.compare_homotopy(
+        point(),
+        point(),
+        compare_steenrod_squares=compare_steenrod_squares,
+        compare_cohomology_rings=compare_cohomology_rings,
+        compare_integral_cohomology=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.is_equivalent is None
+    assert result.integral_cohomology_profiles
+    assert "integral cohomology" in result.reason
+    assert "does not prove homotopy equivalence" in result.reason
+
+
+def test_integral_resource_limit_preserves_invalid_certificate_diagnostic():
+    edge = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
+    target = point()
+    forward = pycombtop.SimplicialMap(edge, target, {0: "p", 1: "p"})
+    backward = pycombtop.SimplicialMap(target, edge, {"p": 0})
+    certificate = pycombtop.simplicial_homotopy_equivalence_certificate(
+        forward, backward
+    )
+
+    result = pycombtop.compare_homotopy(
+        _moore_space_z3(),
+        target,
+        certificate=certificate,
+        compare_integral_cohomology=True,
+        max_integral_boundary_entries=1,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.diagnostic is not None
+    assert "certificate did not verify" in result.diagnostic
+    assert "matrix-entry budget" in result.diagnostic

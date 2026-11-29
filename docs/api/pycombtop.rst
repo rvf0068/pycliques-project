@@ -860,6 +860,23 @@ but the rank of ``H^1 tensor H^1 -> H^2`` is one for the torus and zero for
 the sphere wedge. Thus the ring obstruction is not specific to the
 projective-plane example or to torsion phenomena.
 
+For an additional torsion-sensitive obstruction, set
+``compare_integral_cohomology=True``. The comparison computes reduced
+integral cohomology and compares the free ranks and torsion invariant
+factors in every degree. This can detect odd-primary torsion that the
+default field checks over GF(2) and Q miss. For example, the Moore space
+``M(Z/3, 1)`` and a point have identical reduced homology over GF(2) and
+Q, but their integral cohomology differs by a ``Z/3`` summand in degree
+two. The integral comparison therefore proves that they are not homotopy
+equivalent. Matching integral cohomology groups remain inconclusive: the
+groups alone do not determine homotopy type.
+
+The integral Smith-form computation is bounded by
+``max_integral_boundary_entries`` (default 250000). If that budget or the
+face budget is exhausted, the comparison is inconclusive and records the
+resource diagnostic. The option is disabled by default, like the Steenrod
+and ring refinements, to keep ordinary comparisons inexpensive.
+
 The homology face budget, Steenrod matrix-entry and cup-i term budgets, and
 the cohomology multiplication-matrix budget
 ``max_cohomology_product_entries`` (default 250000 per ring computation)
