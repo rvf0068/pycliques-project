@@ -18,12 +18,10 @@ def _kuehnel_cp2_facets() -> list[set[int]]:
     distinguished parallel class. The facets are unions of intersecting
     nonvertical lines and the nine prescribed pairs of distinguished lines.
     """
+
     def vertex(x: int, y: int) -> int:
         return 3 * x + y
-    special = [
-        {vertex(x, y) for y in range(3)}
-        for x in range(3)
-    ]
+    special = [{vertex(x, y) for y in range(3)} for x in range(3)]
     nonvertical = [
         {vertex(x, (slope * x + intercept) % 3) for x in range(3)}
         for slope in range(3)
@@ -34,9 +32,7 @@ def _kuehnel_cp2_facets() -> list[set[int]]:
     for first_slope in range(3):
         for second_slope in range(first_slope + 1, 3):
             first_lines = nonvertical[3 * first_slope : 3 * first_slope + 3]
-            second_lines = nonvertical[
-                3 * second_slope : 3 * second_slope + 3
-            ]
+            second_lines = nonvertical[3 * second_slope : 3 * second_slope + 3]
             for first in first_lines:
                 for second in second_lines:
                     facets.append(first | second)
@@ -50,12 +46,8 @@ def _kuehnel_cp2_facets() -> list[set[int]]:
 
 def test_projective_plane_has_nonzero_degree_one_square():
     projective_plane = pycombtop.projective_plane_complex()
-    squares = pycombtop.simplicial_steenrod_squares(
-        projective_plane, reduced=False
-    )
-    ring = pycombtop.simplicial_cohomology_ring(
-        projective_plane, field=2
-    )
+    squares = pycombtop.simplicial_steenrod_squares(projective_plane, reduced=False)
+    ring = pycombtop.simplicial_cohomology_ring(projective_plane, field=2)
 
     assert squares.field == 2
     assert squares.reduced is False
@@ -64,9 +56,7 @@ def test_projective_plane_has_nonzero_degree_one_square():
     assert squares.square_matrix(1, 0) == sympy.eye(1)
     assert squares.square_matrix(1, 1).shape == (1, 1)
     assert squares.square_matrix(1, 1) == sympy.Matrix([[1]])
-    assert tuple(squares.square_matrix(1, 1)[:, 0]) == ring.cup_product(
-        1, 0, 1, 0
-    )
+    assert tuple(squares.square_matrix(1, 1)[:, 0]) == ring.cup_product(1, 0, 1, 0)
 
 
 def test_kuehnel_projective_plane_has_nonzero_sq2_in_degree_two():
@@ -85,9 +75,7 @@ def test_kuehnel_projective_plane_has_nonzero_sq2_in_degree_two():
     assert squares.square_matrix(2, 0) == sympy.eye(1)
     assert squares.square_matrix(2, 1).shape == (0, 1)
     assert squares.square_matrix(2, 2) == sympy.Matrix([[1]])
-    assert tuple(squares.square_matrix(2, 2)[:, 0]) == ring.cup_product(
-        2, 0, 2, 0
-    )
+    assert tuple(squares.square_matrix(2, 2)[:, 0]) == ring.cup_product(2, 0, 2, 0)
 
 
 def test_steenrod_squares_support_reduced_and_relative_cohomology():
@@ -119,12 +107,8 @@ def test_positive_squares_vanish_on_torus_degree_one_classes():
 
 
 def test_steenrod_squares_are_invariant_under_vertex_reordering():
-    projective_plane = pycombtop.SimplicialComplex(
-        set(range(9)), _kuehnel_cp2_facets()
-    )
-    standard = pycombtop.simplicial_steenrod_squares(
-        projective_plane, reduced=False
-    )
+    projective_plane = pycombtop.SimplicialComplex(set(range(9)), _kuehnel_cp2_facets())
+    standard = pycombtop.simplicial_steenrod_squares(projective_plane, reduced=False)
     reversed_order = pycombtop.simplicial_steenrod_squares(
         projective_plane,
         reduced=False,
@@ -136,9 +120,7 @@ def test_steenrod_squares_are_invariant_under_vertex_reordering():
 
 
 def test_steenrod_square_instability_and_matrix_access_validation():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     squares = pycombtop.simplicial_steenrod_squares(circle, reduced=False)
 
     assert squares.betti_numbers == (1, 1)
@@ -186,20 +168,12 @@ def test_steenrod_square_resource_limits_and_input_validation():
     with pytest.raises(TypeError, match="relative_to"):
         pycombtop.simplicial_steenrod_squares(circle, relative_to=[])
     with pytest.raises(ValueError, match="subcomplex"):
-        pycombtop.simplicial_steenrod_squares(
-            circle, relative_to=unrelated
-        )
+        pycombtop.simplicial_steenrod_squares(circle, relative_to=unrelated)
     with pytest.raises(TypeError, match="reduced"):
         pycombtop.simplicial_steenrod_squares(circle, reduced=1)
     with pytest.raises(ValueError, match="vertex_order"):
-        pycombtop.simplicial_steenrod_squares(
-            circle, vertex_order=[0, 1]
-        )
+        pycombtop.simplicial_steenrod_squares(circle, vertex_order=[0, 1])
     with pytest.raises(ValueError, match="max_matrix_entries"):
-        pycombtop.simplicial_steenrod_squares(
-            circle, max_matrix_entries=0
-        )
+        pycombtop.simplicial_steenrod_squares(circle, max_matrix_entries=0)
     with pytest.raises(ValueError, match="max_operation_terms"):
-        pycombtop.simplicial_steenrod_squares(
-            circle, max_operation_terms=0
-        )
+        pycombtop.simplicial_steenrod_squares(circle, max_operation_terms=0)
