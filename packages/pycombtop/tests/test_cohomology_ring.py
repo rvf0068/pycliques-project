@@ -111,6 +111,11 @@ def test_cohomology_ring_validates_inputs_and_reuses_face_budget():
 
     with pytest.raises(pycombtop.HomologyResourceLimit):
         pycombtop.simplicial_cohomology_ring(triangle, max_faces=6)
+    with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry"):
+        pycombtop.simplicial_cohomology_ring(circle, max_product_entries=2)
+    assert pycombtop.simplicial_cohomology_ring(
+        circle, max_product_entries=3
+    ).betti_numbers == (1, 1)
     with pytest.raises(TypeError, match="complex_"):
         pycombtop.simplicial_cohomology_ring([{0, 1}])
     with pytest.raises(TypeError, match="relative_to"):
@@ -123,3 +128,5 @@ def test_cohomology_ring_validates_inputs_and_reuses_face_budget():
         pycombtop.simplicial_cohomology_ring(triangle, vertex_order=[0, 1])
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.simplicial_cohomology_ring(triangle, max_faces=0)
+    with pytest.raises(ValueError, match="max_product_entries"):
+        pycombtop.simplicial_cohomology_ring(triangle, max_product_entries=0)
