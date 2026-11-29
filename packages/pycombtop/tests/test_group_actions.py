@@ -95,7 +95,6 @@ def test_invariant_subcomplex_validation():
         action.validate_invariant_subcomplex(ambient, noninvariant)
 
 
-
 def test_poset_automorphism_action_on_rank_selected_boolean_lattice():
     poset = boolean_lattice(3, ranks=(1, 2))
     ground_generators = (
@@ -136,7 +135,6 @@ def test_poset_automorphism_action_validates_generator_maps():
 
     trivial = poset_automorphism_action(chain, ())
     assert trivial.group.order() == 1
-
 
 
 def test_poset_automorphism_action_on_rank_selected_partition_lattice():
