@@ -1,7 +1,11 @@
 """Tests for conservative comparisons of simplicial homotopy types."""
 
+import sympy
+
 import pycombtop
 import pytest
+
+from pycombtop.homology_backend import HomologyResourceLimit
 
 
 def circle() -> pycombtop.SimplicialComplex:
@@ -292,6 +296,52 @@ def test_cohomology_ring_resource_limit_is_inconclusive():
     assert result.cohomology_ring_profiles == ()
     assert "cohomology-ring comparison" in result.reason
     assert "matrix-entry budget" in (result.diagnostic or "")
+
+
+def test_ring_resource_limit_after_rank_mismatch_preserves_proof(monkeypatch):
+    complex_ = _kuehnel_cp2()
+
+    class StubRing:
+        max_dimension = 4
+
+        def __init__(self, degree_two_product_rank: int) -> None:
+            self.degree_two_product_rank = degree_two_product_rank
+
+        def cup_product_matrix(self, left_degree: int, right_degree: int) -> sympy.Matrix:
+            if (left_degree, right_degree) == (2, 2):
+                return sympy.Matrix([[self.degree_two_product_rank]])
+            return sympy.zeros(0, 0)
+
+    calls = 0
+
+    def stub_cohomology_ring(
+        complex_: pycombtop.SimplicialComplex,
+        *,
+        field: int | str,
+        max_faces: int,
+        max_product_entries: int,
+    ) -> StubRing:
+        nonlocal calls
+        if field == "Q":
+            raise HomologyResourceLimit("rational ring budget exhausted")
+        calls += 1
+        return StubRing(1 if calls == 1 else 0)
+
+    monkeypatch.setattr(
+        "pycombtop.homotopy_comparison.simplicial_cohomology_ring",
+        stub_cohomology_ring,
+    )
+
+    result = pycombtop.compare_homotopy(
+        complex_,
+        complex_,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert (2, 2, 2, 1, 0) in result.cohomology_ring_profiles
+    assert "resource limit was reached" in (result.diagnostic or "")
 
 
 def test_cohomology_ring_comparison_validates_options():
