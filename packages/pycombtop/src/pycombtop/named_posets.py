@@ -205,6 +205,11 @@ def partition_lattice(
         _selected_ranks(maximum_rank, min_rank, max_rank, proper, ranks)
     )
     parts = [part for part in _partitions(n) if n - len(part) in selected]
+    if len(selected_ranks) < 2 or all(
+        upper == lower + 1
+        for lower, upper in zip(selected_ranks, selected_ranks[1:])
+    ):
+        return _partition_poset(parts)
     return _rank_selected_partition_poset(parts, n)
 
 
