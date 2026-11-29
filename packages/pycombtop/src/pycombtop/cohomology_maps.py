@@ -13,8 +13,8 @@ from dataclasses import dataclass
 import sympy
 
 from .cohomology import (
-    CohomologyScalar,
     CocycleRepresentative,
+    CohomologyScalar,
     _coboundary_columns,
     _insert_span_vector,
     _normalize_sparse_vector,
@@ -466,7 +466,9 @@ def induced_cohomology_action(
         if common_basis is None:
             common_basis = result.codomain_basis
         elif result.codomain_basis != common_basis:
-            raise ArithmeticError("group generators produced inconsistent cohomology bases")
+            raise ArithmeticError(
+                "group generators produced inconsistent cohomology bases"
+            )
         matrices.append(result.matrix)
 
     assert common_basis is not None
