@@ -116,6 +116,7 @@ def _class_lattice(
     max_boundary_entries: int,
 ) -> tuple[
     sympy.SparseMatrix,
+    sympy.SparseMatrix,
     tuple[sympy.Matrix, sympy.Matrix, sympy.Matrix, int],
 ]:
     """Build coboundaries plus class generators and its exact Smith data."""
@@ -138,7 +139,7 @@ def _class_lattice(
     generator_matrix = sympy.SparseMatrix(len(degree_basis), len(generators), entries)
     lattice = coboundaries.row_join(generator_matrix)
     smith_data = _smith_column_lattice_data(lattice, max_boundary_entries)
-    return coboundaries, smith_data
+    return lattice, coboundaries, smith_data
 
 
 def _check_torsion_product(
@@ -251,8 +252,7 @@ def simplicial_integral_cohomology_ring(
                 len(target_generators), len(left_basis) * len(right_basis)
             )
             if target_generators and left_basis and right_basis:
-                coboundaries, smith_data = class_data[target_degree]
-                zero_column = sympy.zeros(len(target_basis), 1)
+                lattice, coboundaries, smith_data = class_data[target_degree]
                 target_torsion = cohomology.torsion_invariants_in_degree(target_degree)
                 target_free_rank = cohomology.betti_number(target_degree)
                 for left_index, left_representative in enumerate(left_basis):
@@ -270,23 +270,7 @@ def simplicial_integral_cohomology_ring(
                             len(target_basis), 1, product_entries
                         )
                         coordinates = _solve_smith_column_lattice(
-                            coboundaries.row_join(
-                                sympy.SparseMatrix(
-                                    len(target_basis), len(target_generators),
-                                    {
-                                        (index, generator_index): coefficient
-                                        for generator_index, generator in enumerate(target_generators)
-                                        for simplex, coefficient in generator.coefficients
-                                        for index in [next(
-                                            (i for i, face in enumerate(target_basis) if face == simplex),
-                                            -1,
-                                        )]
-                                        if index >= 0 and coefficient
-                                    },
-                                )
-                            ),
-                            sympy.Matrix(product_vector),
-                            smith_data,
+                            lattice, sympy.Matrix(product_vector), smith_data
                         )
                         class_coordinates = coordinates[coboundaries.cols :, :]
                         for output_index, invariant in enumerate(target_torsion):
@@ -316,23 +300,11 @@ def simplicial_integral_cohomology_ring(
     unit_coordinates: tuple[int, ...] | None = None
     degree_zero_basis = chains.get(0, ())
     if degree_zero_basis and (relative_to is None or not relative_to.vertex_set):
-        coboundaries, smith_data = class_data[0]
+        lattice, coboundaries, smith_data = class_data[0]
         constant = sympy.SparseMatrix(
             len(degree_zero_basis), 1,
             {(index, 0): 1 for index in range(len(degree_zero_basis))},
         )
-        generator_matrix = sympy.SparseMatrix(
-            len(degree_zero_basis),
-            len(cohomology.cocycle_basis(0)),
-            {
-                (index, generator_index): coefficient
-                for generator_index, generator in enumerate(cohomology.cocycle_basis(0))
-                for simplex, coefficient in generator.coefficients
-                for index, face in enumerate(degree_zero_basis)
-                if face == simplex and coefficient
-            },
-        )
-        lattice = coboundaries.row_join(generator_matrix)
         coordinates = _solve_smith_column_lattice(
             lattice, sympy.Matrix(constant), smith_data
         )
