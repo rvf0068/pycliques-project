@@ -168,3 +168,35 @@ def test_operator_verifier_fails_closed_on_relation_errors(monkeypatch):
 
     monkeypatch.setattr(Poset, "leq", failing_leq)
     assert not verify_poset_closure_operator(PosetClosureOperatorCertificate(operator))
+
+
+def test_operator_verifiers_revalidate_mutated_maps():
+    diamond = Poset(
+        ("0", "a", "b", "1"),
+        (("0", "a"), ("0", "b"), ("a", "1"), ("b", "1")),
+    )
+    identity = {point: point for point in diamond}
+
+    forged_closure = PosetMap(diamond, diamond, identity)
+    forged_closure._element_map = {
+        "0": "b",
+        "a": "a",
+        "b": "b",
+        "1": "1",
+    }
+    closure_certificate = PosetClosureOperatorCertificate(forged_closure)
+    assert not verify_poset_closure_operator(closure_certificate)
+    with pytest.raises(ValueError, match="verified poset closure operator"):
+        poset_adjunction_from_closure_operator(closure_certificate)
+
+    forged_interior = PosetMap(diamond, diamond, identity)
+    forged_interior._element_map = {
+        "0": "0",
+        "a": "a",
+        "b": "b",
+        "1": "a",
+    }
+    interior_certificate = PosetInteriorOperatorCertificate(forged_interior)
+    assert not verify_poset_interior_operator(interior_certificate)
+    with pytest.raises(ValueError, match="verified poset interior operator"):
+        poset_adjunction_from_interior_operator(interior_certificate)
