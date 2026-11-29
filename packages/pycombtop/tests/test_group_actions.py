@@ -4,8 +4,8 @@ from pycombtop import (
     Poset,
     SimplicialComplex,
     boolean_lattice,
-    partition_lattice,
     order_complex,
+    partition_lattice,
     poset_automorphism_action,
 )
 from sympy.combinatorics import Permutation, PermutationGroup
