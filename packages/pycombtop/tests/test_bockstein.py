@@ -21,9 +21,7 @@ def _multiply(
     """Multiply cohomology coordinate vectors over the ring's field."""
     right_dimension = ring.cohomology.betti_number(right_degree)
     tensor = [
-        left[i] * right[j]
-        for i in range(len(left))
-        for j in range(right_dimension)
+        left[i] * right[j] for i in range(len(left)) for j in range(right_dimension)
     ]
     product = ring.cup_product_matrix(left_degree, right_degree) * sympy.Matrix(tensor)
     return tuple(int(value) % ring.cohomology.field for value in product)
@@ -63,9 +61,7 @@ def test_bockstein_vanishes_on_torus_for_two_and_three():
     torus = pycombtop.torus_complex()
 
     for prime in (2, 3):
-        bockstein = pycombtop.simplicial_bockstein(
-            torus, prime=prime, reduced=False
-        )
+        bockstein = pycombtop.simplicial_bockstein(torus, prime=prime, reduced=False)
         assert bockstein.betti_numbers == (1, 2, 1)
         for degree in range(len(bockstein.betti_numbers)):
             assert bockstein.bockstein_matrix(degree) == sympy.zeros(
@@ -82,9 +78,7 @@ def test_bockstein_supports_relative_and_reduced_cohomology():
     point = pycombtop.SimplicialComplex({vertex}, [{vertex}])
 
     reduced = pycombtop.simplicial_bockstein(projective_plane)
-    relative = pycombtop.simplicial_bockstein(
-        projective_plane, relative_to=point
-    )
+    relative = pycombtop.simplicial_bockstein(projective_plane, relative_to=point)
 
     assert reduced.reduced is True
     assert reduced.betti_numbers == (0, 1, 1)
@@ -102,21 +96,16 @@ def test_bockstein_squares_to_zero_in_all_degrees():
     ):
         result = pycombtop.simplicial_bockstein(complex_, reduced=False)
         for degree in range(len(result.bockstein_matrices) - 1):
-            composite = (
-                result.bockstein_matrix(degree + 1)
-                * result.bockstein_matrix(degree)
+            composite = result.bockstein_matrix(degree + 1) * result.bockstein_matrix(
+                degree
             )
             assert all(int(value) % result.field == 0 for value in composite)
 
 
 def test_mod_two_bockstein_is_a_derivation_of_the_cup_product():
     projective_plane = pycombtop.projective_plane_complex()
-    operation = pycombtop.simplicial_bockstein(
-        projective_plane, reduced=False
-    )
-    ring = pycombtop.simplicial_cohomology_ring(
-        projective_plane, field=2
-    )
+    operation = pycombtop.simplicial_bockstein(projective_plane, reduced=False)
+    ring = pycombtop.simplicial_cohomology_ring(projective_plane, field=2)
     dimensions = ring.betti_numbers
 
     for p, p_dimension in enumerate(dimensions):
@@ -130,9 +119,7 @@ def test_mod_two_bockstein_is_a_derivation_of_the_cup_product():
                     beta_product = _apply(
                         operation, p + q, _multiply(ring, p, left, q, right)
                     )
-                    first = _multiply(
-                        ring, p + 1, _apply(operation, p, left), q, right
-                    )
+                    first = _multiply(ring, p + 1, _apply(operation, p, left), q, right)
                     second = _multiply(
                         ring, p, left, q + 1, _apply(operation, q, right)
                     )
@@ -145,9 +132,7 @@ def test_mod_two_bockstein_is_a_derivation_of_the_cup_product():
 
 def test_bockstein_is_invariant_under_vertex_ordering():
     projective_plane = pycombtop.projective_plane_complex()
-    standard = pycombtop.simplicial_bockstein(
-        projective_plane, reduced=False
-    )
+    standard = pycombtop.simplicial_bockstein(projective_plane, reduced=False)
     reordered = pycombtop.simplicial_bockstein(
         projective_plane,
         reduced=False,
@@ -156,9 +141,7 @@ def test_bockstein_is_invariant_under_vertex_ordering():
 
     assert standard.betti_numbers == reordered.betti_numbers
     for degree in range(len(standard.bockstein_matrices)):
-        assert standard.bockstein_matrix(degree) == reordered.bockstein_matrix(
-            degree
-        )
+        assert standard.bockstein_matrix(degree) == reordered.bockstein_matrix(degree)
 
 
 def test_bockstein_empty_complex_and_matrix_access_validation():
@@ -203,14 +186,8 @@ def test_bockstein_validates_inputs_and_resource_budgets():
     with pytest.raises(pycombtop.HomologyResourceLimit, match="face"):
         pycombtop.simplicial_bockstein(klein, max_faces=2)
     with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry"):
-        pycombtop.simplicial_bockstein(
-            klein, max_matrix_entries=1
-        )
+        pycombtop.simplicial_bockstein(klein, max_matrix_entries=1)
     with pytest.raises(pycombtop.HomologyResourceLimit, match="coboundary"):
-        pycombtop.simplicial_bockstein(
-            projective_plane, max_boundary_entries=1
-        )
+        pycombtop.simplicial_bockstein(projective_plane, max_boundary_entries=1)
     with pytest.raises(pycombtop.HomologyResourceLimit, match="operation-term"):
-        pycombtop.simplicial_bockstein(
-            projective_plane, max_operation_terms=1
-        )
+        pycombtop.simplicial_bockstein(projective_plane, max_operation_terms=1)
