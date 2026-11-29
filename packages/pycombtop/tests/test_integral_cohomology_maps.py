@@ -53,6 +53,22 @@ def test_identity_is_identity_on_torus_integral_cohomology():
     assert degree_two.matrix == sympy.eye(1)
 
 
+def test_independent_vertex_orders_record_the_orientation_change():
+    circle = _circle()
+    identity = pycombtop.SimplicialMap(
+        circle, circle, {vertex: vertex for vertex in circle.vertex_set}
+    )
+
+    result = pycombtop.induced_integral_cohomology_map(
+        identity,
+        1,
+        source_vertex_order=(2, 1, 0),
+        target_vertex_order=(0, 1, 2),
+    )
+
+    assert result.matrix == sympy.Matrix([[-1]])
+
+
 def test_orientation_reversing_circle_map_has_integral_degree_minus_one():
     circle = _circle()
     reflection = pycombtop.SimplicialMap(circle, circle, {0: 0, 1: 2, 2: 1})
@@ -143,6 +159,20 @@ def test_reduced_and_ordinary_integral_degree_zero_pullbacks():
 
     assert reduced.matrix.shape == (0, 0)
     assert ordinary.matrix == sympy.eye(1)
+
+
+def test_ambient_chain_map_budget_applies_before_relative_restriction():
+    disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    identity = pycombtop.SimplicialMap(disk, disk, {0: 0, 1: 1, 2: 2})
+
+    with pytest.raises(pycombtop.HomologyResourceLimit, match="ambient chain map"):
+        pycombtop.induced_integral_cohomology_map(
+            identity,
+            1,
+            source_relative_to=disk,
+            target_relative_to=disk,
+            max_boundary_entries=1,
+        )
 
 
 def test_induced_integral_cohomology_map_validates_arguments_pairs_and_budgets():

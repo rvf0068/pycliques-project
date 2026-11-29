@@ -24,7 +24,7 @@ from .cohomology_maps import (
 from .homology import DEFAULT_MAX_FACES, HomologyResourceLimit, _chain_bases
 from .integral_homology_maps import _boundary_matrix
 from .simplex import SimplicialComplex
-from .simplicial_maps import SimplicialMap
+from .simplicial_maps import SimplicialMap, simplicial_chain_basis
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,6 +241,17 @@ def induced_integral_cohomology_map(
     )
     source_basis = source_chains.get(degree, ())
     target_basis = target_chains.get(degree, ())
+
+    source_ambient_basis = simplicial_chain_basis(
+        simplicial_map.source, degree, vertex_order=source_order
+    )
+    target_ambient_basis = simplicial_chain_basis(
+        simplicial_map.target, degree, vertex_order=target_order
+    )
+    if len(source_ambient_basis) * len(target_ambient_basis) > max_boundary_entries:
+        raise HomologyResourceLimit(
+            "Integral cohomology ambient chain map exceeds the matrix-entry budget"
+        )
 
     chain_map = _relative_chain_map(
         simplicial_map,
