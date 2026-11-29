@@ -9,7 +9,7 @@ from math import comb
 
 import sympy
 
-from .cohomology import CohomologyResult, simplicial_cohomology
+from .cohomology import CohomologyResult, CohomologyScalar, simplicial_cohomology
 from .cohomology_maps import (
     _cohomology_pivots,
     _cohomology_vertex_order,
@@ -270,7 +270,7 @@ def simplicial_steenrod_squares(
 
                 for source_index, representative in enumerate(representatives):
                     values = representative.as_dict()
-                    product: dict[int, int] = {}
+                    product: dict[int, CohomologyScalar] = {}
                     for target_index, simplex in enumerate(target_basis):
                         value = 0
                         for positive, negative in patterns:
