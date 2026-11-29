@@ -2,8 +2,8 @@
 
 Positive answers require a verified simplicial homotopy-equivalence
 certificate. Negative answers require a mismatch in a selected homology
-invariant or (optionally) a Steenrod-square invariant. Matching invariants
-without a certificate are inconclusive.
+invariant or an optional Steenrod-square or graded cohomology-ring rank
+invariant. Matching invariants without a certificate are inconclusive.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from enum import Enum
 
 import sympy
 
+from .cohomology_ring import simplicial_cohomology_ring
 from .homology import (
     CoefficientField,
     HomologyBackend,
@@ -48,9 +49,11 @@ class HomotopyComparisonResult:
     trailing zeroes removed. steenrod_profiles stores
     (degree, square, source_rank, target_rank) quadruples for completed
     positive Steenrod-square comparisons; ranks are computed over GF(2).
+    cohomology_ring_profiles stores (field, left_degree, right_degree,
+    source_rank, target_rank) tuples for completed cup-product comparisons.
     A positive result stores the verified simplicial homotopy-equivalence
     certificate. A negative result is justified by a homology mismatch or,
-    when requested, a Steenrod-square rank mismatch.
+    when requested, a Steenrod-square or cup-product rank mismatch.
     """
 
     status: HomotopyComparisonStatus
@@ -61,6 +64,9 @@ class HomotopyComparisonResult:
     certificate: SimplicialHomotopyEquivalenceCertificate | None = None
     diagnostic: str | None = None
     steenrod_profiles: tuple[tuple[int, int, int, int], ...] = ()
+    cohomology_ring_profiles: tuple[
+        tuple[CoefficientField, int, int, int, int], ...
+    ] = ()
 
     @property
     def is_equivalent(self) -> bool | None:
@@ -79,18 +85,26 @@ def _trim_profile(result: HomologyResult) -> tuple[int, ...]:
     return tuple(profile)
 
 
-def _matrix_rank_mod_two(matrix: sympy.Matrix) -> int:
-    """Return the exact rank of a 0/1 matrix over GF(2)."""
+def _matrix_rank_over_field(matrix: sympy.Matrix, field: CoefficientField) -> int:
+    """Return the exact rank of a cohomology matrix over its coefficient field."""
+    if not isinstance(field, int):
+        return int(matrix.rank())
+
     rows, columns = matrix.shape
     sparse_columns = (
         {
-            row: int(matrix[row, column]) % 2
+            row: value
             for row in range(rows)
-            if int(matrix[row, column]) % 2
+            if (value := int(matrix[row, column]) % field)
         }
         for column in range(columns)
     )
-    return _rank_mod_prime(sparse_columns, 2)
+    return _rank_mod_prime(sparse_columns, field)
+
+
+def _matrix_rank_mod_two(matrix: sympy.Matrix) -> int:
+    """Return the exact rank of a 0/1 matrix over GF(2)."""
+    return _matrix_rank_over_field(matrix, 2)
 
 
 def compare_homotopy(
@@ -104,6 +118,8 @@ def compare_homotopy(
     compare_steenrod_squares: bool = False,
     max_steenrod_matrix_entries: int = 250_000,
     max_steenrod_operation_terms: int = 2_000_000,
+    compare_cohomology_rings: bool = False,
+    max_cohomology_product_entries: int = 250_000,
 ) -> HomotopyComparisonResult:
     """Compare finite simplicial complexes without overclaiming.
 
@@ -121,7 +137,12 @@ def compare_homotopy(
     If all requested profiles agree, the result is INCONCLUSIVE: matching
     homology and Steenrod ranks do not prove homotopy equivalence. Increase
     fields to test additional prime characteristics; no finite default
-    field list detects all possible torsion.
+    field list detects all possible torsion. If compare_cohomology_rings is
+    true, the ranks of the graded multiplication maps
+    H^p tensor H^q -> H^(p+q) are also compared over every selected field.
+    These ranks are basis-independent; a mismatch proves that the graded
+    cohomology rings are not isomorphic. Matching ranks are only a partial
+    ring fingerprint and remain inconclusive.
 
     HomologyResourceLimit is converted into an inconclusive result. Other
     invalid inputs, including invalid coefficient fields, raise their usual
@@ -150,6 +171,13 @@ def compare_homotopy(
         raise ValueError("max_steenrod_operation_terms must be a positive integer")
     if compare_steenrod_squares and 2 not in selected_fields:
         raise ValueError("fields must include 2 when comparing Steenrod squares")
+    if type(compare_cohomology_rings) is not bool:
+        raise TypeError("compare_cohomology_rings must be boolean")
+    if (
+        type(max_cohomology_product_entries) is not int
+        or max_cohomology_product_entries < 1
+    ):
+        raise ValueError("max_cohomology_product_entries must be a positive integer")
 
     certificate_diagnostic = None
     if certificate is not None:
@@ -265,7 +293,108 @@ def compare_homotopy(
                         diagnostic=certificate_diagnostic,
                     )
 
-    if compare_steenrod_squares:
+    cohomology_ring_profiles: list[tuple[CoefficientField, int, int, int, int]] = []
+    diagnostic: str | None = certificate_diagnostic
+    ring_mismatch: tuple[CoefficientField, int, int, int, int] | None = None
+    if compare_cohomology_rings:
+        try:
+            for field in selected_fields:
+                source_ring = simplicial_cohomology_ring(
+                    source,
+                    field=field,
+                    max_faces=max_faces,
+                    max_product_entries=max_cohomology_product_entries,
+                )
+                target_ring = simplicial_cohomology_ring(
+                    target,
+                    field=field,
+                    max_faces=max_faces,
+                    max_product_entries=max_cohomology_product_entries,
+                )
+                max_degree = max(source_ring.max_dimension, target_ring.max_dimension)
+                for left_degree in range(max_degree + 1):
+                    for right_degree in range(max_degree - left_degree + 1):
+                        source_rank = _matrix_rank_over_field(
+                            source_ring.cup_product_matrix(left_degree, right_degree),
+                            field,
+                        )
+                        target_rank = _matrix_rank_over_field(
+                            target_ring.cup_product_matrix(left_degree, right_degree),
+                            field,
+                        )
+                        profile = (
+                            field,
+                            left_degree,
+                            right_degree,
+                            source_rank,
+                            target_rank,
+                        )
+                        cohomology_ring_profiles.append(profile)
+                        if source_rank != target_rank and ring_mismatch is None:
+                            ring_mismatch = profile
+        except HomologyResourceLimit as error:
+            if ring_mismatch is None:
+                return HomotopyComparisonResult(
+                    status=HomotopyComparisonStatus.INCONCLUSIVE,
+                    reason=(
+                        "The cohomology-ring comparison exceeded its configured "
+                        "resource limit."
+                    ),
+                    field_profiles=tuple(profiles),
+                    diagnostic=(
+                        f"{certificate_diagnostic} {error}"
+                        if certificate_diagnostic
+                        else str(error)
+                    ),
+                    steenrod_profiles=tuple(steenrod_profiles),
+                    cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                )
+            resource_diagnostic = (
+                "The cohomology-ring comparison stopped after a rank mismatch "
+                f"because its resource limit was reached: {error}"
+            )
+            diagnostic = (
+                f"{certificate_diagnostic} {resource_diagnostic}"
+                if certificate_diagnostic
+                else resource_diagnostic
+            )
+        else:
+            diagnostic = certificate_diagnostic
+
+        if ring_mismatch is not None:
+            field, left_degree, right_degree, _, _ = ring_mismatch
+            coefficient_label = "Q" if field == "Q" else f"GF({field})"
+            return HomotopyComparisonResult(
+                status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
+                reason=(
+                    f"The cup-product map H^{left_degree} x "
+                    f"H^{right_degree} -> "
+                    f"H^{left_degree + right_degree} has different "
+                    f"ranks over {coefficient_label}; homotopy "
+                    "equivalences induce isomorphisms of graded "
+                    "cohomology rings."
+                ),
+                field_profiles=tuple(profiles),
+                diagnostic=diagnostic,
+                steenrod_profiles=tuple(steenrod_profiles),
+                cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+            )
+
+    if compare_steenrod_squares and compare_cohomology_rings:
+        inconclusive_reason = (
+            "The requested reduced homology profiles, positive Steenrod-square "
+            "ranks, and graded cohomology multiplication-map ranks agree, but "
+            "no homotopy-equivalence certificate was supplied. Agreement of "
+            "these invariants does not prove homotopy equivalence."
+        )
+    elif compare_cohomology_rings:
+        inconclusive_reason = (
+            "The requested reduced homology profiles and graded cohomology "
+            "multiplication-map ranks agree, but no homotopy-equivalence "
+            "certificate was supplied. Agreement of these invariants does not "
+            "prove homotopy equivalence."
+        )
+    elif compare_steenrod_squares:
         inconclusive_reason = (
             "The requested reduced homology profiles and positive Steenrod-square "
             "ranks agree, but no homotopy-equivalence certificate was supplied. "
@@ -282,5 +411,6 @@ def compare_homotopy(
         reason=inconclusive_reason,
         field_profiles=tuple(profiles),
         steenrod_profiles=tuple(steenrod_profiles),
+        cohomology_ring_profiles=tuple(cohomology_ring_profiles),
         diagnostic=certificate_diagnostic,
     )

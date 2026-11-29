@@ -2,6 +2,8 @@
 
 import pycombtop
 import pytest
+import sympy
+from pycombtop.homology_backend import HomologyResourceLimit
 
 
 def circle() -> pycombtop.SimplicialComplex:
@@ -197,6 +199,166 @@ def test_resource_limit_preserves_rejected_certificate_diagnostic():
     assert result.diagnostic is not None
     assert "certificate did not verify" in result.diagnostic
     assert "face budget" in result.diagnostic
+
+
+def test_cohomology_ring_rank_mismatch_proves_not_homotopy_equivalent():
+    projective_plane = _kuehnel_cp2()
+    sphere_wedge = _sphere_2_wedge_sphere_4()
+
+    homology_only = pycombtop.compare_homotopy(
+        projective_plane, sphere_wedge, backend="python"
+    )
+    assert homology_only.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+
+    enriched = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+
+    assert enriched.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert enriched.is_equivalent is False
+    assert (2, 2, 2, 1, 0) in enriched.cohomology_ring_profiles
+    assert ("Q", 2, 2, 1, 0) in enriched.cohomology_ring_profiles
+    assert "cup-product map" in enriched.reason
+
+    rational = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        fields=("Q",),
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+    assert rational.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert ("Q", 2, 2, 1, 0) in rational.cohomology_ring_profiles
+
+
+def test_cohomology_ring_rank_profiles_are_relabeling_invariant():
+    projective_plane = _kuehnel_cp2()
+    sphere_wedge = _sphere_2_wedge_sphere_4()
+    relabelled = pycombtop.relabel_complex(
+        projective_plane,
+        {vertex: f"v-{8 - vertex}" for vertex in projective_plane.base_set},
+    )
+
+    standard = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+    reordered = pycombtop.compare_homotopy(
+        relabelled,
+        sphere_wedge,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+
+    assert standard.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert reordered.status is standard.status
+    assert reordered.cohomology_ring_profiles == standard.cohomology_ring_profiles
+
+
+def test_matching_cohomology_ring_rank_profiles_remain_inconclusive():
+    projective_plane = _kuehnel_cp2()
+
+    result = pycombtop.compare_homotopy(
+        projective_plane,
+        projective_plane,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.is_equivalent is None
+    assert result.cohomology_ring_profiles
+    assert all(
+        source_rank == target_rank
+        for _, _, _, source_rank, target_rank in result.cohomology_ring_profiles
+    )
+
+
+def test_cohomology_ring_resource_limit_is_inconclusive():
+    projective_plane = _kuehnel_cp2()
+
+    result = pycombtop.compare_homotopy(
+        projective_plane,
+        projective_plane,
+        compare_cohomology_rings=True,
+        max_cohomology_product_entries=1,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.cohomology_ring_profiles == ()
+    assert "cohomology-ring comparison" in result.reason
+    assert "matrix-entry budget" in (result.diagnostic or "")
+
+
+def test_ring_resource_limit_after_rank_mismatch_preserves_proof(monkeypatch):
+    complex_ = _kuehnel_cp2()
+
+    class StubRing:
+        max_dimension = 4
+
+        def __init__(self, degree_two_product_rank: int) -> None:
+            self.degree_two_product_rank = degree_two_product_rank
+
+        def cup_product_matrix(
+            self, left_degree: int, right_degree: int
+        ) -> sympy.Matrix:
+            if (left_degree, right_degree) == (2, 2):
+                return sympy.Matrix([[self.degree_two_product_rank]])
+            return sympy.zeros(0, 0)
+
+    calls = 0
+
+    def stub_cohomology_ring(
+        complex_: pycombtop.SimplicialComplex,
+        *,
+        field: int | str,
+        max_faces: int,
+        max_product_entries: int,
+    ) -> StubRing:
+        nonlocal calls
+        if field == "Q":
+            raise HomologyResourceLimit("rational ring budget exhausted")
+        calls += 1
+        return StubRing(1 if calls == 1 else 0)
+
+    monkeypatch.setattr(
+        "pycombtop.homotopy_comparison.simplicial_cohomology_ring",
+        stub_cohomology_ring,
+    )
+
+    result = pycombtop.compare_homotopy(
+        complex_,
+        complex_,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert (2, 2, 2, 1, 0) in result.cohomology_ring_profiles
+    assert "resource limit was reached" in (result.diagnostic or "")
+
+
+def test_cohomology_ring_comparison_validates_options():
+    projective_plane = _kuehnel_cp2()
+
+    with pytest.raises(TypeError, match="compare_cohomology_rings must be boolean"):
+        pycombtop.compare_homotopy(
+            projective_plane,
+            projective_plane,
+            compare_cohomology_rings=1,
+        )
+    with pytest.raises(ValueError, match="max_cohomology_product_entries"):
+        pycombtop.compare_homotopy(
+            projective_plane,
+            projective_plane,
+            max_cohomology_product_entries=0,
+        )
 
 
 def test_steenrod_rank_mismatch_proves_not_homotopy_equivalent():
