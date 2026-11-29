@@ -19,10 +19,8 @@ def _moore_space_z3() -> Any:
         following = 9 + (index + 1) % 3
         facets.append({index, (index + 1) % 9, following})
         facets.append({index, current, following})
-    for index in range(3):
-        current = 9 + index
-        following = 9 + (index + 1) % 3
-        facets.append({12, current, following})
+    for index in range(9):
+        facets.append({12, index, (index + 1) % 9})
     return pycombtop.SimplicialComplex(set(range(13)), facets)
 
 
