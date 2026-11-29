@@ -94,9 +94,7 @@ def test_steenrod_squares_support_reduced_and_relative_cohomology():
 
 
 def test_cp2_top_square_agrees_in_reduced_and_relative_cohomology():
-    projective_plane = pycombtop.SimplicialComplex(
-        set(range(9)), _kuehnel_cp2_facets()
-    )
+    projective_plane = pycombtop.SimplicialComplex(set(range(9)), _kuehnel_cp2_facets())
     vertex = next(iter(projective_plane.vertex_set))
     point = pycombtop.SimplicialComplex({vertex}, [{vertex}])
 
