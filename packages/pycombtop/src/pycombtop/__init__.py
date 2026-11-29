@@ -158,6 +158,10 @@ from .integral_cohomology_maps import (
     IntegralCohomologyMapResult,
     induced_integral_cohomology_map,
 )
+from .integral_cohomology_ring import (
+    IntegralCohomologyRingResult,
+    simplicial_integral_cohomology_ring,
+)
 from .integral_homology_maps import (
     IntegralHomologyMapResult,
     induced_integral_homology_map,
@@ -568,6 +572,8 @@ __all__ = [
     "induced_cohomology_action",
     "CohomologyRingResult",
     "simplicial_cohomology_ring",
+    "IntegralCohomologyRingResult",
+    "simplicial_integral_cohomology_ring",
     "SteenrodSquaresResult",
     "simplicial_steenrod_squares",
     # unified exact simplicial homology

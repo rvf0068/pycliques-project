@@ -94,11 +94,57 @@ vertex ordering follow the conventions of simplicial_cohomology. The
 max_faces argument bounds simplex enumeration, while max_product_entries
 bounds the total size of the multiplication matrices. Exceeding either limit
 raises HomologyResourceLimit before the corresponding expensive operation.
-Integral cup products are not included in this increment. The integral
-cohomology API now exposes explicit cocycle generators, but it does not yet
-compute their Alexander--Whitney products or an integral cohomology ring.
+Integral cohomology rings
+---------------------------
+
+:func:`pycombtop.simplicial_integral_cohomology_ring` computes the same
+Alexander--Whitney product over the integers, using the explicit Smith-basis
+cocycle generators returned by :func:`pycombtop.integral_simplicial_cohomology`.
+It preserves torsion rather than converting to a field.
+
+The returned :class:`pycombtop.IntegralCohomologyRingResult` stores the
+integral cohomology groups, multiplication matrices, and (when the pair has
+a unit) the unit coordinates. Torsion generators precede free generators.
+Output coordinates in torsion rows are reduced modulo their invariant
+factors; free coordinates are unrestricted integers.
+
+.. code-block:: python
+
+   from pycombtop import (
+       torus_complex,
+       simplicial_integral_cohomology_ring,
+   )
+
+   ring = simplicial_integral_cohomology_ring(torus_complex())
+   assert ring.betti_numbers == (1, 2, 1)
+   assert ring.torsion_invariants == ((), (), ())
+   pairing = ring.cup_product_matrix(1, 1)
+   assert pairing.shape == (1, 4)
+   assert abs(int(pairing[0, 1])) == 1
+   assert pairing[0, 1] == -pairing[0, 2]
+
+For the projective plane, integral cohomology has a degree-two
+\(\mathbb Z/2\) summand. The integral ring retains this torsion generator,
+and multiplication by the unit acts as the identity on it.
+
+Relative products are computed on quotient cochains and have type
+
+.. math::
+
+   H^p(X,A;\mathbb Z) \otimes H^q(X,A;\mathbb Z)
+      \longrightarrow H^{p+q}(X,A;\mathbb Z).
+
+This API computes ordinary, not reduced, cohomology. The max_faces argument
+bounds simplex enumeration, max_product_entries bounds the total size of
+the multiplication matrices, and max_boundary_entries bounds the integral
+Smith-form matrices. Exceeding a budget raises HomologyResourceLimit.
 
 .. automodule:: pycombtop.cohomology_ring
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+.. automodule:: pycombtop.integral_cohomology_ring
    :members:
    :show-inheritance:
    :member-order: bysource
