@@ -1,0 +1,207 @@
+"""Tests for induced maps on integral simplicial cohomology."""
+
+from __future__ import annotations
+
+import importlib
+from typing import Any
+
+import pytest
+import sympy
+
+pycombtop: Any = importlib.import_module("pycombtop")
+
+
+def _circle(vertices: tuple[int, ...] = (0, 1, 2)) -> Any:
+    return pycombtop.SimplicialComplex(
+        set(vertices),
+        [
+            {vertices[index], vertices[(index + 1) % len(vertices)]}
+            for index in range(len(vertices))
+        ],
+    )
+
+
+def test_identity_preserves_projective_plane_torsion_generator():
+    projective_plane = pycombtop.projective_plane_complex()
+    identity = pycombtop.SimplicialMap(
+        projective_plane,
+        projective_plane,
+        {vertex: vertex for vertex in projective_plane.vertex_set},
+    )
+
+    result = pycombtop.induced_integral_cohomology_map(identity, 2)
+
+    assert result.domain_torsion_invariants == (2,)
+    assert result.codomain_torsion_invariants == (2,)
+    assert result.domain_free_rank == result.codomain_free_rank == 0
+    assert result.domain_basis[0].order == result.codomain_basis[0].order == 2
+    assert result.matrix == sympy.eye(1)
+
+
+def test_identity_is_identity_on_torus_integral_cohomology():
+    torus = pycombtop.torus_complex()
+    identity = pycombtop.SimplicialMap(
+        torus, torus, {vertex: vertex for vertex in torus.vertex_set}
+    )
+
+    degree_one = pycombtop.induced_integral_cohomology_map(identity, 1)
+    degree_two = pycombtop.induced_integral_cohomology_map(identity, 2)
+
+    assert degree_one.domain_free_rank == degree_one.codomain_free_rank == 2
+    assert degree_one.matrix == sympy.eye(2)
+    assert degree_two.domain_free_rank == degree_two.codomain_free_rank == 1
+    assert degree_two.matrix == sympy.eye(1)
+
+
+def test_orientation_reversing_circle_map_has_integral_degree_minus_one():
+    circle = _circle()
+    reflection = pycombtop.SimplicialMap(circle, circle, {0: 0, 1: 2, 2: 1})
+
+    result = pycombtop.induced_integral_cohomology_map(reflection, 1)
+
+    assert result.domain_free_rank == result.codomain_free_rank == 1
+    assert result.matrix == sympy.Matrix([[-1]])
+
+
+def test_two_sheeted_circle_cover_induces_multiplication_by_two():
+    source = _circle(tuple(range(6)))
+    target = _circle()
+    covering = pycombtop.SimplicialMap(
+        source, target, {vertex: vertex % 3 for vertex in source.vertex_set}
+    )
+
+    result = pycombtop.induced_integral_cohomology_map(covering, 1)
+
+    assert result.matrix == sympy.Matrix([[2]])
+
+
+def test_integral_cohomology_pullback_is_contravariant_under_composition():
+    source = _circle(tuple(range(6)))
+    middle = _circle()
+    target = _circle()
+    covering = pycombtop.SimplicialMap(
+        source, middle, {vertex: vertex % 3 for vertex in source.vertex_set}
+    )
+    reflection = pycombtop.SimplicialMap(middle, target, {0: 0, 1: 2, 2: 1})
+    composite = pycombtop.SimplicialMap(
+        source,
+        target,
+        {vertex: reflection(covering(vertex)) for vertex in source.vertex_set},
+    )
+
+    covering_map = pycombtop.induced_integral_cohomology_map(
+        covering, 1
+    ).matrix
+    reflection_map = pycombtop.induced_integral_cohomology_map(
+        reflection, 1
+    ).matrix
+    composite_map = pycombtop.induced_integral_cohomology_map(
+        composite, 1
+    ).matrix
+
+    assert composite_map == covering_map * reflection_map
+    assert composite_map == sympy.Matrix([[-2]])
+
+
+def test_constant_circle_map_kills_integral_first_cohomology():
+    circle = _circle()
+    constant = pycombtop.SimplicialMap(circle, circle, {0: 0, 1: 0, 2: 0})
+
+    result = pycombtop.induced_integral_cohomology_map(constant, 1)
+
+    assert result.matrix == sympy.zeros(1, 1)
+
+
+def test_pullback_from_projective_plane_to_a_point_kills_the_torsion_class():
+    point = pycombtop.SimplicialComplex({"*" }, [{"*"}])
+    projective_plane = pycombtop.projective_plane_complex()
+    inclusion = pycombtop.SimplicialMap(point, projective_plane, {"*": 0})
+
+    result = pycombtop.induced_integral_cohomology_map(inclusion, 2)
+
+    assert result.domain_torsion_invariants == (2,)
+    assert result.codomain_torsion_invariants == ()
+    assert result.matrix.shape == (0, 1)
+
+
+def test_relative_integral_cohomology_pullback_for_a_map_of_pairs():
+    disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    boundary = pycombtop.SimplicialComplex(
+        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
+    )
+    identity = pycombtop.SimplicialMap(disk, disk, {0: 0, 1: 1, 2: 2})
+
+    result = pycombtop.induced_integral_cohomology_map(
+        identity,
+        2,
+        source_relative_to=boundary,
+        target_relative_to=boundary,
+    )
+
+    assert result.matrix == sympy.eye(1)
+    assert result.domain_free_rank == result.codomain_free_rank == 1
+
+
+def test_reduced_and_ordinary_integral_degree_zero_pullbacks():
+    point = pycombtop.SimplicialComplex({"p"}, [{"p"}])
+    identity = pycombtop.SimplicialMap(point, point, {"p": "p"})
+
+    reduced = pycombtop.induced_integral_cohomology_map(identity, 0)
+    ordinary = pycombtop.induced_integral_cohomology_map(
+        identity, 0, reduced=False
+    )
+
+    assert reduced.matrix.shape == (0, 0)
+    assert ordinary.matrix == sympy.eye(1)
+
+
+def test_induced_integral_cohomology_map_validates_arguments_pairs_and_budgets():
+    disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    boundary = pycombtop.SimplicialComplex(
+        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
+    )
+    identity = pycombtop.SimplicialMap(disk, disk, {0: 0, 1: 1, 2: 2})
+    unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
+    edge = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}])
+
+    with pytest.raises(TypeError, match="SimplicialMap"):
+        pycombtop.induced_integral_cohomology_map(object(), 1)
+    with pytest.raises(ValueError, match="degree"):
+        pycombtop.induced_integral_cohomology_map(identity, True)
+    with pytest.raises(ValueError, match="degree"):
+        pycombtop.induced_integral_cohomology_map(identity, -1)
+    with pytest.raises(TypeError, match="reduced"):
+        pycombtop.induced_integral_cohomology_map(identity, 2, reduced=1)
+    with pytest.raises(TypeError, match="source_relative_to"):
+        pycombtop.induced_integral_cohomology_map(
+            identity, 2, source_relative_to=object()
+        )
+    with pytest.raises(TypeError, match="target_relative_to"):
+        pycombtop.induced_integral_cohomology_map(
+            identity, 2, target_relative_to=object()
+        )
+    with pytest.raises(ValueError, match="source_relative_to"):
+        pycombtop.induced_integral_cohomology_map(
+            identity, 2, source_relative_to=unrelated
+        )
+    with pytest.raises(ValueError, match="target_relative_to"):
+        pycombtop.induced_integral_cohomology_map(
+            identity, 2, target_relative_to=unrelated
+        )
+    with pytest.raises(ValueError, match="source relative subcomplex"):
+        pycombtop.induced_integral_cohomology_map(
+            identity,
+            2,
+            source_relative_to=boundary,
+            target_relative_to=edge,
+        )
+    with pytest.raises(ValueError, match="max_faces"):
+        pycombtop.induced_integral_cohomology_map(identity, 2, max_faces=0)
+    with pytest.raises(ValueError, match="max_boundary_entries"):
+        pycombtop.induced_integral_cohomology_map(
+            identity, 2, max_boundary_entries=0
+        )
+    with pytest.raises(pycombtop.HomologyResourceLimit):
+        pycombtop.induced_integral_cohomology_map(
+            identity, 1, max_boundary_entries=1
+        )

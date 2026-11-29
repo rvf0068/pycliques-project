@@ -158,6 +158,10 @@ from .integral_homology_maps import (
     IntegralHomologyMapResult,
     induced_integral_homology_map,
 )
+from .integral_cohomology_maps import (
+    IntegralCohomologyMapResult,
+    induced_integral_cohomology_map,
+)
 from .integral_morse import (
     IntegralMorseCertificate,
     bipartite_shore_facets,
@@ -574,6 +578,8 @@ __all__ = [
     "simplicial_homology",
     "IntegralHomologyMapResult",
     "induced_integral_homology_map",
+    "IntegralCohomologyMapResult",
+    "induced_integral_cohomology_map",
     # unified homotopy classification
     "HomotopyClassification",
     "HomotopyClassificationStatus",

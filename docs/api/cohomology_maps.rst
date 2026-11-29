@@ -89,6 +89,53 @@ The reduced and relative conventions are inherited from
 independently for source and target complexes. The same stable-order
 fallback as the cohomology routine is used when orders are omitted.
 
+Integral cohomology with integer coefficients
+--------------------------------------------
+
+The integral analogue,
+:func:`pycombtop.induced_integral_cohomology_map`, computes the same
+contravariant pullback on the Smith-basis generators of the finitely generated
+abelian groups:
+
+.. math::
+
+   f^*: H^n(Y;\mathbb Z) \longrightarrow H^n(X;\mathbb Z).
+
+The returned :class:`pycombtop.IntegralCohomologyMapResult` uses the same
+matrix orientation as the field-coefficient result. Domain generators (from
+Y) index columns; codomain generators (from X) index rows. Torsion-row
+entries are canonical residues modulo the corresponding codomain invariant
+factor, while free rows are unrestricted integers.
+
+.. code-block:: python
+
+   from pycombtop import (
+       projective_plane_complex,
+       SimplicialMap,
+       induced_integral_cohomology_map,
+   )
+
+   rp2 = projective_plane_complex()
+   identity = SimplicialMap(rp2, rp2, {v: v for v in rp2.vertex_set})
+   pullback = induced_integral_cohomology_map(identity, 2)
+
+   assert pullback.domain_torsion_invariants == (2,)
+   assert pullback.codomain_torsion_invariants == (2,)
+   assert pullback.matrix.tolist() == [[1]]
+
+The implementation applies the transpose of the oriented chain map to each
+integral cocycle, then solves for its coordinates in the codomain cocycle
+generators together with the integral coboundary lattice. This is an exact
+Smith-form column-lattice calculation. It verifies that torsion generators
+map to elements satisfying their defining orders. The result bases are
+noncanonical and depend on the independently selected source and target
+vertex orders.
+
+Relative pairs, reduced degree zero, and resource limits follow
+:func:`pycombtop.integral_simplicial_cohomology`. The max_faces and
+max_boundary_entries arguments bound the same kinds of enumeration and
+integer matrices as the integral homology and cohomology routines.
+
 Finite group actions
 --------------------
 
