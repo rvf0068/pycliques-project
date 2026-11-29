@@ -407,3 +407,25 @@ def test_integral_homology_result_accessors_validate_degrees():
         result.betti_number(1.0)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="degree"):
         result.torsion_invariants_in_degree(1.0)  # type: ignore[arg-type]
+
+@pytest.mark.parametrize(
+    "complex_constructor",
+    [pycombtop.torus_complex, pycombtop.klein_bottle_complex],
+)
+def test_uct_profiles_match_field_homology_on_surfaces(complex_constructor):
+    complex_ = complex_constructor()
+
+    for reduced in (True, False):
+        integral = pycombtop.integral_simplicial_homology(
+            complex_, reduced=reduced
+        )
+        for field in (2, 3, "Q"):
+            field_homology = pycombtop.simplicial_homology(
+                complex_, field=field, reduced=reduced, backend="python"
+            )
+            assert integral.betti_numbers_over(field) == field_homology.betti_numbers
+
+    if complex_constructor is pycombtop.klein_bottle_complex:
+        assert integral.torsion_invariants[1] == (2,)
+
+
