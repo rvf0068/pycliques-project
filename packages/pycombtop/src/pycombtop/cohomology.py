@@ -9,9 +9,11 @@ from typing import Literal
 
 from .homology import (
     CoefficientField,
+    IntegralHomologyResult,
     _boundary_columns,
     _chain_bases,
     _normalize_field,
+    integral_simplicial_homology,
 )
 from .homology_backend import DEFAULT_MAX_FACES
 from .simplex import SimplicialComplex
@@ -250,7 +252,8 @@ def simplicial_cohomology(
     The implementation uses the dual of the existing exact simplicial
     boundary maps and sparse Gaussian elimination over the selected field.
     It does not use floating-point arithmetic or infer cohomology from
-    homology ranks. Integral cohomology and cup products are separate APIs.
+    homology ranks. Integral cohomology is provided separately by
+    integral_simplicial_cohomology; cup products remain a separate increment.
     """
     if not isinstance(complex_, SimplicialComplex):
         raise TypeError("complex_ must be a SimplicialComplex")
@@ -326,4 +329,123 @@ def simplicial_cohomology(
         field,
         reduced,
         relative_to is not None,
+    )
+
+
+
+@dataclass(frozen=True, slots=True)
+class IntegralCohomologyResult:
+    """Integral simplicial cohomology groups, recorded by rank and torsion.
+
+    The free rank of H^n is stored in betti_numbers. The torsion subgroup is
+    represented by invariant factors in torsion_invariants[n]. By the
+    universal coefficient theorem, these factors are those of H_{n-1} with
+    integer coefficients; the splitting into free and torsion summands is
+    noncanonical.
+    """
+
+    betti_numbers: tuple[int, ...]
+    torsion_invariants: tuple[tuple[int, ...], ...]
+    reduced: bool
+    relative: bool
+    backend: Literal["sympy"] = "sympy"
+
+    @property
+    def max_dimension(self) -> int:
+        """Return the highest degree represented, or -1 when there are no chains."""
+        return len(self.betti_numbers) - 1
+
+    def betti_number(self, degree: int) -> int:
+        """Return the free rank of cohomology in a nonnegative degree."""
+        if type(degree) is not int or degree < 0:
+            raise ValueError("degree must be a nonnegative integer")
+        if degree >= len(self.betti_numbers):
+            return 0
+        return self.betti_numbers[degree]
+
+    def torsion_invariants_in_degree(self, degree: int) -> tuple[int, ...]:
+        """Return the invariant factors of the torsion subgroup in degree."""
+        if type(degree) is not int or degree < 0:
+            raise ValueError("degree must be a nonnegative integer")
+        if degree >= len(self.torsion_invariants):
+            return ()
+        return self.torsion_invariants[degree]
+
+    def betti_numbers_over(self, field: CoefficientField) -> tuple[int, ...]:
+        """Return dimensions after changing coefficients to Q or GF(p).
+
+        This is the cohomology universal coefficient theorem. Over GF(p), a
+        torsion factor divisible by p contributes one dimension in its degree
+        through tensor product, and one dimension in the preceding degree
+        through the Tor term.
+        """
+        normalized_field = _normalize_field(field)
+        if normalized_field == "Q":
+            return self.betti_numbers
+
+        assert type(normalized_field) is int
+        prime = normalized_field
+        result = []
+        for degree, free_rank in enumerate(self.betti_numbers):
+            torsion_here = sum(
+                invariant % prime == 0
+                for invariant in self.torsion_invariants[degree]
+            )
+            torsion_next = (
+                sum(
+                    invariant % prime == 0
+                    for invariant in self.torsion_invariants[degree + 1]
+                )
+                if degree + 1 < len(self.torsion_invariants)
+                else 0
+            )
+            result.append(free_rank + torsion_here + torsion_next)
+        return tuple(result)
+
+
+def integral_simplicial_cohomology(
+    complex_: SimplicialComplex,
+    *,
+    reduced: bool = True,
+    relative_to: SimplicialComplex | None = None,
+    vertex_order: Iterable[Hashable] | None = None,
+    max_faces: int = DEFAULT_MAX_FACES,
+    max_boundary_entries: int = 250_000,
+) -> IntegralCohomologyResult:
+    """Compute exact integral simplicial cohomology of a finite complex or pair.
+
+    The free rank of H^n(X; Z) is the free rank of H_n(X; Z), while the
+    torsion invariant factors of H^n(X; Z) are those of H_{n-1}(X; Z).
+    This is the universal coefficient theorem. The sequence splits
+    noncanonically, so the returned rank and torsion invariants completely
+    determine each finitely generated abelian group.
+
+    The implementation delegates to integral_simplicial_homology and reuses
+    its exact Smith normal forms, face budget, matrix-entry budget, vertex
+    ordering, and relative-pair conventions. It introduces no second chain
+    or cochain reduction. Exceeding either resource budget raises
+    HomologyResourceLimit; no partial result is returned.
+
+    With reduced=True, the absolute or void-relative case uses the augmented
+    reduced chain complex. With nonvoid relative_to, the convention agrees
+    with ordinary relative cohomology, matching the existing integral
+    homology interface.
+    """
+    homology: IntegralHomologyResult = integral_simplicial_homology(
+        complex_,
+        reduced=reduced,
+        relative_to=relative_to,
+        vertex_order=vertex_order,
+        max_faces=max_faces,
+        max_boundary_entries=max_boundary_entries,
+    )
+    torsion = tuple(
+        homology.torsion_invariants_in_degree(degree - 1) if degree > 0 else ()
+        for degree in range(len(homology.betti_numbers))
+    )
+    return IntegralCohomologyResult(
+        homology.betti_numbers,
+        torsion,
+        homology.reduced,
+        homology.relative,
     )
