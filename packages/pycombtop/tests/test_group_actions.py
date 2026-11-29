@@ -102,10 +102,7 @@ def test_poset_automorphism_action_on_rank_selected_boolean_lattice():
         {0: 1, 1: 2, 2: 0},
     )
     generator_maps = tuple(
-        {
-            face: frozenset(permutation[vertex] for vertex in face)
-            for face in poset
-        }
+        {face: frozenset(permutation[vertex] for vertex in face) for face in poset}
         for permutation in ground_generators
     )
 
@@ -146,8 +143,7 @@ def test_poset_automorphism_action_on_rank_selected_partition_lattice():
     generator_maps = tuple(
         {
             part: frozenset(
-                frozenset(permutation[vertex] for vertex in block)
-                for block in part
+                frozenset(permutation[vertex] for vertex in block) for block in part
             )
             for part in poset
         }
