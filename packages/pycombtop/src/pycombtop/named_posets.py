@@ -149,37 +149,34 @@ def _partition_refinements(
     yield from split(0, target_block_count, ())
 
 
-def _partition_poset(
-    parts: list[Partition],
-    *,
-    rank_by_part: dict[Partition, int] | None = None,
-    n: int | None = None,
-) -> Poset:
+def _partition_poset(parts: list[Partition]) -> Poset:
     allowed = set(parts)
 
     def edges() -> Iterator[tuple[Partition, Partition]]:
-        if rank_by_part is None:
-            for finer in parts:
-                for a, b in combinations(finer, 2):
-                    coarser = (finer - {a, b}) | {a | b}
-                    if coarser in allowed:
-                        yield finer, coarser
-            return
+        for finer in parts:
+            for a, b in combinations(finer, 2):
+                coarser = (finer - {a, b}) | {a | b}
+                if coarser in allowed:
+                    yield finer, coarser
 
-        if n is None:
-            raise ValueError("n is required for a rank-selected partition poset")
-        selected_ranks = sorted(set(rank_by_part.values()))
-        preceding_rank = {
-            upper: lower for lower, upper in zip(selected_ranks, selected_ranks[1:])
-        }
+    return Poset(parts, edges())
+
+
+def _rank_selected_partition_poset(parts: list[Partition], n: int) -> Poset:
+    """Build the induced order when selected partition ranks have gaps."""
+    selected_ranks = sorted({n - len(part) for part in parts})
+    preceding_rank = {
+        upper: lower for lower, upper in zip(selected_ranks, selected_ranks[1:])
+    }
+
+    def edges() -> Iterator[tuple[Partition, Partition]]:
         for coarser in parts:
-            lower_rank = preceding_rank.get(rank_by_part[coarser])
+            lower_rank = preceding_rank.get(n - len(coarser))
             if lower_rank is None:
                 continue
             target_block_count = n - lower_rank
             for finer in _partition_refinements(coarser, target_block_count):
-                if finer in allowed:
-                    yield finer, coarser
+                yield finer, coarser
 
     return Poset(parts, edges())
 
@@ -211,8 +208,7 @@ def partition_lattice(
     parts = [
         part for part in _partitions(n) if n - len(part) in selected
     ]
-    rank_by_part = {part: n - len(part) for part in parts}
-    return _partition_poset(parts, rank_by_part=rank_by_part, n=n)
+    return _rank_selected_partition_poset(parts, n)
 
 
 def partition_graph(n: int) -> tuple[nx.Graph, list[Partition]]:
