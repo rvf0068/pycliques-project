@@ -294,7 +294,11 @@ def _verify_poset_idempotent_operator(
     if not isinstance(operator, PosetMap):
         return False
     source, target = operator.source, operator.target
-    if not isinstance(source, Poset) or not isinstance(target, Poset) or source != target:
+    if (
+        not isinstance(source, Poset)
+        or not isinstance(target, Poset)
+        or source != target
+    ):
         return False
 
     try:
