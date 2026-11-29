@@ -150,7 +150,10 @@ def compare_homotopy(
     H^p tensor H^q -> H^(p+q) are also compared over every selected field.
     These ranks are basis-independent; a mismatch proves that the graded
     cohomology rings are not isomorphic. Matching ranks are only a partial
-    ring fingerprint and remain inconclusive.
+    ring fingerprint and remain inconclusive. If
+    compare_integral_cohomology is true, free ranks and torsion invariant
+    factors of integral cohomology are compared degree by degree. A mismatch
+    proves non-equivalence; matching integral groups remain inconclusive.
 
     HomologyResourceLimit is converted into an inconclusive result. Other
     invalid inputs, including invalid coefficient fields, raise their usual
