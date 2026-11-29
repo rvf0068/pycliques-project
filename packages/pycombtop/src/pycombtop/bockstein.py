@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import sympy
 
-from .cohomology import CohomologyResult, simplicial_cohomology
+from .cohomology import CohomologyResult, CohomologyScalar, simplicial_cohomology
 from .cohomology_maps import (
     _cohomology_pivots,
     _cohomology_vertex_order,
@@ -208,7 +208,7 @@ def simplicial_bockstein(
                     {(index, 0): value for index, value in lifted_entries.items()},
                 )
                 integral_coboundary = coboundary * lifted
-                divided: dict[int, int] = {}
+                divided: dict[int, CohomologyScalar] = {}
                 for (
                     target_index,
                     _,
