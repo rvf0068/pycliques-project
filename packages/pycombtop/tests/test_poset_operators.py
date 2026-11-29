@@ -154,9 +154,7 @@ def test_operator_verifier_rejects_an_image_outside_the_endomorphism_poset():
 
     # Simulate a forged PosetMap whose endpoints are reset after construction.
     operator.target = poset
-    assert not verify_poset_closure_operator(
-        PosetClosureOperatorCertificate(operator)
-    )
+    assert not verify_poset_closure_operator(PosetClosureOperatorCertificate(operator))
 
 
 def test_operator_verifier_fails_closed_on_relation_errors(monkeypatch):
@@ -169,6 +167,4 @@ def test_operator_verifier_fails_closed_on_relation_errors(monkeypatch):
         raise ValueError("synthetic malformed relation")
 
     monkeypatch.setattr(Poset, "leq", failing_leq)
-    assert not verify_poset_closure_operator(
-        PosetClosureOperatorCertificate(operator)
-    )
+    assert not verify_poset_closure_operator(PosetClosureOperatorCertificate(operator))
