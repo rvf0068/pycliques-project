@@ -8,8 +8,9 @@ labels may be arbitrary hashable Python objects.
 from __future__ import annotations
 
 from collections.abc import Hashable, Iterable, Mapping
-from sympy.combinatorics import Permutation, PermutationGroup
 from typing import TYPE_CHECKING
+
+from sympy.combinatorics import Permutation, PermutationGroup
 
 if TYPE_CHECKING:
     from .posets import Poset
