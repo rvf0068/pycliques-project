@@ -144,9 +144,7 @@ def simplicial_bockstein(
         for degree in range(len(cohomology.betti_numbers))
     )
     if matrix_entries > max_matrix_entries:
-        raise HomologyResourceLimit(
-            "Bockstein matrices exceed the matrix-entry budget"
-        )
+        raise HomologyResourceLimit("Bockstein matrices exceed the matrix-entry budget")
 
     boundary_entries = sum(
         len(chains.get(degree, ())) * len(chains.get(degree + 1, ()))
@@ -211,9 +209,10 @@ def simplicial_bockstein(
                 )
                 integral_coboundary = coboundary * lifted
                 divided: dict[int, int] = {}
-                for (target_index, _), coefficient in (
-                    integral_coboundary.todok().items()
-                ):
+                for (
+                    target_index,
+                    _,
+                ), coefficient in integral_coboundary.todok().items():
                     integer_coefficient = int(coefficient)
                     if integer_coefficient % p:
                         raise ArithmeticError(
