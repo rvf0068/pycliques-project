@@ -199,7 +199,6 @@ def test_resource_limit_preserves_rejected_certificate_diagnostic():
     assert "face budget" in result.diagnostic
 
 
-
 def test_steenrod_rank_mismatch_proves_not_homotopy_equivalent():
     projective_plane = _kuehnel_cp2()
     sphere_wedge = _sphere_2_wedge_sphere_4()
@@ -292,7 +291,6 @@ def test_steenrod_comparison_limits_and_validation():
             sphere_wedge,
             max_steenrod_operation_terms=0,
         )
-
 
 
 def test_matching_homology_and_steenrod_ranks_remain_inconclusive():
