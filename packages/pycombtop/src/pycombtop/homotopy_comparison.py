@@ -474,6 +474,13 @@ def compare_homotopy(
             "was supplied. Agreement of these invariants does not prove "
             "homotopy equivalence."
         )
+    elif compare_steenrod_squares and compare_cohomology_rings:
+        inconclusive_reason = (
+            "The requested reduced homology profiles, positive Steenrod-square "
+            "ranks, and graded cohomology multiplication-map ranks agree, but "
+            "no homotopy-equivalence certificate was supplied. Agreement of "
+            "these invariants does not prove homotopy equivalence."
+        )
     elif compare_cohomology_rings and compare_integral_cohomology:
         inconclusive_reason = (
             "The requested reduced homology, graded cohomology multiplication-map, "
