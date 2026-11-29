@@ -275,6 +275,64 @@ implementation of the LPV08 Theorem 5.7 sufficient hypothesis for graphs.
    :member-order: bysource
 
 
+Finite-poset maps and homotopy
+------------------------------
+
+A **PosetMap(P, Q, mapping)** is a total order-preserving map on the
+actual labels of P. Construction validates its domain, codomain, and
+order-preservation. Use **compose_poset_maps** and **identity_poset_map**
+for the map calculus. Every map also provides **to_simplicial_map()**,
+which uses the existing SimplicialMap class between the order complexes
+of P and Q.
+
+For finite T0 spaces, a homotopy is represented by a finite zig-zag of
+order-preserving maps in which each consecutive pair is pointwise
+comparable in one direction across the entire source. The direction may
+change along the zig-zag. **PosetHomotopyCertificate** stores the maps,
+and **verify_poset_homotopy_certificate** replays these conditions.
+A **PosetHomotopyEquivalenceCertificate** additionally supplies maps in
+both directions and homotopies of both composites to the corresponding
+identities; **verify_poset_homotopy_equivalence** checks the endpoints as
+well as every intermediate comparison.
+
+This is finite-space homotopy, not simplicial contiguity. An order homotopy
+induces a homotopy on realizations of order complexes, but its consecutive
+induced simplicial maps need not themselves be contiguous. The certificate
+therefore does not silently substitute the existing simplicial-contiguity
+criterion.
+
+.. code-block:: python
+
+   from pycombtop import (
+       Poset, PosetMap, PosetHomotopyCertificate,
+       PosetHomotopyEquivalenceCertificate, compose_poset_maps,
+       identity_poset_map, verify_poset_homotopy_equivalence,
+   )
+
+   P = Poset((0, 1, 2), ((0, 1), (1, 2)))
+   Q = Poset(("p",))
+   forward = PosetMap(P, Q, {0: "p", 1: "p", 2: "p"})
+   backward = PosetMap(Q, P, {"p": 0})
+   constant_0 = compose_poset_maps(forward, backward)
+   constant_1 = PosetMap(P, P, {0: 1, 1: 1, 2: 1})
+   constant_2 = PosetMap(P, P, {0: 2, 1: 2, 2: 2})
+   source_homotopy = PosetHomotopyCertificate((
+       constant_0, constant_1, constant_2, identity_poset_map(P)
+   ))
+   target_homotopy = PosetHomotopyCertificate((
+       compose_poset_maps(backward, forward), identity_poset_map(Q)
+   ))
+   certificate = PosetHomotopyEquivalenceCertificate(
+       forward, backward, source_homotopy, target_homotopy
+   )
+   assert verify_poset_homotopy_equivalence(certificate)
+
+.. automodule:: pycombtop.poset_maps
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+
 Named posets
 ------------
 

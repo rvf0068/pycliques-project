@@ -172,6 +172,15 @@ from .named_posets import (
     partition_lattice,
     refines,
 )
+from .poset_maps import (
+    PosetHomotopyCertificate,
+    PosetHomotopyEquivalenceCertificate,
+    PosetMap,
+    compose_poset_maps,
+    identity_poset_map,
+    verify_poset_homotopy_certificate,
+    verify_poset_homotopy_equivalence,
+)
 from .posets import (
     BeatMove,
     BeatReduction,
@@ -374,6 +383,13 @@ __all__ = [
     "BeatMove",
     "BeatReduction",
     "Poset",
+    "PosetMap",
+    "PosetHomotopyCertificate",
+    "PosetHomotopyEquivalenceCertificate",
+    "compose_poset_maps",
+    "identity_poset_map",
+    "verify_poset_homotopy_certificate",
+    "verify_poset_homotopy_equivalence",
     "atomic_projection",
     "atomic_subposet",
     "beat_core",
