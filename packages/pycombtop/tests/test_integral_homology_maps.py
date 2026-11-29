@@ -140,3 +140,70 @@ def test_induced_integral_homology_map_validates_arguments_and_budgets():
         pycombtop.induced_integral_homology_map(
             many_points_identity, 0, max_boundary_entries=1_000
         )
+
+
+def _assert_matrices_agree_as_abelian_group_maps(actual, expected, torsion):
+    """Compare homomorphism matrices, reducing torsion target rows modulo orders."""
+    assert actual.shape == expected.shape
+    for row in range(actual.rows):
+        if row < len(torsion):
+            order = torsion[row]
+            assert all(
+                (int(actual[row, column]) - int(expected[row, column])) % order == 0
+                for column in range(actual.cols)
+            )
+        else:
+            assert actual[row, :] == expected[row, :]
+    
+
+def test_integral_homology_maps_are_functorial_with_torsion():
+    projective_plane = pycombtop.projective_plane_complex()
+    shifted_facets = [
+        {vertex + 6 for vertex in facet} for facet in projective_plane.facet_set
+    ]
+    double = pycombtop.SimplicialComplex(
+        range(12), [*projective_plane.facet_set, *shifted_facets]
+    )
+
+    include_first = pycombtop.SimplicialMap(
+        projective_plane, double, {vertex: vertex for vertex in range(6)}
+    )
+    fold = pycombtop.SimplicialMap(
+        double, projective_plane, {vertex: vertex % 6 for vertex in range(12)}
+    )
+    composite = pycombtop.SimplicialMap(
+        projective_plane,
+        projective_plane,
+        {vertex: fold(include_first(vertex)) for vertex in range(6)},
+    )
+
+    include_map = pycombtop.induced_integral_homology_map(
+        include_first, 1, source_vertex_order=range(6), target_vertex_order=range(12)
+    )
+    fold_map = pycombtop.induced_integral_homology_map(
+        fold, 1, source_vertex_order=range(12), target_vertex_order=range(6)
+    )
+    composite_map = pycombtop.induced_integral_homology_map(
+        composite, 1, source_vertex_order=range(6), target_vertex_order=range(6)
+    )
+
+    assert include_map.source_torsion_invariants == (2,)
+    assert include_map.target_torsion_invariants == (2, 2)
+    assert fold_map.source_torsion_invariants == (2, 2)
+    assert fold_map.target_torsion_invariants == (2,)
+    assert composite_map.matrix == pycombtop.induced_integral_homology_map(
+        pycombtop.SimplicialMap(
+            projective_plane,
+            projective_plane,
+            {vertex: vertex for vertex in range(6)},
+        ),
+        1,
+        source_vertex_order=range(6),
+        target_vertex_order=range(6),
+    ).matrix
+
+    _assert_matrices_agree_as_abelian_group_maps(
+        fold_map.matrix * include_map.matrix,
+        composite_map.matrix,
+        composite_map.target_torsion_invariants,
+    )
