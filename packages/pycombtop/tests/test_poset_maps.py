@@ -70,9 +70,7 @@ def test_poset_homotopy_certificate_accepts_pointwise_zig_zag():
         (constant_0, constant_1, constant_2, identity)
     )
     assert verify_poset_homotopy_certificate(certificate)
-    assert verify_poset_homotopy_certificate(
-        PosetHomotopyCertificate((identity,))
-    )
+    assert verify_poset_homotopy_certificate(PosetHomotopyCertificate((identity,)))
 
 
 def test_poset_homotopy_certificate_rejects_incomparable_or_incompatible_maps():
