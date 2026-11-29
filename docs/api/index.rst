@@ -11,4 +11,5 @@ include inline doctest examples.
    pyg6data
    pycombtop
    cohomology_maps
+   cohomology_rings
    pyhomrep
