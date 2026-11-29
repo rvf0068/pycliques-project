@@ -1,10 +1,10 @@
 Simplicial Steenrod squares
 ===========================
 
-:func:\`pycombtop.simplicial_steenrod_squares\` computes all Steenrod squares
+:func:`pycombtop.simplicial_steenrod_squares` computes all Steenrod squares
 on the mod-2 cohomology of a finite simplicial complex. It uses exact
 simplicial cup-i products and the explicit cocycle bases from
-:func:\`pycombtop.simplicial_cohomology\`.
+:func:`pycombtop.simplicial_cohomology`.
 
 Definition by cup-i products
 ----------------------------
@@ -62,8 +62,8 @@ nonzero Sq^2. This example is covered by the package tests.
 Result matrices
 ---------------
 
-:class:\`pycombtop.SteenrodSquaresResult\` stores the underlying
-:class:\`pycombtop.CohomologyResult\` and the square matrices. The matrix
+:class:`pycombtop.SteenrodSquaresResult` stores the underlying
+:class:`pycombtop.CohomologyResult` and the square matrices. The matrix
 returned by square_matrix(n, k) represents
 
 .. math::
@@ -84,7 +84,7 @@ Reduced and relative cohomology
 -------------------------------
 
 By default, reduced cohomology is used, matching
-:func:\`pycombtop.simplicial_cohomology\`. Set reduced=False for ordinary
+:func:`pycombtop.simplicial_cohomology`. Set reduced=False for ordinary
 cohomology. Passing relative_to=A computes the operations on
 H^*(X,A; GF(2)); A must be a subcomplex of X.
 
@@ -96,7 +96,7 @@ max_matrix_entries bounds the total number of entries in all returned
 matrices. max_operation_terms bounds the candidate subsets examined by the
 cup-i formula. Sq^0 is returned as the identity without cup-i enumeration.
 Exceeding any budget raises
-:class:\`pycombtop.HomologyResourceLimit\`; no partial result is returned.
+:class:`pycombtop.HomologyResourceLimit`; no partial result is returned.
 
 The explicit-face implementation is intended for finite complexes within
 these budgets. The separate symbolic Morse Sq^2 implementation remains the
