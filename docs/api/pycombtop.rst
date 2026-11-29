@@ -141,9 +141,9 @@ decomposition
 
 .. math::
 
-   H^n(X;\\mathbb Z) \\cong
-   \\mathbb Z^{\\beta_n} \\oplus
-   \\operatorname{Tor}(H_{n-1}(X;\\mathbb Z)).
+   H^n(X;\mathbb Z) \cong
+   \mathbb Z^{\\beta_n} \oplus
+   \operatorname{Tor}(H_{n-1}(X;\mathbb Z)).
 
 Thus the free ranks agree with integral homology in the same degree, while
 the torsion factors shift down one homological degree. This is a group-level
