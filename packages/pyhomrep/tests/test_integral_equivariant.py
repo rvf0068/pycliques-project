@@ -280,7 +280,6 @@ def test_integral_rational_invariants_match_orbit_chains_on_sphere():
     )
 
 
-
 def test_integral_equivariant_homology_on_rank_selected_boolean_order_complex():
     poset = pycombtop.boolean_lattice(3, ranks=(1, 2))
     ground_generators = (
