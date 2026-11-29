@@ -218,3 +218,63 @@ def test_rational_invariant_betti_number_intersects_multiple_generator_fixed_spa
     assert reflection_map.matrix == Matrix([[-1]])
     assert homology.rational_invariant_betti_number(1) == 0
     assert orbit_chains.betti_number(1) == 0
+
+
+def _assert_endomorphism_matrices_agree_mod_torsion(actual, expected, torsion):
+    """Compare endomorphism matrices in Smith generators."""
+    assert actual.shape == expected.shape
+    for row in range(actual.rows):
+        if row < len(torsion):
+            order = torsion[row]
+            assert all(
+                (int(actual[row, column]) - int(expected[row, column])) % order == 0
+                for column in range(actual.cols)
+            )
+        else:
+            assert actual[row, :] == expected[row, :]
+
+
+def test_integral_group_relations_hold_on_torsion_homology():
+    projective_plane = pycombtop.projective_plane_complex()
+    facets = list(projective_plane.facet_set)
+    facets.extend(
+        {vertex + 6 for vertex in facet} for facet in projective_plane.facet_set
+    )
+    disjoint_union = SimplicialComplex(range(12), facets)
+
+    swap_copies = Permutation(list(range(6, 12)) + list(range(6)))
+    action = PermutationAction(tuple(range(12)), [swap_copies])
+    homology = _integral_equivariant_homology(disjoint_union, action)
+
+    generator_map = homology.generator_maps(1)[0]
+    identity_map = homology.induced_map(Permutation(size=12), 1)
+
+    assert generator_map.source_torsion_invariants == (2, 2)
+    assert generator_map.target_torsion_invariants == (2, 2)
+    _assert_endomorphism_matrices_agree_mod_torsion(
+        generator_map.matrix * generator_map.matrix,
+        identity_map.matrix,
+        identity_map.target_torsion_invariants,
+    )
+
+
+def test_integral_rational_invariants_match_orbit_chains_on_sphere():
+    from pyhomrep import OrbitChainComplex
+
+    sphere = pycombtop.sphere_complex(2)
+    transposition = Permutation([1, 0, 2, 3])
+    four_cycle = Permutation([1, 2, 3, 0])
+    action = PermutationAction(tuple(range(4)), [transposition, four_cycle])
+
+    homology = _integral_equivariant_homology(sphere, action)
+    orbit_chains = OrbitChainComplex(sphere, action)
+
+    for degree in range(3):
+        assert homology.rational_invariant_betti_number(
+            degree
+        ) == orbit_chains.betti_number(degree)
+
+    assert tuple(result.matrix for result in homology.generator_maps(2)) == (
+        Matrix([[-1]]),
+        Matrix([[-1]]),
+    )

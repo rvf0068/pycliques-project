@@ -58,6 +58,10 @@ class EquivariantHomology:
         reduced: bool = False,
         relative_to: SimplicialComplex | None = None,
     ) -> None:
+        if not isinstance(complex_, SimplicialComplex):
+            raise TypeError("complex_ must be a SimplicialComplex")
+        if not isinstance(action, PermutationAction):
+            raise TypeError("action must be a PermutationAction")
         if relative_to is not None and not isinstance(relative_to, SimplicialComplex):
             raise TypeError("relative_to must be a SimplicialComplex or None")
         if relative_to is None:
