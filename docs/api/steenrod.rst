@@ -25,7 +25,7 @@ Partition U into
    U^1 = U \setminus U^0.
 
 The cup-i coproduct formula evaluates the cochain representative on the
-faces obtained by deleting U^0 and U^1, respectively, and sums the products
+faces obtained by deleting ``U^0`` and ``U^1``, respectively, and sums the products
 over the admissible subsets with |U^0| = |U^1| = k. This is the
 simplicial formula of Medina-Mardones.
 
