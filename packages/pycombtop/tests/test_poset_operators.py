@@ -206,3 +206,18 @@ def test_operator_verifiers_revalidate_mutated_maps():
     assert not verify_poset_closure_operator(
         PosetClosureOperatorCertificate(malformed_domain)
     )
+
+
+def test_operator_verifiers_reject_malformed_element_map_payloads():
+    poset = Poset((0,))
+    closure = PosetMap(poset, poset, {0: 0})
+    object.__setattr__(closure, "_element_map", [])
+    assert not verify_poset_closure_operator(
+        PosetClosureOperatorCertificate(closure)
+    )
+
+    interior = PosetMap(poset, poset, {0: 0})
+    object.__setattr__(interior, "_element_map", [])
+    assert not verify_poset_interior_operator(
+        PosetInteriorOperatorCertificate(interior)
+    )
