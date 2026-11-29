@@ -122,8 +122,8 @@ def simplicial_steenrod_squares(
     ``U^0`` = {u_j : u_j == j (mod 2)} and ``U^1`` = U minus ``U^0``.
 
     The cochain value is the sum over the admissible subsets with
-    |U^0| = |U^1| = k of the product of the values of x on the two faces
-    obtained by deleting U^0 and U^1, respectively. The result is reduced
+    ``|U^0| = |U^1| = k`` of the product of the values of x on the two faces
+    obtained by deleting ``U^0`` and ``U^1``, respectively. The result is reduced
     modulo coboundaries and expressed in the existing explicit cohomology
     bases. All arithmetic is exact over GF(2).
 
