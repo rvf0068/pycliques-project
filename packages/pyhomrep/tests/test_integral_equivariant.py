@@ -278,3 +278,36 @@ def test_integral_rational_invariants_match_orbit_chains_on_sphere():
         Matrix([[-1]]),
         Matrix([[-1]]),
     )
+
+
+
+def test_integral_equivariant_homology_on_rank_selected_boolean_order_complex():
+    poset = pycombtop.boolean_lattice(3, ranks=(1, 2))
+    ground_generators = (
+        {0: 1, 1: 0, 2: 2},
+        {0: 1, 1: 2, 2: 0},
+    )
+    generator_maps = tuple(
+        {
+            face: frozenset(permutation[vertex] for vertex in face)
+            for face in poset
+        }
+        for permutation in ground_generators
+    )
+    action = pycombtop.poset_automorphism_action(poset, generator_maps)
+    complex_ = pycombtop.order_complex(poset)
+    homology = _integral_equivariant_homology(complex_, action)
+    orbit_chains = __import__("pyhomrep", fromlist=["OrbitChainComplex"]).OrbitChainComplex(
+        complex_, action
+    )
+
+    transposition, three_cycle = action.generators
+    transposition_map = homology.induced_map(transposition, 1)
+    three_cycle_map = homology.induced_map(three_cycle, 1)
+
+    assert transposition_map.source_betti_number == 1
+    assert transposition_map.source_torsion_invariants == ()
+    assert transposition_map.matrix == Matrix([[-1]])
+    assert three_cycle_map.matrix == Matrix([[1]])
+    assert homology.rational_invariant_betti_number(0) == orbit_chains.betti_number(0) == 1
+    assert homology.rational_invariant_betti_number(1) == orbit_chains.betti_number(1) == 0
