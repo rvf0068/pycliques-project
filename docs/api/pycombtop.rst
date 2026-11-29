@@ -324,6 +324,49 @@ The research module still provides its original imports and CLI.
    :show-inheritance:
    :member-order: bysource
 
+Poset automorphisms and finite actions
+--------------------------------------
+
+Use ``poset_automorphism_action(P, generator_maps)`` to construct the existing
+``PermutationAction`` from maps of poset labels. Each map must be a total
+bijection of the elements and preserve the partial order. The resulting
+action retains the order ``P.elements``, and therefore acts directly on the
+vertices of ``order_complex(P)``. No separate poset-action or homology
+representation class is needed.
+
+For example, the symmetric group on three labels acts on the rank-selected
+Boolean lattice with ranks 1 and 2:
+
+.. code-block:: python
+
+   from pycombtop import (
+       boolean_lattice,
+       order_complex,
+       poset_automorphism_action,
+   )
+
+   P = boolean_lattice(3, ranks=(1, 2))
+   swap = {0: 1, 1: 0, 2: 2}
+   rotate = {0: 1, 1: 2, 2: 0}
+
+   def induced_map(permutation):
+       return {
+           face: frozenset(permutation[v] for v in face)
+           for face in P
+       }
+
+   action = poset_automorphism_action(P, [induced_map(swap), induced_map(rotate)])
+   assert action.group.order() == 6
+   action.validate_complex(order_complex(P))
+
+The same constructor works for rank-selected partition lattices and
+arbitrary finite posets. Pass the returned action to
+``pyhomrep.EquivariantHomology``,
+``pyhomrep.IntegralEquivariantHomology``, or
+``pyhomrep.OrbitChainComplex`` after forming the order complex. The
+action is checked against the order before it is returned.
+
+
 Subgroup lattices and p-subgroup posets
 ---------------------------------------
 

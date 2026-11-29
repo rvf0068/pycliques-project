@@ -175,6 +175,65 @@ uses Frobenius reciprocity. The weights are sums of the subgroup character
 over elements of each ambient symmetric-group cycle type.
 
 
+### Equivariant homology of poset order complexes
+
+Finite poset automorphisms can be passed into the existing equivariant
+homology tools through `poset_automorphism_action`. Its input maps use the
+actual poset labels; the resulting `PermutationAction` uses
+`poset.elements` order, which is also the vertex set of
+`order_complex(poset)`. The same action is then shared by rational
+homology, integral homology, and signed orbit chains.
+
+For the Boolean lattice on three elements restricted to ranks 1 and 2,
+the order complex is a six-cycle. The natural \(S_3\)-action induces the
+sign representation on its first homology:
+
+```python
+from pycombtop import (
+    boolean_lattice,
+    order_complex,
+    poset_automorphism_action,
+)
+from pyhomrep import (
+    EquivariantHomology,
+    IntegralEquivariantHomology,
+    OrbitChainComplex,
+)
+from sympy import Matrix
+
+poset = boolean_lattice(3, ranks=(1, 2))
+swap = {0: 1, 1: 0, 2: 2}
+rotate = {0: 1, 1: 2, 2: 0}
+
+def induced_map(permutation):
+    return {
+        face: frozenset(permutation[vertex] for vertex in face)
+        for face in poset
+    }
+
+action = poset_automorphism_action(
+    poset, [induced_map(swap), induced_map(rotate)]
+)
+complex_ = order_complex(poset)
+
+rational = EquivariantHomology(complex_, action)
+integral = IntegralEquivariantHomology(complex_, action)
+orbit_chains = OrbitChainComplex(complex_, action)
+
+transposition, three_cycle = action.generators
+assert rational.representation_matrix(transposition, 1) == Matrix([[-1]])
+assert rational.representation_matrix(three_cycle, 1) == Matrix([[1]])
+assert integral.induced_map(transposition, 1).matrix == Matrix([[-1]])
+assert integral.induced_map(three_cycle, 1).matrix == Matrix([[1]])
+assert integral.rational_invariant_betti_number(1) == orbit_chains.betti_number(1) == 0
+```
+
+The constructor checks that each supplied map is a total bijective order
+automorphism. It returns the existing action type rather than creating a
+separate poset representation framework. The same approach applies to
+rank-selected partition lattices and other finite posets.
+
+
 ### Equivariant simplicial self-maps
 
 An equivariant simplicial self-map induces a linear map on rational homology

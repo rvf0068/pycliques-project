@@ -67,7 +67,7 @@ from .fundamental_group import (
     verify_connected_link_order,
     verify_presentation_reduction,
 )
-from .group_actions import PermutationAction
+from .group_actions import PermutationAction, poset_automorphism_action
 from .hom_complex import (
     HomPosetLimit,
     MultiHomomorphism,
@@ -369,6 +369,7 @@ __all__ = [
     "subgroup_conjugation",
     # finite permutation actions
     "PermutationAction",
+    "poset_automorphism_action",
     # finite posets and order complexes
     "BeatMove",
     "BeatReduction",

@@ -32,6 +32,24 @@ Exact Equivariant Homology
    :show-inheritance:
    :member-order: bysource
 
+Integral Equivariant Homology
+-----------------------------
+
+.. automodule:: pyhomrep.integral_equivariant
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :member-order: bysource
+
+Signed Orbit Chain Complex
+--------------------------
+
+.. automodule:: pyhomrep.orbits
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :member-order: bysource
+
 Simplicial
 ----------
 

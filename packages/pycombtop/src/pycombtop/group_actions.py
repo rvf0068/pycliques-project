@@ -7,7 +7,7 @@ labels may be arbitrary hashable Python objects.
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Iterable
+from collections.abc import Hashable, Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from sympy.combinatorics import Permutation, PermutationGroup
@@ -175,3 +175,52 @@ class PermutationAction:
             }
             if image_facets != subcomplex.facet_set:
                 raise ValueError("relative complex must be invariant under the action")
+
+
+def poset_automorphism_action(
+    poset: Poset,
+    generator_maps: Iterable[Mapping[Hashable, Hashable]],
+) -> PermutationAction:
+    """Build a permutation action from label maps that generate poset automorphisms.
+
+    Each mapping must be a total bijection of the poset elements and preserve
+    the partial order. The returned action uses ``poset.elements`` as its
+    ordered label set, so it acts on the vertices of ``order_complex(poset)``
+    without any relabeling adapter.
+    """
+    from .posets import Poset
+
+    if not isinstance(poset, Poset):
+        raise TypeError("poset must be a Poset")
+    if isinstance(generator_maps, Mapping):
+        raise TypeError("generator_maps must be an iterable of mappings")
+
+    try:
+        maps = tuple(generator_maps)
+    except TypeError as error:
+        raise TypeError("generator_maps must be an iterable of mappings") from error
+
+    elements = poset.elements
+    labels = set(elements)
+    index = {element: i for i, element in enumerate(elements)}
+    generators: list[Permutation] = []
+
+    for mapping in maps:
+        if not isinstance(mapping, Mapping):
+            raise TypeError("each generator map must be a mapping")
+        if set(mapping) != labels:
+            raise ValueError("each generator map must be total on the poset")
+        images = tuple(mapping[element] for element in elements)
+        try:
+            image_set = set(images)
+        except TypeError as error:
+            raise TypeError("generator map images must be hashable") from error
+        if image_set != labels or len(images) != len(elements):
+            raise ValueError("each generator map must be a bijection of the poset")
+        generators.append(
+            Permutation([index[image] for image in images], size=len(elements))
+        )
+
+    action = PermutationAction(elements, generators)
+    action.validate_poset(poset)
+    return action

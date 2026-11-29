@@ -30,13 +30,13 @@ class IntegralEquivariantHomology:
         The finite simplicial complex acted on by the group.
     action:
         A :class:`pycombtop.PermutationAction` on exactly the vertices of
-        `complex_`.
+        ``complex_``.
     reduced:
         If true, use reduced integral homology. Defaults to false, matching
         :class:`EquivariantHomology`.
     relative_to:
         Optional invariant subcomplex. When supplied, compute the action on
-        the integral homology of the pair (complex_, relative_to).
+        the integral homology of the pair (``complex_``, ``relative_to``).
     max_faces, max_boundary_entries:
         Resource limits forwarded to the exact integral homology-map
         computation.
