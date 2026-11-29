@@ -204,7 +204,6 @@ def partition_lattice(
     selected_ranks = _selected_ranks(
         maximum_rank, min_rank, max_rank, proper, ranks
     )
-    selected = set(selected_ranks)
     parts = [
         part for part in _partitions(n) if n - len(part) in selected
     ]
