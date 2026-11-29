@@ -1,9 +1,9 @@
 """Tests for conservative comparisons of simplicial homotopy types."""
 
-import sympy
-
 import pycombtop
 import pytest
+import sympy
+
 from pycombtop.homology_backend import HomologyResourceLimit
 
 
