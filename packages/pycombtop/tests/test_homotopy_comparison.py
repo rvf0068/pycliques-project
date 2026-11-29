@@ -640,6 +640,7 @@ def test_integral_cohomology_comparison_validates_options():
     with pytest.raises(ValueError, match="max_integral_boundary_entries"):
         pycombtop.compare_homotopy(moore, moore, max_integral_boundary_entries=0)
 
+
 @pytest.mark.parametrize(
     ("compare_steenrod_squares", "compare_cohomology_rings"),
     [
@@ -666,6 +667,7 @@ def test_integral_cohomology_combined_comparison_diagnostics(
     assert result.integral_cohomology_profiles
     assert "integral cohomology" in result.reason
     assert "does not prove homotopy equivalence" in result.reason
+
 
 def test_integral_resource_limit_preserves_invalid_certificate_diagnostic():
     edge = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
