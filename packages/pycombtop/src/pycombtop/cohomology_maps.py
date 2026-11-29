@@ -96,6 +96,19 @@ def _cohomology_vertex_order(
         return tuple(complex_.vertex_set)
 
 
+def _validate_relative_subcomplex(
+    ambient: SimplicialComplex,
+    relative_to: SimplicialComplex | None,
+    name: str,
+) -> None:
+    """Check subcomplex inclusion without enumerating its faces."""
+    if relative_to is None:
+        return
+    for facet in relative_to.facet_set:
+        if not any(facet <= ambient_facet for ambient_facet in ambient.facet_set):
+            raise ValueError(f"{name} must be a subcomplex of its ambient complex")
+
+
 def _validate_map_of_pairs(
     simplicial_map: SimplicialMap,
     source_relative_to: SimplicialComplex | None,
@@ -278,6 +291,16 @@ def induced_cohomology_map(
         raise ValueError("max_faces must be a positive integer")
     normalized_field = _normalize_field(field)
 
+    _validate_relative_subcomplex(
+        simplicial_map.source, source_relative_to, "source_relative_to"
+    )
+    _validate_relative_subcomplex(
+        simplicial_map.target, target_relative_to, "target_relative_to"
+    )
+    _validate_map_of_pairs(
+        simplicial_map, source_relative_to, target_relative_to
+    )
+
     source_order = _cohomology_vertex_order(simplicial_map.source, source_vertex_order)
     target_order = _cohomology_vertex_order(simplicial_map.target, target_vertex_order)
 
@@ -297,7 +320,6 @@ def induced_cohomology_map(
         vertex_order=target_order,
         max_faces=max_faces,
     )
-    _validate_map_of_pairs(simplicial_map, source_relative_to, target_relative_to)
 
     source_chains = _chain_bases(
         simplicial_map.source,
