@@ -21,9 +21,7 @@ def _multiply(
     """Multiply arbitrary basis-coordinate vectors using a ring matrix."""
     right_dimension = ring.cohomology.betti_number(right_degree)
     tensor_coordinates = [
-        left[i] * right[j]
-        for i in range(len(left))
-        for j in range(right_dimension)
+        left[i] * right[j] for i in range(len(left)) for j in range(right_dimension)
     ]
     product = ring.cup_product_matrix(left_degree, right_degree) * sympy.Matrix(
         tensor_coordinates
