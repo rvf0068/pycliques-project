@@ -17,6 +17,8 @@ from .closed_trace_contractibility import (
 from .cohomology import (
     CocycleRepresentative,
     CohomologyResult,
+    IntegralCohomologyResult,
+    integral_simplicial_cohomology,
     simplicial_cohomology,
 )
 from .complex_operations import (
@@ -540,6 +542,8 @@ __all__ = [
     # exact simplicial cohomology
     "CocycleRepresentative",
     "CohomologyResult",
+    "IntegralCohomologyResult",
+    "integral_simplicial_cohomology",
     "simplicial_cohomology",
     # unified exact simplicial homology
     "HomologyResourceLimit",

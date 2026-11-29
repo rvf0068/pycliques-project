@@ -101,8 +101,8 @@ maps and sparse Gaussian elimination over the selected field. It does not
 infer cohomology from homology ranks, use floating-point arithmetic, or
 require a second chain-basis implementation. The face budget raises
 HomologyResourceLimit rather than returning partial data. Integral
-cohomology, induced cohomology maps, and cup products are planned as
-subsequent increments.
+cohomology is available through integral_simplicial_cohomology; induced
+cohomology maps and cup products are subsequent increments.
 
 .. code-block:: python
 
@@ -130,6 +130,48 @@ relative subcomplex do not occur in the returned representatives.
    :show-inheritance:
    :member-order: bysource
 
+
+Integral simplicial cohomology
+------------------------------
+
+Use integral_simplicial_cohomology to obtain the finitely generated abelian
+groups H^n(X; Z), recorded by their free ranks and torsion invariant factors.
+The universal coefficient theorem gives the split (noncanonical) group
+decomposition
+
+.. math::
+
+   H^n(X;\mathbb Z) \cong
+   \mathbb Z^{\beta_n} \oplus
+   \operatorname{Tor}(H_{n-1}(X;\mathbb Z)).
+
+Thus the free ranks agree with integral homology in the same degree, while
+the torsion factors shift down one homological degree. This is a group-level
+description, not a choice of cocycle representatives or a computation of
+the cohomology ring.
+
+The function delegates to integral_simplicial_homology, reusing the existing
+Smith normal forms, vertex ordering, resource budgets, and relative-pair
+conventions. IntegralCohomologyResult.betti_numbers_over(field) applies the
+cohomology universal coefficient theorem to recover dimensions over Q or
+GF(p), including both the tensor and Tor contributions. These profiles can
+be checked directly against simplicial_cohomology.
+
+.. code-block:: python
+
+   from pycombtop import (
+       integral_simplicial_cohomology,
+       klein_bottle_complex,
+   )
+
+   H = integral_simplicial_cohomology(klein_bottle_complex())
+   assert H.betti_numbers == (0, 1, 0)
+   assert H.torsion_invariants == ((), (), (2,))
+   assert H.betti_numbers_over(2) == (0, 2, 1)
+
+For the Klein bottle, the order-two torsion occurs in H^2, not H^1.
+For a pair (X, A), pass A as relative_to. The same max_faces and
+max_boundary_entries budgets as integral homology apply.
 
 Homotopy Type
 -------------
