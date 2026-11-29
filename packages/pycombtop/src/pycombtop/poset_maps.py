@@ -211,7 +211,6 @@ def verify_poset_homotopy_equivalence(
     )
 
 
-
 @dataclass(frozen=True)
 class PosetAdjunctionCertificate:
     """A proposed adjunction between two finite posets.
