@@ -330,9 +330,7 @@ def induced_integral_cohomology_map(
     codomain_torsion_count = len(codomain_torsion)
     for column, order in enumerate(domain_torsion):
         for row, codomain_invariant_order in enumerate(codomain_torsion):
-            if (
-                order * int(matrix[row, column])
-            ) % codomain_invariant_order != 0:
+            if (order * int(matrix[row, column])) % codomain_invariant_order != 0:
                 raise ArithmeticError(
                     "induced cohomology map violates a torsion relation"
                 )
