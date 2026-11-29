@@ -240,9 +240,7 @@ def simplicial_cohomology_ring(
                             if coefficient:
                                 product[simplex_index] = coefficient
 
-                        product = _normalize_sparse_vector(
-                            product, normalized_field
-                        )
+                        product = _normalize_sparse_vector(product, normalized_field)
                         coordinates = _coordinates_mod_coboundaries(
                             product,
                             target_pivots,
@@ -250,9 +248,7 @@ def simplicial_cohomology_ring(
                             target_dimension,
                             normalized_field,
                         )
-                        column = (
-                            left_index * len(right_representatives) + right_index
-                        )
+                        column = left_index * len(right_representatives) + right_index
                         for output_index, coefficient in enumerate(coordinates):
                             matrix[output_index, column] = coefficient
             row.append(matrix)
