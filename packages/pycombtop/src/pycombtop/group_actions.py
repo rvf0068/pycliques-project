@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections.abc import Hashable, Iterable, Mapping
 from sympy.combinatorics import Permutation, PermutationGroup
 
-from .posets import Poset
 from .simplex import SimplicialComplex
+from .posets import Poset
 
 
 class PermutationAction:
