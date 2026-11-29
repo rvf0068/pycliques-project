@@ -219,7 +219,6 @@ def test_subgroup_validation_and_budgets():
     assert len(subgroup_lattice(group, max_group_order=None, max_subgroups=None)) == 6
 
 
-
 def test_boolean_lattice_arbitrary_rank_selection():
     selected = boolean_lattice(4, ranks=(1, 3))
     assert len(selected) == 8
@@ -232,9 +231,7 @@ def test_boolean_lattice_arbitrary_rank_selection():
     }
 
     assert len(boolean_lattice(4, ranks=())) == 0
-    combined = boolean_lattice(
-        4, min_rank=1, max_rank=3, ranks=(0, 2, 3, 4)
-    )
+    combined = boolean_lattice(4, min_rank=1, max_rank=3, ranks=(0, 2, 3, 4))
     assert combined == boolean_lattice(4, ranks=(2, 3))
     assert boolean_lattice(4, proper=True, ranks=range(5)) == boolean_lattice(
         4, proper=True
@@ -248,9 +245,7 @@ def test_boolean_lattice_arbitrary_rank_selection():
 def test_partition_lattice_arbitrary_rank_selection():
     selected = partition_lattice(4, ranks=(0, 2, 3))
     bottom = frozenset(frozenset({vertex}) for vertex in range(4))
-    rank_two = {
-        part for part in partition_lattice(4) if len(part) == 2
-    }
+    rank_two = {part for part in partition_lattice(4) if len(part) == 2}
     top = frozenset({frozenset(range(4))})
 
     assert len(selected) == 9
@@ -261,9 +256,7 @@ def test_partition_lattice_arbitrary_rank_selection():
     assert all(selected.lower_covers(part) == {bottom} for part in rank_two)
     assert selected.leq(bottom, top)
 
-    combined = partition_lattice(
-        4, min_rank=1, max_rank=3, ranks=(0, 2, 3)
-    )
+    combined = partition_lattice(4, min_rank=1, max_rank=3, ranks=(0, 2, 3))
     assert combined == partition_lattice(4, ranks=(2, 3))
     assert partition_lattice(4, proper=True, ranks=range(4)) == partition_lattice(
         4, proper=True
