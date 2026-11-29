@@ -44,6 +44,32 @@ def _kuehnel_cp2() -> pycombtop.SimplicialComplex:
     return pycombtop.SimplicialComplex(set(range(9)), facets)
 
 
+def _torus_homology_wedge() -> pycombtop.SimplicialComplex:
+    """Return S^1 wedge S^1 wedge S^2 with disjoint labels off the basepoint."""
+    first_circle = pycombtop.sphere_complex(1)
+    second_circle = pycombtop.sphere_complex(1)
+    second_circle_base = min(second_circle.vertex_set)
+    second_circle_labels = {
+        vertex: f"circle-{vertex}" for vertex in second_circle.base_set
+    }
+    second_circle = pycombtop.relabel_complex(second_circle, second_circle_labels)
+    basepoint = min(first_circle.vertex_set)
+    two_circles = pycombtop.wedge_sum(
+        first_circle,
+        second_circle,
+        basepoint,
+        second_circle_labels[second_circle_base],
+    )
+
+    sphere = pycombtop.sphere_complex(2)
+    sphere_base = min(sphere.vertex_set)
+    sphere_labels = {vertex: f"sphere-{vertex}" for vertex in sphere.base_set}
+    sphere = pycombtop.relabel_complex(sphere, sphere_labels)
+    return pycombtop.wedge_sum(
+        two_circles, sphere, basepoint, sphere_labels[sphere_base]
+    )
+
+
 def _sphere_2_wedge_sphere_4() -> pycombtop.SimplicialComplex:
     """Return S^2 wedge S^4 with disjoint vertex labels away from the basepoint."""
     first = pycombtop.sphere_complex(2)
@@ -232,6 +258,31 @@ def test_cohomology_ring_rank_mismatch_proves_not_homotopy_equivalent():
     )
     assert rational.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
     assert ("Q", 2, 2, 1, 0) in rational.cohomology_ring_profiles
+
+
+def test_torus_and_sphere_wedge_are_separated_by_the_cup_product():
+    torus = pycombtop.torus_complex()
+    sphere_wedge = _torus_homology_wedge()
+
+    homology_only = pycombtop.compare_homotopy(torus, sphere_wedge, backend="python")
+    assert homology_only.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert homology_only.field_profiles == (
+        (2, (0, 2, 1), (0, 2, 1)),
+        ("Q", (0, 2, 1), (0, 2, 1)),
+    )
+
+    enriched = pycombtop.compare_homotopy(
+        torus,
+        sphere_wedge,
+        compare_cohomology_rings=True,
+        backend="python",
+    )
+
+    assert enriched.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert enriched.is_equivalent is False
+    assert (2, 1, 1, 1, 0) in enriched.cohomology_ring_profiles
+    assert ("Q", 1, 1, 1, 0) in enriched.cohomology_ring_profiles
+    assert "cup-product map H^1 x H^1" in enriched.reason
 
 
 def test_cohomology_ring_rank_profiles_are_relabeling_invariant():
