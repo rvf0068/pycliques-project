@@ -19,6 +19,7 @@ from .cohomology_maps import _cohomology_pivots, _coordinates_mod_coboundaries
 from .homology import (
     DEFAULT_MAX_FACES,
     CoefficientField,
+    HomologyResourceLimit,
     _chain_bases,
     _normalize_field,
 )
@@ -123,6 +124,7 @@ def simplicial_cohomology_ring(
     relative_to: SimplicialComplex | None = None,
     vertex_order: Iterable[Hashable] | None = None,
     max_faces: int = DEFAULT_MAX_FACES,
+    max_product_entries: int = 250_000,
 ) -> CohomologyRingResult:
     """Compute ordinary simplicial cohomology and its Alexander--Whitney product.
 
@@ -157,6 +159,9 @@ def simplicial_cohomology_ring(
     max_faces:
         Maximum number of distinct nonempty simplices in X. Exceeding the
         budget raises HomologyResourceLimit; no partial result is returned.
+    max_product_entries:
+        Maximum total number of entries allocated across all multiplication
+        matrices. Exceeding the budget raises HomologyResourceLimit.
 
     Notes
     -----
@@ -171,6 +176,8 @@ def simplicial_cohomology_ring(
         raise TypeError("relative_to must be a SimplicialComplex or None")
     if type(max_faces) is not int or max_faces < 1:
         raise ValueError("max_faces must be a positive integer")
+    if type(max_product_entries) is not int or max_product_entries < 1:
+        raise ValueError("max_product_entries must be a positive integer")
 
     normalized_field = _normalize_field(field)
     explicit_order = None if vertex_order is None else tuple(vertex_order)
@@ -186,6 +193,18 @@ def simplicial_cohomology_ring(
     )
     if not cohomology.betti_numbers:
         return CohomologyRingResult(cohomology, (), None)
+
+    required_product_entries = sum(
+        cohomology.betti_number(left_degree)
+        * cohomology.betti_number(right_degree)
+        * cohomology.betti_number(left_degree + right_degree)
+        for left_degree in range(len(cohomology.betti_numbers))
+        for right_degree in range(len(cohomology.betti_numbers))
+    )
+    if required_product_entries > max_product_entries:
+        raise HomologyResourceLimit(
+            "Cohomology multiplication matrices exceed the matrix-entry budget"
+        )
 
     chain_bases = _chain_bases(
         complex_,
