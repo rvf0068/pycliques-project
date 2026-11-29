@@ -224,6 +224,7 @@ def test_boolean_lattice_arbitrary_rank_selection():
     selected = boolean_lattice(4, ranks=(1, 3))
     assert len(selected) == 8
     assert {len(face) for face in selected} == {1, 3}
+    assert selected == boolean_lattice(4).induced(selected)
     assert selected.lower_covers(frozenset({0, 1, 2})) == {
         frozenset({0}),
         frozenset({1}),
@@ -253,6 +254,7 @@ def test_partition_lattice_arbitrary_rank_selection():
     top = frozenset({frozenset(range(4))})
 
     assert len(selected) == 9
+    assert selected == partition_lattice(4).induced(selected)
     assert selected.minimal_elements() == {bottom}
     assert selected.maximal_elements() == {top}
     assert selected.lower_covers(top) == rank_two
@@ -276,3 +278,11 @@ def test_partition_lattice_arbitrary_rank_selection():
 def test_partition_refinement_generator_edge_cases():
     assert list(_partition_refinements(frozenset(), 0)) == [frozenset()]
     assert list(_partition_refinements(frozenset(), 1)) == []
+
+    coarse = frozenset({frozenset({0, 1, 2}), frozenset({3})})
+    expected = {
+        part
+        for part in partition_lattice(4)
+        if len(part) == 3 and refines(part, coarse)
+    }
+    assert set(_partition_refinements(coarse, 3)) == expected
