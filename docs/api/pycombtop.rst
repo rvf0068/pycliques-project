@@ -366,11 +366,6 @@ arbitrary finite posets. Pass the returned action to
 ``pyhomrep.OrbitChainComplex`` after forming the order complex. The
 action is checked against the order before it is returned.
 
-.. automodule:: pycombtop.group_actions
-   :members:
-   :show-inheritance:
-   :member-order: bysource
-
 
 Subgroup lattices and p-subgroup posets
 ---------------------------------------
