@@ -32,6 +32,10 @@ from .cohomology_ring import (
     CohomologyRingResult,
     simplicial_cohomology_ring,
 )
+from .integral_cohomology_ring import (
+    IntegralCohomologyRingResult,
+    simplicial_integral_cohomology_ring,
+)
 from .complex_operations import (
     alexander_dual,
     barycentric_subdivision,
@@ -568,6 +572,8 @@ __all__ = [
     "induced_cohomology_action",
     "CohomologyRingResult",
     "simplicial_cohomology_ring",
+    "IntegralCohomologyRingResult",
+    "simplicial_integral_cohomology_ring",
     "SteenrodSquaresResult",
     "simplicial_steenrod_squares",
     # unified exact simplicial homology
