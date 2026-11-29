@@ -154,13 +154,13 @@ from .indexed_relative_collapse import (
     indexed_relative_collapse,
     verify_indexed_relative_collapse,
 )
-from .integral_homology_maps import (
-    IntegralHomologyMapResult,
-    induced_integral_homology_map,
-)
 from .integral_cohomology_maps import (
     IntegralCohomologyMapResult,
     induced_integral_cohomology_map,
+)
+from .integral_homology_maps import (
+    IntegralHomologyMapResult,
+    induced_integral_homology_map,
 )
 from .integral_morse import (
     IntegralMorseCertificate,

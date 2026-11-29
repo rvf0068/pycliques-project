@@ -68,7 +68,9 @@ def _representative_vector(
     for simplex, coefficient in representative.coefficients:
         position = positions.get(simplex)
         if position is None:
-            raise ArithmeticError("integral cocycle uses a simplex outside its chain basis")
+            raise ArithmeticError(
+                "integral cocycle uses a simplex outside its chain basis"
+            )
         if coefficient:
             entries[position, 0] = coefficient
     return sympy.SparseMatrix(len(basis), 1, entries)
@@ -127,12 +129,16 @@ def _solve_smith_column_lattice(
             raise ArithmeticError("invalid zero diagonal entry in Smith form")
         value = int(transformed[index, 0])
         if value % invariant:
-            raise ArithmeticError("pulled-back cocycle is not in the integral class lattice")
+            raise ArithmeticError(
+                "pulled-back cocycle is not in the integral class lattice"
+            )
         smith_coordinates[index, 0] = value // invariant
 
     for index in range(rank, rows):
         if transformed[index, 0] != 0:
-            raise ArithmeticError("pulled-back cochain is not a cocycle modulo boundaries")
+            raise ArithmeticError(
+                "pulled-back cochain is not a cocycle modulo boundaries"
+            )
 
     coordinates = right * smith_coordinates
     if matrix * coordinates != vector:
@@ -316,12 +322,16 @@ def induced_integral_cohomology_map(
     for column, order in enumerate(domain_torsion):
         for row, target_order in enumerate(codomain_torsion):
             if (order * int(matrix[row, column])) % target_order != 0:
-                raise ArithmeticError("induced cohomology map violates a torsion relation")
+                raise ArithmeticError(
+                    "induced cohomology map violates a torsion relation"
+                )
         if any(
             matrix[row, column]
             for row in range(codomain_torsion_count, matrix.rows)
         ):
-            raise ArithmeticError("torsion generator maps nontrivially to a free summand")
+            raise ArithmeticError(
+                "torsion generator maps nontrivially to a free summand"
+            )
 
     return IntegralCohomologyMapResult(
         degree,
