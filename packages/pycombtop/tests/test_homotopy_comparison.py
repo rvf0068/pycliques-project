@@ -4,7 +4,6 @@ import sympy
 
 import pycombtop
 import pytest
-
 from pycombtop.homology_backend import HomologyResourceLimit
 
 
@@ -307,7 +306,9 @@ def test_ring_resource_limit_after_rank_mismatch_preserves_proof(monkeypatch):
         def __init__(self, degree_two_product_rank: int) -> None:
             self.degree_two_product_rank = degree_two_product_rank
 
-        def cup_product_matrix(self, left_degree: int, right_degree: int) -> sympy.Matrix:
+        def cup_product_matrix(
+            self, left_degree: int, right_degree: int
+        ) -> sympy.Matrix:
             if (left_degree, right_degree) == (2, 2):
                 return sympy.Matrix([[self.degree_two_product_rank]])
             return sympy.zeros(0, 0)
