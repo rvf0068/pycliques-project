@@ -316,7 +316,6 @@ from .simplex import (
     oriented_complex,
     relative_betti_numbers,
 )
-from .steenrod import SteenrodSquaresResult, simplicial_steenrod_squares
 from .simplicial_maps import (
     SimplicialHomotopyEquivalenceCertificate,
     SimplicialMap,
@@ -328,6 +327,7 @@ from .simplicial_maps import (
     simplicial_homotopy_equivalence_certificate,
     verify_simplicial_homotopy_equivalence,
 )
+from .steenrod import SteenrodSquaresResult, simplicial_steenrod_squares
 from .strong_collapses import (
     UniformStrongCollapseCertificate,
     UniformStrongCollapseReduction,
