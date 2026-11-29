@@ -128,9 +128,7 @@ def test_integral_cohomology_reuses_homology_validation_and_resource_budgets():
     with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry"):
         pycombtop.integral_simplicial_cohomology(triangle, max_boundary_entries=8)
     with pytest.raises(ValueError, match="subcomplex"):
-        pycombtop.integral_simplicial_cohomology(
-            triangle, relative_to=unrelated
-        )
+        pycombtop.integral_simplicial_cohomology(triangle, relative_to=unrelated)
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.integral_simplicial_cohomology(triangle, max_faces=0)
     with pytest.raises(ValueError, match="max_boundary_entries"):
