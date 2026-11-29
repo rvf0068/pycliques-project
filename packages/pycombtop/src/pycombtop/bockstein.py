@@ -211,7 +211,9 @@ def simplicial_bockstein(
                 )
                 integral_coboundary = coboundary * lifted
                 divided: dict[int, int] = {}
-                for (target_index, _), coefficient in integral_coboundary.todok().items():
+                for (target_index, _), coefficient in (
+                    integral_coboundary.todok().items()
+                ):
                     integer_coefficient = int(coefficient)
                     if integer_coefficient % p:
                         raise ArithmeticError(
