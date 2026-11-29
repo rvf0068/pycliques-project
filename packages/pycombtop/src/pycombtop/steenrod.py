@@ -117,11 +117,9 @@ def simplicial_steenrod_squares(
     evaluated using the simplicial cup-i coproduct of Medina-Mardones.
 
     On a simplex sigma = [v_0, ..., v_(n+k)], choose a subset
-    U = {u_1 < ... < u_(2k)} of its vertex positions and partition it as
-
-    Split the selected positions into two parts: the first contains those
-    u_j congruent to j modulo 2, and the second contains the remaining
-    positions.
+    U = {u_1 < ... < u_(2k)} of its vertex positions. Split the selected
+    positions into two parts: the first contains those u_j congruent to j
+    modulo 2, and the second contains the remaining positions.
 
     Only subsets with exactly square positions in each part contribute.
     The cochain value is the sum of the products of x on the faces obtained
@@ -202,8 +200,7 @@ def simplicial_steenrod_squares(
         return SteenrodSquaresResult(cohomology, ())
 
     required_matrix_entries = sum(
-        cohomology.betti_number(degree)
-        * cohomology.betti_number(degree + square)
+        cohomology.betti_number(degree) * cohomology.betti_number(degree + square)
         for degree in range(len(cohomology.betti_numbers))
         for square in range(degree + 1)
     )
