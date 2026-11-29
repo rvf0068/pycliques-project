@@ -14,7 +14,7 @@ from .cohomology_maps import (
     _coordinates_mod_coboundaries,
     _validate_relative_subcomplex,
 )
-from .homology import CoefficientField, _chain_bases, _normalize_field
+from .homology import _chain_bases, _normalize_field
 from .homology_backend import DEFAULT_MAX_FACES, HomologyResourceLimit
 from .integral_homology_maps import _boundary_matrix
 from .simplex import SimplicialComplex
@@ -36,7 +36,8 @@ class BocksteinResult:
     @property
     def field(self) -> int:
         """Return the prime characteristic."""
-        return self.cohomology.field  # type: ignore[return-value]
+        assert type(self.cohomology.field) is int
+        return self.cohomology.field
 
     @property
     def betti_numbers(self) -> tuple[int, ...]:
