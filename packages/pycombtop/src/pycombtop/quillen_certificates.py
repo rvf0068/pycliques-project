@@ -19,6 +19,11 @@ from .posets import (
     verify_beat_reduction,
 )
 
+from .poset_maps import (
+    PosetAdjunctionCertificate,
+    verify_poset_adjunction_certificate,
+)
+
 WeakPointDirection = Literal["lower", "upper"]
 
 
@@ -160,3 +165,26 @@ def verify_quillen_fiber_certificate(
         if not verify_beat_reduction(fiber, reduction) or len(reduction.core) != 1:
             return False
     return True
+
+
+
+def quillen_fiber_certificate_from_adjunction(
+    adjunction: PosetAdjunctionCertificate,
+) -> QuillenFiberCertificate:
+    """Build a Quillen-A certificate from a verified finite-poset adjunction.
+
+    For a left adjoint f: P -> Q with right adjoint g, the lower fiber over q
+    is {p in P : f(p) <= q} = P_{<= g(q)}. It therefore has greatest element
+    g(q) and is beat-reducible to a singleton. This function delegates
+    construction of those replayable witnesses to quillen_fiber_certificate.
+    """
+    if not verify_poset_adjunction_certificate(adjunction):
+        raise ValueError("expected a verified poset adjunction certificate")
+
+    left = adjunction.left_adjoint
+    certificate = quillen_fiber_certificate(
+        left.source, left.target, left.element_map
+    )
+    if certificate is None:
+        raise RuntimeError("adjunction lower fibers should be beat-reducible")
+    return certificate
