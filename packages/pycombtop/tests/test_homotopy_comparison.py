@@ -199,7 +199,6 @@ def test_resource_limit_preserves_rejected_certificate_diagnostic():
     assert "face budget" in result.diagnostic
 
 
-
 def test_cohomology_ring_rank_mismatch_proves_not_homotopy_equivalent():
     projective_plane = _kuehnel_cp2()
     sphere_wedge = _sphere_2_wedge_sphere_4()
