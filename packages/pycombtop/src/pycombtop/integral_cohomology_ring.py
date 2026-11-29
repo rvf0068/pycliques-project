@@ -14,7 +14,6 @@ from .cohomology import (
 )
 from .homology import DEFAULT_MAX_FACES, HomologyResourceLimit, _chain_bases
 from .integral_cohomology_maps import (
-    _representative_vector,
     _smith_column_lattice_data,
     _solve_smith_column_lattice,
 )
@@ -108,7 +107,6 @@ class IntegralCohomologyRingResult:
 
 
 def _class_lattice(
-    complex_: SimplicialComplex,
     chains: dict[int, tuple[tuple[Hashable, ...], ...]],
     degree: int,
     generators: tuple[IntegralCocycleRepresentative, ...],
@@ -231,7 +229,6 @@ def simplicial_integral_cohomology_ring(
     )
     class_data = tuple(
         _class_lattice(
-            complex_,
             chains,
             degree,
             cohomology.cocycle_basis(degree),
