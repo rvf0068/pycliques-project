@@ -287,10 +287,7 @@ def test_integral_equivariant_homology_on_rank_selected_boolean_order_complex():
         {0: 1, 1: 2, 2: 0},
     )
     generator_maps = tuple(
-        {
-            face: frozenset(permutation[vertex] for vertex in face)
-            for face in poset
-        }
+        {face: frozenset(permutation[vertex] for vertex in face) for face in poset}
         for permutation in ground_generators
     )
     action = pycombtop.poset_automorphism_action(poset, generator_maps)
