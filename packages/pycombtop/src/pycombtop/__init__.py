@@ -14,6 +14,11 @@ from .closed_trace_contractibility import (
     ClosedTraceResult,
     check_closed_trace_contractibility,
 )
+from .cohomology import (
+    CocycleRepresentative,
+    CohomologyResult,
+    simplicial_cohomology,
+)
 from .complex_operations import (
     alexander_dual,
     barycentric_subdivision,
@@ -34,11 +39,6 @@ from .covering_divergence_search import (
     CoveringSearchResult,
     CoveringSearchStatus,
     search_covering_divergence,
-)
-from .cohomology import (
-    CocycleRepresentative,
-    CohomologyResult,
-    simplicial_cohomology,
 )
 from .facet_punctures import (
     FacetPunctureWedgeCertificate,
