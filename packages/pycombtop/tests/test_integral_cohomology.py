@@ -75,9 +75,7 @@ def test_relative_integral_cohomology_of_pairs_and_void_subcomplex():
 
 def test_relative_uct_profiles_agree_with_field_cohomology():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    boundary = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    boundary = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     point = pycombtop.SimplicialComplex({0}, [{0}])
 
     for complex_, relative_to in ((disk, boundary), (boundary, point)):

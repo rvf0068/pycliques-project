@@ -331,6 +331,7 @@ def simplicial_cohomology(
         relative_to is not None,
     )
 
+
 @dataclass(frozen=True, slots=True)
 class IntegralCohomologyResult:
     """Integral simplicial cohomology groups, recorded by rank and torsion.
