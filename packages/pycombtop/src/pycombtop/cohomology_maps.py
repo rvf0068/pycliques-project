@@ -178,9 +178,7 @@ def _cohomology_pivots(
 ) -> tuple[dict[int, dict[int, CohomologyScalar]], dict[int, int]]:
     """Build an echelon basis of coboundaries plus chosen cohomology classes."""
     degree_basis = chain_bases.get(degree, ())
-    has_augmentation = reduced and (
-        relative_to is None or not relative_to.facet_set
-    )
+    has_augmentation = reduced and (relative_to is None or not relative_to.facet_set)
     if degree == 0 and has_augmentation:
         incoming_basis: tuple[tuple[Hashable, ...], ...] = ((),)
     else:
@@ -280,12 +278,8 @@ def induced_cohomology_map(
         raise ValueError("max_faces must be a positive integer")
     normalized_field = _normalize_field(field)
 
-    source_order = _cohomology_vertex_order(
-        simplicial_map.source, source_vertex_order
-    )
-    target_order = _cohomology_vertex_order(
-        simplicial_map.target, target_vertex_order
-    )
+    source_order = _cohomology_vertex_order(simplicial_map.source, source_vertex_order)
+    target_order = _cohomology_vertex_order(simplicial_map.target, target_vertex_order)
 
     source_cohomology = simplicial_cohomology(
         simplicial_map.source,
@@ -303,9 +297,7 @@ def induced_cohomology_map(
         vertex_order=target_order,
         max_faces=max_faces,
     )
-    _validate_map_of_pairs(
-        simplicial_map, source_relative_to, target_relative_to
-    )
+    _validate_map_of_pairs(simplicial_map, source_relative_to, target_relative_to)
 
     source_chains = _chain_bases(
         simplicial_map.source,
