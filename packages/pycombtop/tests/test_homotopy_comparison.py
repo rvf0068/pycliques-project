@@ -610,8 +610,8 @@ def test_matching_integral_cohomology_profiles_remain_inconclusive():
     assert result.is_equivalent is None
     assert result.integral_cohomology_profiles
     assert all(
-        source_rank == target_rank and source_torsion == target_torsion
-        for _, source_rank, source_torsion, target_rank, target_torsion in result.integral_cohomology_profiles
+        profile[1] == profile[3] and profile[2] == profile[4]
+        for profile in result.integral_cohomology_profiles
     )
 
 
