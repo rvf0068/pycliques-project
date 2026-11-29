@@ -150,9 +150,10 @@ def simplicial_steenrod_squares(
         Maximum total number of entries allocated across all square matrices.
     max_operation_terms:
         Maximum number of candidate cup-i terms evaluated across all
-        operations. This upper bound counts each subset considered for every
-        source basis cocycle and target simplex, including subsets discarded
-        by the parity-size condition.
+        positive squares. This upper bound counts each subset considered for
+        every source basis cocycle and target simplex, including subsets
+        discarded by the parity-size condition. Sq^0 is handled directly as
+        the identity and is not counted.
 
     Raises
     ------
