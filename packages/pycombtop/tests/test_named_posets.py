@@ -225,9 +225,9 @@ def test_boolean_lattice_arbitrary_rank_selection():
     assert len(selected) == 8
     assert {len(face) for face in selected} == {1, 3}
     assert selected.lower_covers(frozenset({0, 1, 2})) == {
-        frozenset({0, 1}),
-        frozenset({0, 2}),
-        frozenset({1, 2}),
+        frozenset({0}),
+        frozenset({1}),
+        frozenset({2}),
     }
 
     assert len(boolean_lattice(4, ranks=())) == 0
@@ -254,7 +254,7 @@ def test_partition_lattice_arbitrary_rank_selection():
 
     assert len(selected) == 9
     assert selected.minimal_elements() == {bottom}
-    assert selected.maximal_elements() == rank_two | {top}
+    assert selected.maximal_elements() == {top}
     assert selected.lower_covers(top) == rank_two
     assert all(selected.lower_covers(part) == {bottom} for part in rank_two)
     assert selected.leq(bottom, top)
