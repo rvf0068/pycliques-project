@@ -376,13 +376,13 @@ homotopy certificate above.
    g = PosetMap(Q, P, {"a": 1, "b": 2})
    adjunction = PosetAdjunctionCertificate(f, g)
 
-   assert ``verify_poset_adjunction_certificate``(adjunction)
-   finite_space_equivalence = ``poset_homotopy_equivalence_from_adjunction``(
+   assert verify_poset_adjunction_certificate(adjunction)
+   finite_space_equivalence = poset_homotopy_equivalence_from_adjunction(
        adjunction
    )
    assert verify_poset_homotopy_equivalence(finite_space_equivalence)
 
-   quillen = ``quillen_fiber_certificate_from_adjunction``(adjunction)
+   quillen = quillen_fiber_certificate_from_adjunction(adjunction)
    assert verify_quillen_fiber_certificate(P, Q, f.element_map, quillen)
 
 .. automodule:: pycombtop.quillen_certificates
