@@ -296,7 +296,6 @@ from .s_collapses import (
     verify_dismantling_certificate,
     verify_s_collapse_move,
 )
-from .steenrod import SteenrodSquaresResult, simplicial_steenrod_squares
 from .simplex import (
     Simplex,
     SimplicialComplex,
@@ -317,6 +316,7 @@ from .simplex import (
     oriented_complex,
     relative_betti_numbers,
 )
+from .steenrod import SteenrodSquaresResult, simplicial_steenrod_squares
 from .simplicial_maps import (
     SimplicialHomotopyEquivalenceCertificate,
     SimplicialMap,
