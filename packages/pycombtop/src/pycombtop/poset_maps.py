@@ -300,6 +300,8 @@ def _verify_poset_idempotent_operator(operator: PosetMap, *, extensive: bool) ->
         return False
 
     try:
+        if not source.is_order_preserving(target, operator.element_map):
+            return False
         for point in source:
             image = operator(point)
             if image not in source or operator(image) != image:
