@@ -277,8 +277,9 @@ def test_target_relative_subcomplex_validation_and_empty_source_pair():
         2,
         field="Q",
         source_relative_to=empty,
+        target_relative_to=boundary,
     )
-    assert relative.matrix.shape == (0, 0)
+    assert relative.matrix.shape == (0, 1)
 
 
 def test_trivial_group_action_returns_the_cohomology_basis_without_matrices():
