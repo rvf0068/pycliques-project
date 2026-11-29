@@ -500,7 +500,6 @@ def test_equivariant_homology_validates_constructor_argument_types():
         EquivariantHomology(complex_, object())
 
 
-
 def test_equivariant_homology_on_rank_selected_boolean_order_complex():
     poset = boolean_lattice(3, ranks=(1, 2))
     ground_generators = (
