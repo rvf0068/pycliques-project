@@ -7,15 +7,21 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
 
+import sympy
+
 from .homology import (
     CoefficientField,
-    IntegralHomologyResult,
     _boundary_columns,
     _chain_bases,
     _normalize_field,
-    integral_simplicial_homology,
 )
 from .homology_backend import DEFAULT_MAX_FACES
+from .integral_homology_maps import (
+    _boundary_matrix,
+    _check_matrix_budget,
+    _kernel_smith_data,
+    _quotient_smith_data,
+)
 from .simplex import SimplicialComplex
 from .simplicial_maps import _ordered_vertices
 
@@ -38,6 +44,28 @@ class CocycleRepresentative:
 
     def as_dict(self) -> dict[tuple[Hashable, ...], CohomologyScalar]:
         """Return the nonzero cochain coefficients as a dictionary."""
+        return dict(self.coefficients)
+
+
+IntegralCocycleCoefficients = tuple[tuple[tuple[Hashable, ...], int], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class IntegralCocycleRepresentative:
+    """A sparse integral cocycle representing one cohomology generator.
+
+    The represented class has finite order when order is an integer greater
+    than one. An order of None denotes an infinite-order generator.
+    Generators come from a Smith-normal-form decomposition, so they depend
+    on the chain basis and are not canonical.
+    """
+
+    degree: int
+    coefficients: IntegralCocycleCoefficients
+    order: int | None
+
+    def as_dict(self) -> dict[tuple[Hashable, ...], int]:
+        """Return the nonzero integral cochain coefficients as a dictionary."""
         return dict(self.coefficients)
 
 
@@ -334,13 +362,12 @@ def simplicial_cohomology(
 
 @dataclass(frozen=True, slots=True)
 class IntegralCohomologyResult:
-    """Integral simplicial cohomology groups, recorded by rank and torsion.
+    """Integral cohomology groups and explicit Smith-basis cocycle generators.
 
     The free rank of H^n is stored in betti_numbers. The torsion subgroup is
-    represented by invariant factors in torsion_invariants[n]. By the
-    universal coefficient theorem, these factors are those of H_{n-1} with
-    integer coefficients; the splitting into free and torsion summands is
-    noncanonical.
+    represented by invariant factors in torsion_invariants[n]. The
+    cocycle_representatives[n] provide matching integral cocycle generators:
+    torsion generators first, followed by infinite-order generators.
     """
 
     betti_numbers: tuple[int, ...]
@@ -348,6 +375,7 @@ class IntegralCohomologyResult:
     reduced: bool
     relative: bool
     backend: Literal["sympy"] = "sympy"
+    cocycle_representatives: tuple[tuple[IntegralCocycleRepresentative, ...], ...] = ()
 
     @property
     def max_dimension(self) -> int:
@@ -369,6 +397,14 @@ class IntegralCohomologyResult:
         if degree >= len(self.torsion_invariants):
             return ()
         return self.torsion_invariants[degree]
+
+    def cocycle_basis(self, degree: int) -> tuple[IntegralCocycleRepresentative, ...]:
+        """Return Smith-basis integral cocycle generators in a nonnegative degree."""
+        if type(degree) is not int or degree < 0:
+            raise ValueError("degree must be a nonnegative integer")
+        if degree >= len(self.cocycle_representatives):
+            return ()
+        return self.cocycle_representatives[degree]
 
     def betti_numbers_over(self, field: CoefficientField) -> tuple[int, ...]:
         """Return dimensions after changing coefficients to Q or GF(p).
@@ -410,40 +446,128 @@ def integral_simplicial_cohomology(
     max_faces: int = DEFAULT_MAX_FACES,
     max_boundary_entries: int = 250_000,
 ) -> IntegralCohomologyResult:
-    """Compute exact integral simplicial cohomology of a finite complex or pair.
+    """Compute integral cohomology groups and explicit cocycle generators.
 
-    The free rank of H^n(X; Z) is the free rank of H_n(X; Z), while the
-    torsion invariant factors of H^n(X; Z) are those of H_{n-1}(X; Z).
-    This is the universal coefficient theorem. The sequence splits
-    noncanonically, so the returned rank and torsion invariants completely
-    determine each finitely generated abelian group.
+    The Smith normal form of each coboundary map gives an integral basis of
+    its kernel. Expressing the preceding coboundaries in that kernel basis
+    and taking a second Smith form gives the quotient by coboundaries. The
+    resulting generators represent a direct-sum decomposition of H^n:
+    torsion generators first, followed by infinite-order generators.
 
-    The implementation delegates to integral_simplicial_homology and reuses
-    its exact Smith normal forms, face budget, matrix-entry budget, vertex
-    ordering, and relative-pair conventions. It introduces no second chain
-    or cochain reduction. Exceeding either resource budget raises
-    HomologyResourceLimit; no partial result is returned.
-
-    With reduced=True, the absolute or void-relative case uses the augmented
-    reduced chain complex. With nonvoid relative_to, the convention agrees
-    with ordinary relative cohomology, matching the existing integral
-    homology interface.
+    The calculation uses exact unimodular transformations and the shared
+    Smith-form helpers used by integral homology maps. Both simplex
+    enumeration and matrix/transformation sizes are bounded by the supplied
+    resource limits. No floating-point arithmetic is used.
     """
-    homology: IntegralHomologyResult = integral_simplicial_homology(
+    if not isinstance(complex_, SimplicialComplex):
+        raise TypeError("complex_ must be a SimplicialComplex")
+    if relative_to is not None and not isinstance(relative_to, SimplicialComplex):
+        raise TypeError("relative_to must be a SimplicialComplex or None")
+    if type(reduced) is not bool:
+        raise TypeError("reduced must be a bool")
+    if type(max_faces) is not int or max_faces < 1:
+        raise ValueError("max_faces must be a positive integer")
+    if type(max_boundary_entries) is not int or max_boundary_entries < 1:
+        raise ValueError("max_boundary_entries must be a positive integer")
+
+    explicit_order = None if vertex_order is None else tuple(vertex_order)
+    if explicit_order is None:
+        try:
+            ordered_vertices = _ordered_vertices(complex_.vertex_set, None)
+        except ValueError:
+            ordered_vertices = tuple(complex_.vertex_set)
+    else:
+        ordered_vertices = _ordered_vertices(complex_.vertex_set, explicit_order)
+
+    chains = _chain_bases(
         complex_,
-        reduced=reduced,
         relative_to=relative_to,
-        vertex_order=vertex_order,
+        vertex_order=ordered_vertices,
         max_faces=max_faces,
-        max_boundary_entries=max_boundary_entries,
     )
-    torsion = tuple(
-        homology.torsion_invariants_in_degree(degree - 1) if degree > 0 else ()
-        for degree in range(len(homology.betti_numbers))
-    )
+    if not chains:
+        return IntegralCohomologyResult(
+            (), (), reduced, relative_to is not None, cocycle_representatives=()
+        )
+
+    top = max(chains)
+    betti_numbers: list[int] = []
+    torsion_invariants: list[tuple[int, ...]] = []
+    representatives_by_degree: list[tuple[IntegralCocycleRepresentative, ...]] = []
+
+    for degree in range(top + 1):
+        degree_basis = chains.get(degree, ())
+        if not degree_basis:
+            betti_numbers.append(0)
+            torsion_invariants.append(())
+            representatives_by_degree.append(())
+            continue
+
+        outgoing_boundary = _boundary_matrix(
+            chains,
+            degree + 1,
+            reduced=reduced,
+            relative_to=relative_to,
+        )
+        outgoing_coboundary = sympy.SparseMatrix(outgoing_boundary.T)
+        kernel_transform, coboundary_rank = _kernel_smith_data(
+            outgoing_coboundary, max_boundary_entries
+        )
+        kernel_basis = kernel_transform[:, coboundary_rank:]
+
+        incoming_boundary = _boundary_matrix(
+            chains,
+            degree,
+            reduced=reduced,
+            relative_to=relative_to,
+        )
+        incoming_coboundary = sympy.SparseMatrix(incoming_boundary.T)
+        _check_matrix_budget(incoming_coboundary, max_boundary_entries)
+        kernel_coordinates = kernel_transform.inv() * sympy.Matrix(incoming_coboundary)
+
+        # The chain-complex identity ensures that every incoming coboundary is
+        # a cocycle. Keep this exact check close to the coordinate conversion.
+        if any(
+            kernel_coordinates[row, column] != 0
+            for row in range(coboundary_rank)
+            for column in range(kernel_coordinates.cols)
+        ):
+            raise ArithmeticError("incoming coboundaries are not cocycles")
+
+        relations = kernel_coordinates.extract(
+            range(coboundary_rank, kernel_coordinates.rows),
+            range(kernel_coordinates.cols),
+        )
+        quotient_transform, active_indices, group = _quotient_smith_data(
+            sympy.SparseMatrix(relations), max_boundary_entries
+        )
+        torsion, free_rank = group
+        if len(active_indices) != len(torsion) + free_rank:
+            raise ArithmeticError("invalid Smith decomposition of the cohomology group")
+
+        generator_matrix = (kernel_basis * quotient_transform.inv()).extract(
+            range(kernel_basis.rows), active_indices
+        )
+        representatives: list[IntegralCocycleRepresentative] = []
+        for generator_index in range(generator_matrix.cols):
+            coefficients = tuple(
+                (simplex, int(generator_matrix[row, generator_index]))
+                for row, simplex in enumerate(degree_basis)
+                if generator_matrix[row, generator_index] != 0
+            )
+            order = torsion[generator_index] if generator_index < len(torsion) else None
+            representatives.append(
+                IntegralCocycleRepresentative(degree, coefficients, order)
+            )
+
+        betti_numbers.append(free_rank)
+        torsion_invariants.append(torsion)
+        representatives_by_degree.append(tuple(representatives))
+
     return IntegralCohomologyResult(
-        homology.betti_numbers,
-        torsion,
-        homology.reduced,
-        homology.relative,
+        tuple(betti_numbers),
+        tuple(torsion_invariants),
+        reduced,
+        relative_to is not None,
+        cocycle_representatives=tuple(representatives_by_degree),
     )

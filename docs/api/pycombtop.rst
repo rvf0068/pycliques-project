@@ -134,8 +134,8 @@ relative subcomplex do not occur in the returned representatives.
 Integral simplicial cohomology
 ------------------------------
 
-Use integral_simplicial_cohomology to obtain the finitely generated abelian
-groups H^n(X; Z), recorded by their free ranks and torsion invariant factors.
+Use integral_simplicial_cohomology to compute H^n(X; Z), including its free
+rank, torsion invariant factors, and explicit integral cocycle generators.
 The universal coefficient theorem gives the split (noncanonical) group
 decomposition
 
@@ -145,17 +145,21 @@ decomposition
    \mathbb Z^{\beta_n} \oplus
    \operatorname{Tor}(H_{n-1}(X;\mathbb Z)).
 
-Thus the free ranks agree with integral homology in the same degree, while
-the torsion factors shift down one homological degree. This is a group-level
-description, not a choice of cocycle representatives or a computation of
-the cohomology ring.
+The returned cocycle_basis(n) gives representatives in the oriented simplex
+cochain basis. Each representative has sparse integer coefficients, exposed
+by as_dict(). Its order is the torsion order when finite, or None for an
+infinite-order generator. The generators form a Smith-normal-form direct-sum
+decomposition (torsion first, then free generators); they are not canonical
+and depend on the selected vertex order.
 
-The function delegates to integral_simplicial_homology, reusing the existing
-Smith normal forms, vertex ordering, resource budgets, and relative-pair
-conventions. IntegralCohomologyResult.betti_numbers_over(field) applies the
+The implementation computes integral kernels and quotients using exact
+unimodular Smith transformations, reusing the transformation routines used
+by integral homology maps. The max_faces budget controls simplex enumeration;
+max_boundary_entries controls boundary, relation, and Smith transformation
+matrices. IntegralCohomologyResult.betti_numbers_over(field) applies the
 cohomology universal coefficient theorem to recover dimensions over Q or
-GF(p), including both the tensor and Tor contributions. These profiles can
-be checked directly against simplicial_cohomology.
+GF(p), including both tensor and Tor contributions. These profiles can be
+checked directly against simplicial_cohomology.
 
 .. code-block:: python
 
@@ -168,10 +172,12 @@ be checked directly against simplicial_cohomology.
    assert H.betti_numbers == (0, 1, 0)
    assert H.torsion_invariants == ((), (), (2,))
    assert H.betti_numbers_over(2) == (0, 2, 1)
+   assert H.cocycle_basis(2)[0].order == 2
 
 For the Klein bottle, the order-two torsion occurs in H^2, not H^1.
-For a pair (X, A), pass A as relative_to. The same max_faces and
-max_boundary_entries budgets as integral homology apply.
+For a pair (X, A), pass A as relative_to. Reduced cohomology uses the
+augmentation when the relative subcomplex is void; a nonvoid relative
+subcomplex follows the ordinary relative convention.
 
 Homotopy Type
 -------------
