@@ -200,3 +200,9 @@ def test_operator_verifiers_revalidate_mutated_maps():
     assert not verify_poset_interior_operator(interior_certificate)
     with pytest.raises(ValueError, match="verified poset interior operator"):
         poset_adjunction_from_interior_operator(interior_certificate)
+
+    malformed_domain = PosetMap(diamond, diamond, identity)
+    malformed_domain._element_map = {"0": "0", "a": "a", "b": "b"}
+    assert not verify_poset_closure_operator(
+        PosetClosureOperatorCertificate(malformed_domain)
+    )
