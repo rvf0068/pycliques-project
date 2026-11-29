@@ -282,12 +282,12 @@ All named constructors return the same ``Poset`` type, so the existing
 order-complex, finite-space and clique-graph tools apply without adapters.
 The Boolean lattice uses subset cardinality as rank; the partition lattice
 uses the number of elements minus the number of blocks. Both support
-inclusive rank intervals through min_rank and max_rank, as well as arbitrary
-rank-selected subposets through ranks. The ranks argument selects original
+inclusive rank intervals through ``min_rank`` and ``max_rank``, as well as arbitrary
+rank-selected subposets through ``ranks``. The ``ranks`` argument selects original
 lattice ranks; it is intersected with the interval when both forms of
 selection are supplied. Relations across omitted ranks are retained, so the
 result is the induced subposet, not a deletion of cover edges that happen to
-cross an omitted level. The proper option additionally removes the original
+cross an omitted level. The ``proper`` option additionally removes the original
 minimum and maximum.
 The proper part of the Boolean lattice on four elements has the homotopy
 type of a 2-sphere; the proper part of the partition lattice on four
