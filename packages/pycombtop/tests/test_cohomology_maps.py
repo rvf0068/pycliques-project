@@ -145,6 +145,32 @@ def test_dihedral_group_action_gives_the_standard_left_cohomology_representation
     )
 
 
+def test_nontrivial_reduced_zero_cohomology_representation():
+    discrete = pycombtop.SimplicialComplex(
+        {0, 1, 2}, [{0}, {1}, {2}]
+    )
+    rotation = Permutation([1, 2, 0], size=3)
+    reflection = Permutation([0, 2, 1], size=3)
+    action = pycombtop.PermutationAction(
+        (0, 1, 2), (rotation, reflection)
+    )
+
+    result = pycombtop.induced_cohomology_action(
+        action, discrete, 0, field="Q"
+    )
+    rotation_matrix, reflection_matrix = result.generator_matrices
+    identity = sympy.eye(2)
+
+    assert result.basis
+    assert rotation_matrix.shape == reflection_matrix.shape == (2, 2)
+    assert rotation_matrix**3 == identity
+    assert reflection_matrix**2 == identity
+    assert (
+        reflection_matrix * rotation_matrix * reflection_matrix
+        == rotation_matrix**-1
+    )
+
+
 def test_relative_group_action_uses_invariant_subcomplex():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
     boundary = _circle()
