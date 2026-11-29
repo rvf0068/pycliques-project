@@ -209,3 +209,65 @@ def verify_poset_homotopy_equivalence(
         and target_maps[0] == target_composite
         and target_maps[-1] == target_identity
     )
+
+
+@dataclass(frozen=True)
+class PosetAdjunctionCertificate:
+    """A proposed adjunction between two finite posets.
+
+    left_adjoint maps P to Q and right_adjoint maps Q to P. Verification
+    checks the equivalent unit and counit inequalities:
+    p <= right_adjoint(left_adjoint(p)) and
+    left_adjoint(right_adjoint(q)) <= q.
+    """
+
+    left_adjoint: PosetMap
+    right_adjoint: PosetMap
+
+
+def verify_poset_adjunction_certificate(
+    certificate: PosetAdjunctionCertificate,
+) -> bool:
+    """Verify a finite-poset adjunction by its unit and counit inequalities."""
+    if not isinstance(certificate, PosetAdjunctionCertificate):
+        return False
+    left = certificate.left_adjoint
+    right = certificate.right_adjoint
+    if not isinstance(left, PosetMap) or not isinstance(right, PosetMap):
+        return False
+    if left.source != right.target or left.target != right.source:
+        return False
+
+    source, target = left.source, left.target
+    return all(source.leq(point, right(left(point))) for point in source) and all(
+        target.leq(left(right(point)), point) for point in target
+    )
+
+
+def poset_homotopy_equivalence_from_adjunction(
+    certificate: PosetAdjunctionCertificate,
+) -> PosetHomotopyEquivalenceCertificate:
+    """Build a finite-space homotopy-equivalence certificate from an adjunction.
+
+    The unit gives id_P <= right_adjoint after left_adjoint; the counit
+    gives left_adjoint after right_adjoint <= id_Q. These pointwise
+    comparisons are the two one-step homotopies required by the returned
+    certificate.
+    """
+    if not verify_poset_adjunction_certificate(certificate):
+        raise ValueError("expected a verified poset adjunction certificate")
+
+    left = certificate.left_adjoint
+    right = certificate.right_adjoint
+    source_composite = compose_poset_maps(left, right)
+    target_composite = compose_poset_maps(right, left)
+    return PosetHomotopyEquivalenceCertificate(
+        forward=left,
+        backward=right,
+        source_homotopy=PosetHomotopyCertificate(
+            (source_composite, identity_poset_map(left.source))
+        ),
+        target_homotopy=PosetHomotopyCertificate(
+            (target_composite, identity_poset_map(left.target))
+        ),
+    )
