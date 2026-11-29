@@ -55,7 +55,8 @@ def test_torus_products_are_graded_commutative_over_the_rationals():
 
 def test_relative_cup_product_is_defined_on_the_quotient_cochains():
     projective_plane = pycombtop.projective_plane_complex()
-    point = pycombtop.SimplicialComplex({1}, [{1}])
+    point_vertex = next(iter(projective_plane.vertex_set))
+    point = pycombtop.SimplicialComplex({point_vertex}, [{point_vertex}])
 
     ring = pycombtop.simplicial_cohomology_ring(
         projective_plane, field=2, relative_to=point
