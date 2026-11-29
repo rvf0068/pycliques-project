@@ -831,10 +831,19 @@ complexes are not homotopy equivalent. Agreement over the tested fields
 is explicitly inconclusive; it is not promoted to a positive verdict.
 Additional prime fields can be requested to test for more torsion.
 
-A homology face-budget exhaustion also returns an inconclusive result.
-The result records the status, the profiles actually compared, and any
-certificate diagnostic. No heuristic or matching Betti profile is treated
-as a homotopy-equivalence proof.
+For a stronger obstruction, set ``compare_steenrod_squares=True``.
+The comparison then also checks the ranks over GF(2) of all positive
+Steenrod squares ``Sq^k: H^n -> H^(n+k)``. These ranks are independent
+of the chosen cohomology bases. A rank mismatch proves that the complexes
+are not homotopy equivalent, by naturality of Steenrod operations. The
+``fields`` argument must include 2 in this mode. Matching homology
+profiles and Steenrod-square ranks remain inconclusive; they do not prove
+homotopy equivalence.
+
+The homology face budget and the separate Steenrod matrix-entry and cup-i
+term budgets return an inconclusive result when exhausted. The result
+records the profiles actually compared and any diagnostic. No heuristic
+or matching invariant profile is treated as a homotopy-equivalence proof.
 
 .. code-block:: python
 
