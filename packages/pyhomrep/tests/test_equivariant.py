@@ -481,3 +481,13 @@ def test_relative_equivariant_homology_validates_relative_argument_type():
 
     with pytest.raises(TypeError, match="relative_to must be"):
         EquivariantHomology(complex_, action, relative_to=object())
+
+
+def test_equivariant_homology_validates_constructor_argument_types():
+    complex_ = SimplicialComplex({0}, facet_set=[{0}])
+    action = PermutationAction((0,), [])
+
+    with pytest.raises(TypeError, match="complex_ must be"):
+        EquivariantHomology(object(), action)
+    with pytest.raises(TypeError, match="action must be"):
+        EquivariantHomology(complex_, object())
