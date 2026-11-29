@@ -27,6 +27,10 @@ from .cohomology_maps import (
     induced_cohomology_action,
     induced_cohomology_map,
 )
+from .cohomology_ring import (
+    CohomologyRingResult,
+    simplicial_cohomology_ring,
+)
 from .complex_operations import (
     alexander_dual,
     barycentric_subdivision,
@@ -555,6 +559,8 @@ __all__ = [
     "induced_cohomology_map",
     "CohomologyActionResult",
     "induced_cohomology_action",
+    "CohomologyRingResult",
+    "simplicial_cohomology_ring",
     # unified exact simplicial homology
     "HomologyResourceLimit",
     "HomologyResult",
