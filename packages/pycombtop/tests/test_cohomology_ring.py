@@ -43,6 +43,7 @@ def test_torus_products_are_graded_commutative_over_the_rationals():
 
     assert ring.betti_numbers == (1, 2, 1)
     assert ring.cup_product_matrix(1, 1).shape == (1, 4)
+    assert ring.cup_product_matrix(1, 1).rank() == 1
     for left_index in range(2):
         for right_index in range(2):
             product = ring.cup_product(1, left_index, 1, right_index)
@@ -107,6 +108,7 @@ def test_cohomology_ring_result_validates_degrees_and_basis_indices():
 
 def test_cohomology_ring_validates_inputs_and_reuses_face_budget():
     triangle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
 
     with pytest.raises(pycombtop.HomologyResourceLimit):
