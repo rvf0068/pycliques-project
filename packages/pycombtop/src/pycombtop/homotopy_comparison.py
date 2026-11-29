@@ -88,7 +88,7 @@ def _trim_profile(result: HomologyResult) -> tuple[int, ...]:
 def _matrix_rank_over_field(matrix: sympy.Matrix, field: CoefficientField) -> int:
     """Return the exact rank of a cohomology matrix over its coefficient field."""
     if not isinstance(field, int):
-        return matrix.rank()
+        return int(matrix.rank())
 
     rows, columns = matrix.shape
     sparse_columns = (
@@ -294,6 +294,7 @@ def compare_homotopy(
                     )
 
     cohomology_ring_profiles: list[tuple[CoefficientField, int, int, int, int]] = []
+    diagnostic: str | None = certificate_diagnostic
     ring_mismatch: tuple[CoefficientField, int, int, int, int] | None = None
     if compare_cohomology_rings:
         try:
