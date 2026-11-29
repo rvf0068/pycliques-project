@@ -331,8 +331,6 @@ def simplicial_cohomology(
         relative_to is not None,
     )
 
-
-
 @dataclass(frozen=True, slots=True)
 class IntegralCohomologyResult:
     """Integral simplicial cohomology groups, recorded by rank and torsion.
@@ -388,8 +386,7 @@ class IntegralCohomologyResult:
         result = []
         for degree, free_rank in enumerate(self.betti_numbers):
             torsion_here = sum(
-                invariant % prime == 0
-                for invariant in self.torsion_invariants[degree]
+                invariant % prime == 0 for invariant in self.torsion_invariants[degree]
             )
             torsion_next = (
                 sum(

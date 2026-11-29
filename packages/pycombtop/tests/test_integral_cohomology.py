@@ -10,9 +10,7 @@ def test_projective_plane_integral_cohomology_detects_degree_shifted_torsion():
     projective_plane = pycombtop.projective_plane_complex()
 
     reduced = pycombtop.integral_simplicial_cohomology(projective_plane)
-    ordinary = pycombtop.integral_simplicial_cohomology(
-        projective_plane, reduced=False
-    )
+    ordinary = pycombtop.integral_simplicial_cohomology(projective_plane, reduced=False)
 
     assert reduced.betti_numbers == (0, 0, 0)
     assert reduced.torsion_invariants == ((), (), (2,))
@@ -26,9 +24,7 @@ def test_projective_plane_integral_cohomology_detects_degree_shifted_torsion():
 
 def test_surface_cohomology_groups_follow_the_universal_coefficient_theorem():
     torus = pycombtop.integral_simplicial_cohomology(pycombtop.torus_complex())
-    klein = pycombtop.integral_simplicial_cohomology(
-        pycombtop.klein_bottle_complex()
-    )
+    klein = pycombtop.integral_simplicial_cohomology(pycombtop.klein_bottle_complex())
 
     assert torus.betti_numbers == (0, 2, 1)
     assert torus.torsion_invariants == ((), (), ())
@@ -52,28 +48,19 @@ def test_integral_cohomology_dimensions_agree_with_field_cohomology():
                     complex_, field=field, reduced=reduced
                 )
                 assert (
-                    integral.betti_numbers_over(field)
-                    == field_cohomology.betti_numbers
+                    integral.betti_numbers_over(field) == field_cohomology.betti_numbers
                 )
 
 
 def test_relative_integral_cohomology_of_pairs_and_void_subcomplex():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    boundary = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    boundary = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     point = pycombtop.SimplicialComplex({0}, [{0}])
     void = pycombtop.SimplicialComplex(set(), [])
 
-    disk_pair = pycombtop.integral_simplicial_cohomology(
-        disk, relative_to=boundary
-    )
-    circle_pair = pycombtop.integral_simplicial_cohomology(
-        boundary, relative_to=point
-    )
-    void_pair = pycombtop.integral_simplicial_cohomology(
-        boundary, relative_to=void
-    )
+    disk_pair = pycombtop.integral_simplicial_cohomology(disk, relative_to=boundary)
+    circle_pair = pycombtop.integral_simplicial_cohomology(boundary, relative_to=point)
+    void_pair = pycombtop.integral_simplicial_cohomology(boundary, relative_to=void)
 
     assert disk_pair.betti_numbers == (0, 0, 1)
     assert disk_pair.torsion_invariants == ((), (), ())
@@ -141,9 +128,7 @@ def test_integral_cohomology_reuses_homology_validation_and_resource_budgets():
     with pytest.raises(pycombtop.HomologyResourceLimit):
         pycombtop.integral_simplicial_cohomology(triangle, max_faces=6)
     with pytest.raises(pycombtop.HomologyResourceLimit, match="matrix-entry"):
-        pycombtop.integral_simplicial_cohomology(
-            triangle, max_boundary_entries=8
-        )
+        pycombtop.integral_simplicial_cohomology(triangle, max_boundary_entries=8)
     with pytest.raises(ValueError, match="subcomplex"):
         pycombtop.integral_simplicial_cohomology(
             triangle, relative_to=unrelated
@@ -151,9 +136,7 @@ def test_integral_cohomology_reuses_homology_validation_and_resource_budgets():
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.integral_simplicial_cohomology(triangle, max_faces=0)
     with pytest.raises(ValueError, match="max_boundary_entries"):
-        pycombtop.integral_simplicial_cohomology(
-            triangle, max_boundary_entries=0
-        )
+        pycombtop.integral_simplicial_cohomology(triangle, max_boundary_entries=0)
     with pytest.raises(TypeError, match="complex_"):
         pycombtop.integral_simplicial_cohomology([])
 
