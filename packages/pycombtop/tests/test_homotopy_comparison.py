@@ -15,6 +15,45 @@ def point() -> pycombtop.SimplicialComplex:
     return pycombtop.SimplicialComplex({"p"}, [{"p"}])
 
 
+def _kuehnel_cp2() -> pycombtop.SimplicialComplex:
+    """Return Kühnel's nine-vertex triangulation of the complex projective plane."""
+
+    def vertex(x: int, y: int) -> int:
+        return 3 * x + y
+
+    special = [{vertex(x, y) for y in range(3)} for x in range(3)]
+    nonvertical = [
+        {vertex(x, (slope * x + intercept) % 3) for x in range(3)}
+        for slope in range(3)
+        for intercept in range(3)
+    ]
+    facets = []
+    for first_slope in range(3):
+        for second_slope in range(first_slope + 1, 3):
+            first_lines = nonvertical[3 * first_slope : 3 * first_slope + 3]
+            second_lines = nonvertical[3 * second_slope : 3 * second_slope + 3]
+            for first in first_lines:
+                for second in second_lines:
+                    facets.append(first | second)
+    for index in range(3):
+        next_line = special[(index + 1) % 3]
+        for omitted in next_line:
+            facets.append(special[index] | (next_line - {omitted}))
+    return pycombtop.SimplicialComplex(set(range(9)), facets)
+
+
+def _sphere_2_wedge_sphere_4() -> pycombtop.SimplicialComplex:
+    """Return S^2 wedge S^4 with disjoint vertex labels away from the basepoint."""
+    first = pycombtop.sphere_complex(2)
+    second = pycombtop.sphere_complex(4)
+    second_base = min(second.vertex_set)
+    rename = {vertex: f"right-{vertex}" for vertex in second.base_set}
+    second = pycombtop.relabel_complex(second, rename)
+    return pycombtop.wedge_sum(
+        first, second, min(first.vertex_set), rename[second_base]
+    )
+
+
 def test_homology_mismatch_proves_not_homotopy_equivalent():
     result = pycombtop.compare_homotopy(circle(), point(), backend="python")
 
@@ -158,3 +197,98 @@ def test_resource_limit_preserves_rejected_certificate_diagnostic():
     assert result.diagnostic is not None
     assert "certificate did not verify" in result.diagnostic
     assert "face budget" in result.diagnostic
+
+
+
+def test_steenrod_rank_mismatch_proves_not_homotopy_equivalent():
+    projective_plane = _kuehnel_cp2()
+    sphere_wedge = _sphere_2_wedge_sphere_4()
+
+    homology_only = pycombtop.compare_homotopy(
+        projective_plane, sphere_wedge, backend="python"
+    )
+    assert homology_only.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert homology_only.field_profiles == (
+        (2, (0, 0, 1, 0, 1), (0, 0, 1, 0, 1)),
+        ("Q", (0, 0, 1, 0, 1), (0, 0, 1, 0, 1)),
+    )
+
+    enriched = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        backend="python",
+        compare_steenrod_squares=True,
+    )
+    assert enriched.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert enriched.is_equivalent is False
+    assert (2, 2, 1, 0) in enriched.steenrod_profiles
+    assert "Steenrod square Sq^2" in enriched.reason
+
+
+def test_steenrod_comparison_is_invariant_under_vertex_relabeling():
+    projective_plane = _kuehnel_cp2()
+    sphere_wedge = _sphere_2_wedge_sphere_4()
+    relabelled = pycombtop.relabel_complex(
+        projective_plane,
+        {vertex: f"v-{8 - vertex}" for vertex in projective_plane.base_set},
+    )
+
+    standard = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        compare_steenrod_squares=True,
+        backend="python",
+    )
+    reordered = pycombtop.compare_homotopy(
+        relabelled,
+        sphere_wedge,
+        compare_steenrod_squares=True,
+        backend="python",
+    )
+
+    assert standard.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
+    assert reordered.status is standard.status
+    assert reordered.steenrod_profiles == standard.steenrod_profiles
+
+
+def test_steenrod_comparison_limits_and_validation():
+    projective_plane = _kuehnel_cp2()
+    sphere_wedge = _sphere_2_wedge_sphere_4()
+
+    limited = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        compare_steenrod_squares=True,
+        max_steenrod_operation_terms=1,
+        backend="python",
+    )
+    assert limited.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert limited.steenrod_profiles == ()
+    assert "Steenrod-square comparison" in limited.reason
+    assert "cup-i term budget" in (limited.diagnostic or "")
+
+    with pytest.raises(ValueError, match="include 2"):
+        pycombtop.compare_homotopy(
+            projective_plane,
+            sphere_wedge,
+            fields=("Q",),
+            compare_steenrod_squares=True,
+        )
+    with pytest.raises(TypeError, match="must be boolean"):
+        pycombtop.compare_homotopy(
+            projective_plane,
+            sphere_wedge,
+            compare_steenrod_squares=1,
+        )
+    with pytest.raises(ValueError, match="max_steenrod_matrix_entries"):
+        pycombtop.compare_homotopy(
+            projective_plane,
+            sphere_wedge,
+            max_steenrod_matrix_entries=0,
+        )
+    with pytest.raises(ValueError, match="max_steenrod_operation_terms"):
+        pycombtop.compare_homotopy(
+            projective_plane,
+            sphere_wedge,
+            max_steenrod_operation_terms=0,
+        )
