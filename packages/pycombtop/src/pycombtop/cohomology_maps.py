@@ -407,7 +407,7 @@ def induced_cohomology_action(
     action must preserve the complex and, when supplied, the relative
     subcomplex. Its i-th generator matrix corresponds to the standard left
     cohomology action of that generator, namely (g^{-1})*. Matrices act on
-    column coordinates in the common basis of degree-\(degree\) cohomology of the input complex. This
+    column coordinates in the common basis of cohomology in the specified degree. This
     inverse-pullback convention turns the contravariant cohomology functor
     into a left representation. The group is not enumerated.
     """
