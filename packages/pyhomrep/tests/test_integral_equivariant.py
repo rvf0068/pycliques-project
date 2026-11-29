@@ -296,9 +296,9 @@ def test_integral_equivariant_homology_on_rank_selected_boolean_order_complex():
     action = pycombtop.poset_automorphism_action(poset, generator_maps)
     complex_ = pycombtop.order_complex(poset)
     homology = _integral_equivariant_homology(complex_, action)
-    orbit_chains = __import__("pyhomrep", fromlist=["OrbitChainComplex"]).OrbitChainComplex(
-        complex_, action
-    )
+    from pyhomrep import OrbitChainComplex
+
+    orbit_chains = OrbitChainComplex(complex_, action)
 
     transposition, three_cycle = action.generators
     transposition_map = homology.induced_map(transposition, 1)
@@ -308,5 +308,9 @@ def test_integral_equivariant_homology_on_rank_selected_boolean_order_complex():
     assert transposition_map.source_torsion_invariants == ()
     assert transposition_map.matrix == Matrix([[-1]])
     assert three_cycle_map.matrix == Matrix([[1]])
-    assert homology.rational_invariant_betti_number(0) == orbit_chains.betti_number(0) == 1
-    assert homology.rational_invariant_betti_number(1) == orbit_chains.betti_number(1) == 0
+    assert (
+        homology.rational_invariant_betti_number(0) == orbit_chains.betti_number(0) == 1
+    )
+    assert (
+        homology.rational_invariant_betti_number(1) == orbit_chains.betti_number(1) == 0
+    )
