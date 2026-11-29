@@ -291,7 +291,9 @@ def simplicial_integral_cohomology_ring(
                             )
                         column = left_index * len(right_basis) + right_index
                         for output_index in range(len(target_generators)):
-                            matrix[output_index, column] = class_coordinates[output_index, 0]
+                            matrix[output_index, column] = class_coordinates[
+                                output_index, 0
+                            ]
             row_matrices.append(matrix)
         matrices.append(tuple(row_matrices))
 
