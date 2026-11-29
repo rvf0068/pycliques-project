@@ -122,7 +122,7 @@ def _solve_smith_column_lattice(
     smith_coordinates = sympy.zeros(columns, 1)
 
     for index in range(rank):
-        invariant = abs(int(diagonal[index, index]))
+        invariant = int(diagonal[index, index])
         if invariant == 0:
             raise ArithmeticError("invalid zero diagonal entry in Smith form")
         value = int(transformed[index, 0])
@@ -294,7 +294,6 @@ def induced_integral_cohomology_map(
     )
     coboundaries = sympy.SparseMatrix(incoming_boundary.T)
     class_lattice = coboundaries.row_join(generator_matrix)
-    _check_matrix_budget(class_lattice, max_boundary_entries)
     smith_data = _smith_column_lattice_data(class_lattice, max_boundary_entries)
 
     for column, representative in enumerate(domain_generators):
