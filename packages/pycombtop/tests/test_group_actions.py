@@ -4,6 +4,7 @@ from pycombtop import (
     Poset,
     SimplicialComplex,
     boolean_lattice,
+    partition_lattice,
     order_complex,
     poset_automorphism_action,
 )
@@ -135,3 +136,27 @@ def test_poset_automorphism_action_validates_generator_maps():
 
     trivial = poset_automorphism_action(chain, ())
     assert trivial.group.order() == 1
+
+
+
+def test_poset_automorphism_action_on_rank_selected_partition_lattice():
+    poset = partition_lattice(4, ranks=(1, 2))
+    ground_generators = (
+        {0: 1, 1: 0, 2: 2, 3: 3},
+        {0: 1, 1: 2, 2: 3, 3: 0},
+    )
+    generator_maps = tuple(
+        {
+            part: frozenset(
+                frozenset(permutation[vertex] for vertex in block)
+                for block in part
+            )
+            for part in poset
+        }
+        for permutation in ground_generators
+    )
+
+    action = poset_automorphism_action(poset, generator_maps)
+
+    assert action.group.order() == 24
+    action.validate_complex(order_complex(poset))
