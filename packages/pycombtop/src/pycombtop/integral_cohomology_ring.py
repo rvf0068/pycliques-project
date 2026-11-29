@@ -119,9 +119,7 @@ def _class_lattice(
 ]:
     """Build coboundaries plus class generators and its exact Smith data."""
     degree_basis = chains.get(degree, ())
-    incoming = _boundary_matrix(
-        chains, degree, reduced=False, relative_to=relative_to
-    )
+    incoming = _boundary_matrix(chains, degree, reduced=False, relative_to=relative_to)
     coboundaries = sympy.SparseMatrix(incoming.T)
     positions = {simplex: index for index, simplex in enumerate(degree_basis)}
     entries: dict[tuple[int, int], int] = {}
@@ -302,22 +300,18 @@ def simplicial_integral_cohomology_ring(
     if degree_zero_basis and (relative_to is None or not relative_to.vertex_set):
         lattice, coboundaries, smith_data = class_data[0]
         constant = sympy.SparseMatrix(
-            len(degree_zero_basis), 1,
+            len(degree_zero_basis),
+            1,
             {(index, 0): 1 for index in range(len(degree_zero_basis))},
         )
         coordinates = _solve_smith_column_lattice(
             lattice, sympy.Matrix(constant), smith_data
         )
         class_coordinates = coordinates[coboundaries.cols :, :]
-        for index, invariant in enumerate(
-            cohomology.torsion_invariants_in_degree(0)
-        ):
+        for index, invariant in enumerate(cohomology.torsion_invariants_in_degree(0)):
             class_coordinates[index, 0] = int(class_coordinates[index, 0]) % invariant
         unit_coordinates = tuple(
-            int(class_coordinates[index, 0])
-            for index in range(class_coordinates.rows)
+            int(class_coordinates[index, 0]) for index in range(class_coordinates.rows)
         )
 
-    return IntegralCohomologyRingResult(
-        cohomology, tuple(matrices), unit_coordinates
-    )
+    return IntegralCohomologyRingResult(cohomology, tuple(matrices), unit_coordinates)
