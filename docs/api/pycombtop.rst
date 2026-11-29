@@ -173,12 +173,6 @@ For the Klein bottle, the order-two torsion occurs in H^2, not H^1.
 For a pair (X, A), pass A as relative_to. The same max_faces and
 max_boundary_entries budgets as integral homology apply.
 
-.. automodule:: pycombtop.cohomology
-   :members:
-   :show-inheritance:
-   :member-order: bysource
-
-
 Homotopy Type
 -------------
 
