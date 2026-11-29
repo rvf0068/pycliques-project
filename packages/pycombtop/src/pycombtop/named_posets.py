@@ -78,13 +78,9 @@ def boolean_lattice(
         labels = tuple(ground)
         if len(set(labels)) != len(labels):
             raise ValueError("ground labels must be distinct")
-    selected_ranks = _selected_ranks(
-        len(labels), min_rank, max_rank, proper, ranks
-    )
+    selected_ranks = _selected_ranks(len(labels), min_rank, max_rank, proper, ranks)
     rank_faces = {
-        rank: tuple(
-            frozenset(face) for face in combinations(labels, rank)
-        )
+        rank: tuple(frozenset(face) for face in combinations(labels, rank))
         for rank in selected_ranks
     }
     faces = tuple(face for rank in selected_ranks for face in rank_faces[rank])
@@ -141,9 +137,7 @@ def _partition_refinements(
         maximum = min(len(block), remaining - len(rest))
         for count in range(minimum, maximum + 1):
             for decomposition in multiset_partitions(sorted(block), count):
-                new_pieces = pieces + tuple(
-                    frozenset(piece) for piece in decomposition
-                )
+                new_pieces = pieces + tuple(frozenset(piece) for piece in decomposition)
                 yield from split(index + 1, remaining - count, new_pieces)
 
     yield from split(0, target_block_count, ())
@@ -201,14 +195,11 @@ def partition_lattice(
     if not isinstance(n, int) or isinstance(n, bool) or n < 0:
         raise ValueError("n must be a nonnegative integer")
     maximum_rank = max(0, n - 1)
-    selected_ranks = _selected_ranks(
-        maximum_rank, min_rank, max_rank, proper, ranks
-    )
+    selected_ranks = _selected_ranks(maximum_rank, min_rank, max_rank, proper, ranks)
     selected = set(selected_ranks)
     parts = [part for part in _partitions(n) if n - len(part) in selected]
     if len(selected_ranks) < 2 or all(
-        upper == lower + 1
-        for lower, upper in zip(selected_ranks, selected_ranks[1:])
+        upper == lower + 1 for lower, upper in zip(selected_ranks, selected_ranks[1:])
     ):
         return _partition_poset(parts)
     return _rank_selected_partition_poset(parts, n)
