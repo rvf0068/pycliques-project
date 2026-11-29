@@ -216,4 +216,5 @@ def test_operator_verifiers_reject_malformed_element_map_payloads():
 
     interior = PosetMap(poset, poset, {0: 0})
     object.__setattr__(interior, "_element_map", [])
-    assert not verify_poset_interior_operator(PosetInteriorOperatorCertificate(interior))
+    interior_certificate = PosetInteriorOperatorCertificate(interior)
+    assert not verify_poset_interior_operator(interior_certificate)
