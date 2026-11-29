@@ -166,7 +166,6 @@ def verify_quillen_fiber_certificate(
     return True
 
 
-
 def quillen_fiber_certificate_from_adjunction(
     adjunction: PosetAdjunctionCertificate,
 ) -> QuillenFiberCertificate:
@@ -181,9 +180,7 @@ def quillen_fiber_certificate_from_adjunction(
         raise ValueError("expected a verified poset adjunction certificate")
 
     left = adjunction.left_adjoint
-    certificate = quillen_fiber_certificate(
-        left.source, left.target, left.element_map
-    )
+    certificate = quillen_fiber_certificate(left.source, left.target, left.element_map)
     if certificate is None:
         raise RuntimeError("adjunction lower fibers should be beat-reducible")
     return certificate
