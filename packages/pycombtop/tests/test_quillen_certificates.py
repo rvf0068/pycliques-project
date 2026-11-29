@@ -206,8 +206,6 @@ def test_quillen_adjunction_bridge_checks_unexpected_missing_certificate(monkeyp
     adjunction = PosetAdjunctionCertificate(left, right)
 
     # This pair is an adjunction; simulate an internal certificate failure.
-    monkeypatch.setattr(
-        quillen_module, "quillen_fiber_certificate", lambda *args: None
-    )
+    monkeypatch.setattr(quillen_module, "quillen_fiber_certificate", lambda *args: None)
     with pytest.raises(RuntimeError, match="should be beat-reducible"):
         quillen_fiber_certificate_from_adjunction(adjunction)
