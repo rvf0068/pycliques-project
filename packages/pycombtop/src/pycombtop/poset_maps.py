@@ -287,9 +287,7 @@ class PosetInteriorOperatorCertificate:
     operator: PosetMap
 
 
-def _verify_poset_idempotent_operator(
-    operator: PosetMap, *, extensive: bool
-) -> bool:
+def _verify_poset_idempotent_operator(operator: PosetMap, *, extensive: bool) -> bool:
     """Check an order endomorphism is idempotent and extensive or reductive."""
     if not isinstance(operator, PosetMap):
         return False
