@@ -391,6 +391,60 @@ homotopy certificate above.
    :member-order: bysource
 
 
+Closure and interior operators
+------------------------------
+
+A closure operator on a finite poset is an order-preserving endomorphism
+``c: P -> P`` that is extensive (``x <= c(x)``) and idempotent
+(``c(c(x)) = c(x)``). Its fixed points form an induced subposet
+``Fix(c)``. The corestriction ``c: P -> Fix(c)`` is left adjoint
+to the inclusion ``Fix(c) -> P``. The certificate
+``PosetClosureOperatorCertificate`` records the endomorphism, and
+``verify_poset_closure_operator`` checks both inequalities and
+idempotence. Monotonicity is already checked by ``PosetMap``.
+
+Dually, an interior operator ``i: P -> P`` is reductive
+(``i(x) <= x``) and idempotent. The inclusion
+``Fix(i) -> P`` is left adjoint to the corestriction
+``i: P -> Fix(i)``. Use
+``PosetInteriorOperatorCertificate`` and
+``verify_poset_interior_operator`` to validate it.
+
+The helpers ``poset_adjunction_from_closure_operator`` and
+``poset_adjunction_from_interior_operator`` construct the corresponding
+``PosetAdjunctionCertificate``. The resulting adjunction can be passed
+directly to ``poset_homotopy_equivalence_from_adjunction`` and
+``quillen_fiber_certificate_from_adjunction``. Thus the fixed-point
+reduction uses the existing finite-space homotopy and Quillen-A machinery.
+
+.. code-block:: python
+
+   from pycombtop import (
+       Poset,
+       PosetMap,
+       PosetClosureOperatorCertificate,
+       PosetInteriorOperatorCertificate,
+       poset_adjunction_from_closure_operator,
+       poset_adjunction_from_interior_operator,
+       verify_poset_adjunction_certificate,
+   )
+
+   P = Poset((0, 1, 2), ((0, 1), (1, 2)))
+
+   closure = PosetMap(P, P, {0: 1, 1: 1, 2: 2})
+   closure_adjunction = poset_adjunction_from_closure_operator(
+       PosetClosureOperatorCertificate(closure)
+   )
+   assert tuple(closure_adjunction.left_adjoint.target) == (1, 2)
+   assert verify_poset_adjunction_certificate(closure_adjunction)
+
+   interior = PosetMap(P, P, {0: 0, 1: 0, 2: 2})
+   interior_adjunction = poset_adjunction_from_interior_operator(
+       PosetInteriorOperatorCertificate(interior)
+   )
+   assert tuple(interior_adjunction.left_adjoint.source) == (0, 2)
+   assert verify_poset_adjunction_certificate(interior_adjunction)
+
 Named posets
 ------------
 
