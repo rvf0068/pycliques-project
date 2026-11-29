@@ -9,18 +9,12 @@ import pytest
 import sympy
 
 pycombtop: Any = importlib.import_module("pycombtop")
-integral_cohomology_maps = importlib.import_module(
-    "pycombtop.integral_cohomology_maps"
-)
+integral_cohomology_maps = importlib.import_module("pycombtop.integral_cohomology_maps")
 
 
 def test_integral_cohomology_private_smith_helpers_cover_invalid_inputs_and_budgets():
-    smith_column_lattice_data = (
-        integral_cohomology_maps._smith_column_lattice_data
-    )
-    solve_smith_column_lattice = (
-        integral_cohomology_maps._solve_smith_column_lattice
-    )
+    smith_column_lattice_data = integral_cohomology_maps._smith_column_lattice_data
+    solve_smith_column_lattice = integral_cohomology_maps._solve_smith_column_lattice
     representative_vector = integral_cohomology_maps._representative_vector
 
     with pytest.raises(pycombtop.HomologyResourceLimit, match="class lattice"):
@@ -40,9 +34,7 @@ def test_integral_cohomology_private_smith_helpers_cover_invalid_inputs_and_budg
     matrix = sympy.SparseMatrix([[2]])
     valid_smith_data = smith_column_lattice_data(matrix, 4)
     with pytest.raises(ValueError, match="vector dimension"):
-        solve_smith_column_lattice(
-            matrix, sympy.Matrix([1, 2]), valid_smith_data
-        )
+        solve_smith_column_lattice(matrix, sympy.Matrix([1, 2]), valid_smith_data)
     with pytest.raises(ArithmeticError, match="invalid zero diagonal"):
         solve_smith_column_lattice(
             matrix,
@@ -55,9 +47,7 @@ def test_integral_cohomology_private_smith_helpers_cover_invalid_inputs_and_budg
     zero_row_matrix = sympy.SparseMatrix([[0, 0]])
     zero_row_data = smith_column_lattice_data(zero_row_matrix, 4)
     with pytest.raises(ArithmeticError, match="not a cocycle"):
-        solve_smith_column_lattice(
-            zero_row_matrix, sympy.Matrix([1]), zero_row_data
-        )
+        solve_smith_column_lattice(zero_row_matrix, sympy.Matrix([1]), zero_row_data)
 
     with pytest.raises(ArithmeticError, match="exact reconstruction"):
         solve_smith_column_lattice(
