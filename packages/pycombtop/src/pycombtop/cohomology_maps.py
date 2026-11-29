@@ -421,6 +421,7 @@ def induced_cohomology_action(
         raise TypeError("relative_to must be a SimplicialComplex or None")
 
     normalized_field = _normalize_field(field)
+    explicit_order = None if vertex_order is None else tuple(vertex_order)
     if relative_to is None:
         action.validate_complex(complex_)
     else:
@@ -432,7 +433,7 @@ def induced_cohomology_action(
             field=normalized_field,
             reduced=reduced,
             relative_to=relative_to,
-            vertex_order=vertex_order,
+            vertex_order=explicit_order,
             max_faces=max_faces,
         )
         return CohomologyActionResult(
@@ -458,8 +459,8 @@ def induced_cohomology_action(
             reduced=reduced,
             source_relative_to=relative_to,
             target_relative_to=relative_to,
-            source_vertex_order=vertex_order,
-            target_vertex_order=vertex_order,
+            source_vertex_order=explicit_order,
+            target_vertex_order=explicit_order,
             max_faces=max_faces,
         )
         if common_basis is None:
