@@ -219,6 +219,7 @@ def test_rational_invariant_betti_number_intersects_multiple_generator_fixed_spa
     assert homology.rational_invariant_betti_number(1) == 0
     assert orbit_chains.betti_number(1) == 0
 
+
 def _assert_endomorphism_matrices_agree_mod_torsion(actual, expected, torsion):
     """Compare endomorphism matrices in Smith generators."""
     assert actual.shape == expected.shape
@@ -234,7 +235,7 @@ def _assert_endomorphism_matrices_agree_mod_torsion(actual, expected, torsion):
 
 
 def test_integral_group_relations_hold_on_torsion_homology():
-    projective_plane = __import__("pycombtop").projective_plane_complex()
+    projective_plane = pycombtop.projective_plane_complex()
     facets = list(projective_plane.facet_set)
     facets.extend(
         {vertex + 6 for vertex in facet} for facet in projective_plane.facet_set
@@ -258,13 +259,15 @@ def test_integral_group_relations_hold_on_torsion_homology():
 
 
 def test_integral_rational_invariants_match_orbit_chains_on_sphere():
-    sphere = __import__("pycombtop").sphere_complex(2)
+    sphere = pycombtop.sphere_complex(2)
     transposition = Permutation([1, 0, 2, 3])
     four_cycle = Permutation([1, 2, 3, 0])
     action = PermutationAction(tuple(range(4)), [transposition, four_cycle])
 
     homology = _integral_equivariant_homology(sphere, action)
-    orbit_chains = __import__("pyhomrep").OrbitChainComplex(sphere, action)
+    from pyhomrep import OrbitChainComplex
+
+    orbit_chains = OrbitChainComplex(sphere, action)
 
     for degree in range(3):
         assert homology.rational_invariant_betti_number(
