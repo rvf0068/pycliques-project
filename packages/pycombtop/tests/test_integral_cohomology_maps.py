@@ -89,15 +89,9 @@ def test_integral_cohomology_pullback_is_contravariant_under_composition():
         {vertex: reflection(covering(vertex)) for vertex in source.vertex_set},
     )
 
-    covering_map = pycombtop.induced_integral_cohomology_map(
-        covering, 1
-    ).matrix
-    reflection_map = pycombtop.induced_integral_cohomology_map(
-        reflection, 1
-    ).matrix
-    composite_map = pycombtop.induced_integral_cohomology_map(
-        composite, 1
-    ).matrix
+    covering_map = pycombtop.induced_integral_cohomology_map(covering, 1).matrix
+    reflection_map = pycombtop.induced_integral_cohomology_map(reflection, 1).matrix
+    composite_map = pycombtop.induced_integral_cohomology_map(composite, 1).matrix
 
     assert composite_map == covering_map * reflection_map
     assert composite_map == sympy.Matrix([[-2]])
@@ -126,9 +120,7 @@ def test_pullback_from_projective_plane_to_a_point_kills_the_torsion_class():
 
 def test_relative_integral_cohomology_pullback_for_a_map_of_pairs():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    boundary = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    boundary = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     identity = pycombtop.SimplicialMap(disk, disk, {0: 0, 1: 1, 2: 2})
 
     result = pycombtop.induced_integral_cohomology_map(
@@ -147,9 +139,7 @@ def test_reduced_and_ordinary_integral_degree_zero_pullbacks():
     identity = pycombtop.SimplicialMap(point, point, {"p": "p"})
 
     reduced = pycombtop.induced_integral_cohomology_map(identity, 0)
-    ordinary = pycombtop.induced_integral_cohomology_map(
-        identity, 0, reduced=False
-    )
+    ordinary = pycombtop.induced_integral_cohomology_map(identity, 0, reduced=False)
 
     assert reduced.matrix.shape == (0, 0)
     assert ordinary.matrix == sympy.eye(1)
@@ -198,10 +188,6 @@ def test_induced_integral_cohomology_map_validates_arguments_pairs_and_budgets()
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.induced_integral_cohomology_map(identity, 2, max_faces=0)
     with pytest.raises(ValueError, match="max_boundary_entries"):
-        pycombtop.induced_integral_cohomology_map(
-            identity, 2, max_boundary_entries=0
-        )
+        pycombtop.induced_integral_cohomology_map(identity, 2, max_boundary_entries=0)
     with pytest.raises(pycombtop.HomologyResourceLimit):
-        pycombtop.induced_integral_cohomology_map(
-            identity, 1, max_boundary_entries=1
-        )
+        pycombtop.induced_integral_cohomology_map(identity, 1, max_boundary_entries=1)

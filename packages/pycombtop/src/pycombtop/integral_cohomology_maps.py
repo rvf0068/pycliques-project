@@ -86,9 +86,7 @@ def _smith_column_lattice_data(
         raise HomologyResourceLimit(
             "Integral cohomology class lattice exceeds the matrix-entry budget"
         )
-    if any(
-        dimension**2 > max_boundary_entries for dimension in (rows, columns)
-    ):
+    if any(dimension**2 > max_boundary_entries for dimension in (rows, columns)):
         raise HomologyResourceLimit(
             "Integral cohomology Smith transformation exceeds the matrix-entry budget"
         )
