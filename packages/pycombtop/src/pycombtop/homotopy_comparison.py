@@ -52,9 +52,11 @@ class HomotopyComparisonResult:
     positive Steenrod-square comparisons; ranks are computed over GF(2).
     cohomology_ring_profiles stores (field, left_degree, right_degree,
     source_rank, target_rank) tuples for completed cup-product comparisons.
-    A positive result stores the verified simplicial homotopy-equivalence
-    certificate. A negative result is justified by a homology mismatch or,
-    when requested, a Steenrod-square or cup-product rank mismatch.
+    integral_cohomology_profiles stores (degree, source_free_rank,
+    source_torsion, target_free_rank, target_torsion) tuples. A positive
+    result stores the verified simplicial homotopy-equivalence certificate.
+    A negative result is justified by a homology, Steenrod, ring, or integral
+    cohomology mismatch, depending on the selected comparisons.
     """
 
     status: HomotopyComparisonStatus
@@ -186,7 +188,10 @@ def compare_homotopy(
         raise ValueError("max_cohomology_product_entries must be a positive integer")
     if type(compare_integral_cohomology) is not bool:
         raise TypeError("compare_integral_cohomology must be boolean")
-    if type(max_integral_boundary_entries) is not int or max_integral_boundary_entries < 1:
+    if (
+        type(max_integral_boundary_entries) is not int
+        or max_integral_boundary_entries < 1
+    ):
         raise ValueError("max_integral_boundary_entries must be a positive integer")
 
     certificate_diagnostic = None
@@ -457,7 +462,11 @@ def compare_homotopy(
                     integral_cohomology_profiles=tuple(integral_cohomology_profiles),
                 )
 
-    if compare_steenrod_squares and compare_cohomology_rings and compare_integral_cohomology:
+    if (
+        compare_steenrod_squares
+        and compare_cohomology_rings
+        and compare_integral_cohomology
+    ):
         inconclusive_reason = (
             "The requested reduced homology profiles, positive Steenrod-square "
             "ranks, graded cohomology multiplication-map ranks, and integral "
