@@ -191,6 +191,7 @@ def test_invalid_maps_pairs_fields_degrees_and_budgets_are_rejected():
             2,
             source_relative_to=boundary,
             target_relative_to=edge,
+            max_faces=1,
         )
     with pytest.raises(ValueError, match="source relative subcomplex"):
         pycombtop.induced_cohomology_map(identity, 2, source_relative_to=boundary)
