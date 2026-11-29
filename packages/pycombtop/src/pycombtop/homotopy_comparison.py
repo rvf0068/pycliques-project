@@ -293,7 +293,6 @@ def compare_homotopy(
                         diagnostic=certificate_diagnostic,
                     )
 
-
     cohomology_ring_profiles: list[tuple[CoefficientField, int, int, int, int]] = []
     if compare_cohomology_rings:
         try:
