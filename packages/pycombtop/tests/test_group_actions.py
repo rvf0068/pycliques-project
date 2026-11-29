@@ -121,8 +121,12 @@ def test_poset_automorphism_action_validates_generator_maps():
         poset_automorphism_action(object(), ())
     with pytest.raises(TypeError, match="iterable of mappings"):
         poset_automorphism_action(chain, {0: 0, 1: 1, 2: 2})
+    with pytest.raises(TypeError, match="iterable of mappings"):
+        poset_automorphism_action(chain, object())
     with pytest.raises(TypeError, match="each generator map must be a mapping"):
         poset_automorphism_action(chain, (object(),))
+    with pytest.raises(TypeError, match="generator map images must be hashable"):
+        poset_automorphism_action(chain, ({0: [], 1: 1, 2: 2},))
     with pytest.raises(ValueError, match="must be total"):
         poset_automorphism_action(chain, ({0: 0, 1: 1},))
     with pytest.raises(ValueError, match="must be a bijection"):
