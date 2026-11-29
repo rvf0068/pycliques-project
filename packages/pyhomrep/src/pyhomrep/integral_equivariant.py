@@ -171,7 +171,7 @@ class IntegralEquivariantHomology:
         """Return the dimension of the trivial isotypic part of rational homology.
 
         This is the dimension of the fixed subspace of
-        :math:`H_degree(complex_; \\mathbb{Q})`. It is computed from the
+        :math:`H_{degree}(X; \\mathbb{Q})`. It is computed from the
         free-to-free blocks of the exact integral generator maps; torsion
         summands disappear upon tensoring with :math:`\\mathbb{Q}`.
 
