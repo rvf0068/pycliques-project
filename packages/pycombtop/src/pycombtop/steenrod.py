@@ -119,7 +119,7 @@ def simplicial_steenrod_squares(
     On a simplex sigma = [v_0, ..., v_(n+k)], choose a subset
     U = {u_1 < ... < u_(2k)} of its vertex positions and partition it as
 
-    U^0 = {u_j : u_j == j (mod 2)} and U^1 = U minus U^0.
+    ``U^0`` = {u_j : u_j == j (mod 2)} and ``U^1`` = U minus ``U^0``.
 
     The cochain value is the sum over the admissible subsets with
     |U^0| = |U^1| = k of the product of the values of x on the two faces
