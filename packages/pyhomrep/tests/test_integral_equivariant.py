@@ -150,3 +150,71 @@ def test_integral_equivariant_homology_validates_permutation_argument():
         homology.induced_map(object(), 0)
     with pytest.raises(ValueError, match="degree exceeds the action-set size"):
         homology.induced_map(Permutation([1, 0, 2]), 0)
+
+
+def test_rational_invariant_betti_number_matches_signed_orbit_chains():
+    from pyhomrep import OrbitChainComplex
+
+    circle = SimplicialComplex((0, 1, 2), [{0, 1}, {1, 2}, {0, 2}])
+    rotation = Permutation([1, 2, 0])
+    rotation_action = PermutationAction((0, 1, 2), [rotation])
+    rotation_homology = _integral_equivariant_homology(circle, rotation_action)
+    rotation_orbits = OrbitChainComplex(circle, rotation_action)
+
+    assert rotation_homology.rational_invariant_betti_number(1) == 1
+    assert rotation_orbits.betti_number(1) == 1
+
+    reflection = Permutation([1, 0, 2])
+    reflection_action = PermutationAction((0, 1, 2), [reflection])
+    reflection_homology = _integral_equivariant_homology(circle, reflection_action)
+    reflection_orbits = OrbitChainComplex(circle, reflection_action)
+
+    assert reflection_homology.rational_invariant_betti_number(1) == 0
+    assert reflection_orbits.betti_number(1) == 0
+
+
+def test_rational_invariant_betti_number_discards_integral_torsion():
+    projective_plane = SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
+    involution = Permutation([0, 1, 3, 2, 5, 4])
+    action = PermutationAction((1, 2, 3, 4, 5, 6), [involution])
+    homology = _integral_equivariant_homology(projective_plane, action)
+
+    assert homology.generator_maps(1)[0].source_torsion_invariants == (2,)
+    assert homology.rational_invariant_betti_number(1) == 0
+
+
+def test_rational_invariant_betti_number_validates_degree():
+    interval = SimplicialComplex((0, 1), [{0, 1}])
+    action = PermutationAction((0, 1), [])
+    homology = _integral_equivariant_homology(interval, action)
+
+    with pytest.raises(ValueError, match="degree must be"):
+        homology.rational_invariant_betti_number(-1)
+    with pytest.raises(ValueError, match="degree must be"):
+        homology.rational_invariant_betti_number(True)
+
+
+def test_rational_invariant_betti_number_for_trivial_group_action():
+    circle = SimplicialComplex((0, 1, 2), [{0, 1}, {1, 2}, {0, 2}])
+    trivial_action = PermutationAction((0, 1, 2), [])
+    homology = _integral_equivariant_homology(circle, trivial_action)
+
+    assert homology.rational_invariant_betti_number(1) == 1
+    assert homology.rational_invariant_betti_number(2) == 0
+
+
+def test_rational_invariant_betti_number_intersects_multiple_generator_fixed_spaces():
+    from pyhomrep import OrbitChainComplex
+
+    circle = SimplicialComplex((0, 1, 2), [{0, 1}, {1, 2}, {0, 2}])
+    rotation = Permutation([1, 2, 0])
+    reflection = Permutation([1, 0, 2])
+    dihedral_action = PermutationAction((0, 1, 2), [rotation, reflection])
+    homology = _integral_equivariant_homology(circle, dihedral_action)
+    orbit_chains = OrbitChainComplex(circle, dihedral_action)
+
+    rotation_map, reflection_map = homology.generator_maps(1)
+    assert rotation_map.matrix == Matrix([[1]])
+    assert reflection_map.matrix == Matrix([[-1]])
+    assert homology.rational_invariant_betti_number(1) == 0
+    assert orbit_chains.betti_number(1) == 0

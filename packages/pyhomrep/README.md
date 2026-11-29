@@ -333,3 +333,14 @@ so its defining group relations hold on homology. The current interface
 provides exact maps for requested elements and supplied generators; it does
 not yet decompose modules over group rings or classify integral
 representations.
+
+
+The integral action interface also provides
+`rational_invariant_betti_number(r)`. It computes the dimension of the
+fixed subspace of (H_r(X;\mathbb{Q})) from the free-to-free blocks of the
+integral generator maps. For a finite group, this agrees with
+`OrbitChainComplex.betti_number(r)`, which computes rational signed
+coinvariant homology. Torsion is retained by the integral maps themselves
+but disappears upon rationalization. This comparison does **not** identify
+integral invariants or integral coinvariants with homology of the integral
+orbit-chain complex.

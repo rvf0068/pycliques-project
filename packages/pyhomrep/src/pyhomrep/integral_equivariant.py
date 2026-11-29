@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Hashable
 
+import sympy
 from pycombtop import (
     IntegralHomologyMapResult,
     PermutationAction,
@@ -165,3 +166,52 @@ class IntegralEquivariantHomology:
         return tuple(
             self.induced_map(generator, degree) for generator in self.action.generators
         )
+
+    def rational_invariant_betti_number(self, degree: int) -> int:
+        """Return the dimension of the trivial isotypic part of rational homology.
+
+        This is the dimension of the fixed subspace of
+        :math:`H_degree(complex_; \\mathbb{Q})`. It is computed from the
+        free-to-free blocks of the exact integral generator maps; torsion
+        summands disappear upon tensoring with :math:`\\mathbb{Q}`.
+
+        For a finite group action this agrees with
+        :meth:`OrbitChainComplex.betti_number`: over characteristic zero,
+        taking coinvariants is exact, so rational signed orbit-chain homology
+        computes the trivial isotypic part. This method does not compute
+        integral invariants or integral coinvariants.
+        """
+        if type(degree) is not int or degree < 0:
+            raise ValueError("degree must be a nonnegative integer")
+
+        maps = self.generator_maps(degree)
+        if not maps:
+            return self._free_rank(degree)
+
+        free_rank = maps[0].source_betti_number
+        torsion_invariants = maps[0].source_torsion_invariants
+        torsion_count = len(torsion_invariants)
+        identity = sympy.eye(free_rank)
+        constraints = []
+        for result in maps:
+            if (
+                result.source_betti_number != free_rank
+                or result.target_betti_number != free_rank
+                or result.source_torsion_invariants != torsion_invariants
+                or result.target_torsion_invariants != torsion_invariants
+            ):
+                raise ArithmeticError(
+                    "generator maps do not describe one integral homology group"
+                )
+            free_action = result.matrix[torsion_count:, torsion_count:]
+            constraints.append(free_action - identity)
+
+        if free_rank == 0:
+            return 0
+        fixed_space_constraints = sympy.Matrix.vstack(*constraints)
+        return free_rank - fixed_space_constraints.rank()
+
+    def _free_rank(self, degree: int) -> int:
+        """Return the free rank using the identity map on the requested degree."""
+        identity = Permutation(size=len(self.action))
+        return self.induced_map(identity, degree).source_betti_number
