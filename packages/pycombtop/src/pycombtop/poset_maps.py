@@ -311,7 +311,7 @@ def _verify_poset_idempotent_operator(operator: PosetMap, *, extensive: bool) ->
                     return False
             elif not source.leq(image, point):
                 return False
-    except (KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, TypeError, ValueError):
         return False
     return True
 
