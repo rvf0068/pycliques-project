@@ -24,11 +24,11 @@ from .homology import (
 )
 from .homology_backend import HomologyResourceLimit
 from .simplex import SimplicialComplex
-from .steenrod import simplicial_steenrod_squares
 from .simplicial_maps import (
     SimplicialHomotopyEquivalenceCertificate,
     verify_simplicial_homotopy_equivalence,
 )
+from .steenrod import simplicial_steenrod_squares
 
 
 class HomotopyComparisonStatus(Enum):
