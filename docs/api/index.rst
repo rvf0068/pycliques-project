@@ -10,4 +10,5 @@ include inline doctest examples.
    pycliques
    pyg6data
    pycombtop
+   cohomology_maps
    pyhomrep
