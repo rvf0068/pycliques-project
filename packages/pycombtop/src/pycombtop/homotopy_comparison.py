@@ -294,9 +294,7 @@ def compare_homotopy(
                     )
 
 
-    cohomology_ring_profiles: list[
-        tuple[CoefficientField, int, int, int, int]
-    ] = []
+    cohomology_ring_profiles: list[tuple[CoefficientField, int, int, int, int]] = []
     if compare_cohomology_rings:
         try:
             for field in selected_fields:
@@ -312,9 +310,7 @@ def compare_homotopy(
                     max_faces=max_faces,
                     max_product_entries=max_cohomology_product_entries,
                 )
-                max_degree = max(
-                    source_ring.max_dimension, target_ring.max_dimension
-                )
+                max_degree = max(source_ring.max_dimension, target_ring.max_dimension)
                 for left_degree in range(max_degree + 1):
                     for right_degree in range(max_degree - left_degree + 1):
                         source_rank = _matrix_rank_over_field(
@@ -335,9 +331,7 @@ def compare_homotopy(
                             )
                         )
                         if source_rank != target_rank:
-                            coefficient_label = (
-                                "Q" if field == "Q" else f"GF({field})"
-                            )
+                            coefficient_label = "Q" if field == "Q" else f"GF({field})"
                             return HomotopyComparisonResult(
                                 status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
                                 reason=(
