@@ -171,6 +171,7 @@ def test_invalid_maps_pairs_fields_degrees_and_budgets_are_rejected():
         disk, disk, {vertex: vertex for vertex in disk.vertex_set}
     )
     edge = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}])
+    unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
 
     with pytest.raises(ValueError, match="degree"):
         pycombtop.induced_cohomology_map(identity, -1)
@@ -180,7 +181,7 @@ def test_invalid_maps_pairs_fields_degrees_and_budgets_are_rejected():
         pycombtop.induced_cohomology_map(identity, 2, reduced=1)
     with pytest.raises(ValueError, match="subcomplex"):
         pycombtop.induced_cohomology_map(
-            identity, 2, source_relative_to=edge
+            identity, 2, source_relative_to=unrelated
         )
     with pytest.raises(ValueError, match="source relative subcomplex"):
         pycombtop.induced_cohomology_map(
@@ -202,10 +203,13 @@ def test_group_action_rejects_noninvariant_complex_or_relative_subcomplex():
     action = pycombtop.PermutationAction(
         (0, 1, 2), (Permutation([0, 2, 1], size=3),)
     )
+    noninvariant_complex = pycombtop.SimplicialComplex(
+        {0, 1, 2}, [{0, 1}, {1, 2}]
+    )
     noninvariant_edge = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}])
 
     with pytest.raises(ValueError, match="preserve the simplicial complex"):
-        pycombtop.induced_cohomology_action(action, noninvariant_edge, 1)
+        pycombtop.induced_cohomology_action(action, noninvariant_complex, 1)
     with pytest.raises(ValueError, match="invariant"):
         pycombtop.induced_cohomology_action(
             action, circle, 1, relative_to=noninvariant_edge
