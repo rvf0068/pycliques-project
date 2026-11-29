@@ -12,4 +12,5 @@ include inline doctest examples.
    pycombtop
    cohomology_maps
    cohomology_rings
+   steenrod
    pyhomrep

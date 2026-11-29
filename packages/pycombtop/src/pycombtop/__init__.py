@@ -327,6 +327,7 @@ from .simplicial_maps import (
     simplicial_homotopy_equivalence_certificate,
     verify_simplicial_homotopy_equivalence,
 )
+from .steenrod import SteenrodSquaresResult, simplicial_steenrod_squares
 from .strong_collapses import (
     UniformStrongCollapseCertificate,
     UniformStrongCollapseReduction,
@@ -561,6 +562,8 @@ __all__ = [
     "induced_cohomology_action",
     "CohomologyRingResult",
     "simplicial_cohomology_ring",
+    "SteenrodSquaresResult",
+    "simplicial_steenrod_squares",
     # unified exact simplicial homology
     "HomologyResourceLimit",
     "HomologyResult",
