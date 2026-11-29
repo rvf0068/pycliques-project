@@ -35,6 +35,11 @@ from .covering_divergence_search import (
     CoveringSearchStatus,
     search_covering_divergence,
 )
+from .cohomology import (
+    CocycleRepresentative,
+    CohomologyResult,
+    simplicial_cohomology,
+)
 from .facet_punctures import (
     FacetPunctureWedgeCertificate,
     facet_puncture_wedge_certificate,
@@ -77,11 +82,6 @@ from .hom_complex import (
     hom_poset,
     is_multihomomorphism,
     iter_multihomomorphisms,
-)
-from .cohomology import (
-    CocycleRepresentative,
-    CohomologyResult,
-    simplicial_cohomology,
 )
 from .homology import (
     HomologyResult,

@@ -13,7 +13,7 @@ from .homology import (
     _chain_bases,
     _normalize_field,
 )
-from .homology_backend import DEFAULT_MAX_FACES, HomologyResourceLimit
+from .homology_backend import DEFAULT_MAX_FACES
 from .simplex import SimplicialComplex
 from .simplicial_maps import _ordered_vertices
 
