@@ -274,6 +274,7 @@ def test_integral_rational_invariants_match_orbit_chains_on_sphere():
             degree
         ) == orbit_chains.betti_number(degree)
 
-    assert tuple(
-        result.matrix for result in homology.generator_maps(2)
-    ) == (Matrix([[-1]]), Matrix([[-1]]))
+    assert tuple(result.matrix for result in homology.generator_maps(2)) == (
+        Matrix([[-1]]),
+        Matrix([[-1]]),
+    )
