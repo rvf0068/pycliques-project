@@ -22,11 +22,7 @@ from .cohomology_maps import (
     _validate_relative_subcomplex,
 )
 from .homology import DEFAULT_MAX_FACES, HomologyResourceLimit, _chain_bases
-from .integral_homology_maps import (
-    _boundary_matrix,
-    _check_matrix_budget,
-    _check_smith_transform_budget,
-)
+from .integral_homology_maps import _boundary_matrix
 from .simplex import SimplicialComplex
 from .simplicial_maps import SimplicialMap
 
@@ -83,9 +79,17 @@ def _smith_column_lattice_data(
     max_boundary_entries: int,
 ) -> tuple[sympy.Matrix, sympy.Matrix, sympy.Matrix, int]:
     """Return D, U, V, rank with D = U * matrix * V in Smith form."""
-    _check_matrix_budget(matrix, max_boundary_entries)
     rows, columns = matrix.shape
-    _check_smith_transform_budget((rows, columns), max_boundary_entries)
+    if rows * columns > max_boundary_entries:
+        raise HomologyResourceLimit(
+            "Integral cohomology class lattice exceeds the matrix-entry budget"
+        )
+    if any(
+        dimension**2 > max_boundary_entries for dimension in (rows, columns)
+    ):
+        raise HomologyResourceLimit(
+            "Integral cohomology Smith transformation exceeds the matrix-entry budget"
+        )
     if rows == 0 or columns == 0:
         return (
             sympy.zeros(rows, columns),
@@ -242,10 +246,17 @@ def induced_integral_cohomology_map(
         source_order,
         target_order,
     )
-    _check_matrix_budget(chain_map, max_boundary_entries)
+    if chain_map.rows * chain_map.cols > max_boundary_entries:
+        raise HomologyResourceLimit(
+            "Integral cohomology chain map exceeds the matrix-entry budget"
+        )
 
     domain_generators = domain_cohomology.cocycle_basis(degree)
     codomain_generators = codomain_cohomology.cocycle_basis(degree)
+    if len(codomain_generators) * len(domain_generators) > max_boundary_entries:
+        raise HomologyResourceLimit(
+            "Integral cohomology pullback matrix exceeds the matrix-entry budget"
+        )
     matrix = sympy.zeros(len(codomain_generators), len(domain_generators))
 
     if not domain_generators:
@@ -261,7 +272,6 @@ def induced_integral_cohomology_map(
         )
 
     source_positions = {simplex: index for index, simplex in enumerate(source_basis)}
-    target_positions = {simplex: index for index, simplex in enumerate(target_basis)}
     generator_entries: dict[tuple[int, int], int] = {}
     for column, representative in enumerate(codomain_generators):
         for simplex, coefficient in representative.coefficients:
