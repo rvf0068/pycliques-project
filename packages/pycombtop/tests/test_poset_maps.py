@@ -149,3 +149,58 @@ def test_poset_homotopy_equivalence_rejects_incompatible_maps():
         PosetHomotopyCertificate((identity_poset_map(second),)),
     )
     assert not verify_poset_homotopy_equivalence(certificate)
+
+
+def test_poset_adjunction_produces_finite_space_homotopy_equivalence():
+    from pycombtop import (
+        PosetAdjunctionCertificate,
+        poset_homotopy_equivalence_from_adjunction,
+        verify_poset_adjunction_certificate,
+    )
+
+    source = Poset((0, 1, 2), ((0, 1), (1, 2)))
+    target = Poset(("a", "b"), (("a", "b"),))
+    left = PosetMap(source, target, {0: "a", 1: "a", 2: "b"})
+    right = PosetMap(target, source, {"a": 1, "b": 2})
+    adjunction = PosetAdjunctionCertificate(left, right)
+
+    assert verify_poset_adjunction_certificate(adjunction)
+    equivalence = poset_homotopy_equivalence_from_adjunction(adjunction)
+    assert verify_poset_homotopy_equivalence(equivalence)
+    assert equivalence.forward == left
+    assert equivalence.backward == right
+    assert equivalence.source_homotopy.maps == (
+        compose_poset_maps(left, right),
+        identity_poset_map(source),
+    )
+    assert equivalence.target_homotopy.maps == (
+        compose_poset_maps(right, left),
+        identity_poset_map(target),
+    )
+
+
+def test_poset_adjunction_verifier_rejects_invalid_pairs_and_empty_case():
+    from pycombtop import (
+        PosetAdjunctionCertificate,
+        poset_homotopy_equivalence_from_adjunction,
+        verify_poset_adjunction_certificate,
+    )
+
+    source = Poset((0, 1), ((0, 1),))
+    target = Poset(("a", "b"), (("a", "b"),))
+    left = PosetMap(source, target, {0: "a", 1: "b"})
+    bad_right = PosetMap(target, source, {"a": 0, "b": 0})
+    invalid = PosetAdjunctionCertificate(left, bad_right)
+
+    assert not verify_poset_adjunction_certificate(invalid)
+    with pytest.raises(ValueError, match="verified poset adjunction"):
+        poset_homotopy_equivalence_from_adjunction(invalid)
+    assert not verify_poset_adjunction_certificate(object())
+
+    empty = Poset(())
+    empty_map = PosetMap(empty, empty, {})
+    empty_adjunction = PosetAdjunctionCertificate(empty_map, empty_map)
+    assert verify_poset_adjunction_certificate(empty_adjunction)
+    assert verify_poset_homotopy_equivalence(
+        poset_homotopy_equivalence_from_adjunction(empty_adjunction)
+    )
