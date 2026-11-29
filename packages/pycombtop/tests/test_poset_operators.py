@@ -1,5 +1,4 @@
 import pytest
-
 from pycombtop import (
     Poset,
     PosetClosureOperatorCertificate,
