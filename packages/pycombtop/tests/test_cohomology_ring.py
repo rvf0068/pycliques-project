@@ -11,9 +11,7 @@ pycombtop: Any = importlib.import_module("pycombtop")
 
 
 def test_circle_cohomology_ring_has_a_unit_and_zero_generator_square():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
 
     for field in (2, 3, "Q"):
         ring = pycombtop.simplicial_cohomology_ring(circle, field=field)
