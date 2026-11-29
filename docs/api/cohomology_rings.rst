@@ -148,3 +148,66 @@ Smith-form matrices. Exceeding a budget raises HomologyResourceLimit.
    :members:
    :show-inheritance:
    :member-order: bysource
+
+
+Primary Bockstein operations
+----------------------------
+
+:func:`pycombtop.simplicial_bockstein` computes the primary Bockstein
+operation on cohomology with coefficients in a prime field. It is the
+connecting homomorphism associated to
+
+.. math::
+
+   0 \longrightarrow \mathbb F_p
+     \longrightarrow \mathbb Z/p^2
+     \longrightarrow \mathbb F_p
+     \longrightarrow 0.
+
+At the cochain level, lift a mod-\(p\) cocycle to an integral cochain,
+apply the integral coboundary, divide by \(p\), and reduce modulo \(p\).
+The resulting class is independent of the chosen lift and represents
+
+.. math::
+
+   \beta_p : H^n(X;\mathbb F_p)
+      \longrightarrow H^{n+1}(X;\mathbb F_p).
+
+The implementation supports ordinary and reduced cohomology, relative
+pairs, and any prime characteristic. It reuses the existing explicit
+cohomology bases and exact oriented boundary matrices. The operation
+squares to zero. For \(p=2\), it agrees with \(Sq^1\); it is also a
+graded derivation of the Alexander--Whitney cup product.
+
+For example, on the projective plane the mod-two Bockstein sends the
+degree-one generator to its nonzero degree-two cup square:
+
+.. code-block:: python
+
+   from pycombtop import (
+       projective_plane_complex,
+       simplicial_bockstein,
+       simplicial_steenrod_squares,
+   )
+
+   projective_plane = projective_plane_complex()
+   beta = simplicial_bockstein(projective_plane, reduced=False)
+   squares = simplicial_steenrod_squares(projective_plane, reduced=False)
+   assert beta.bockstein_matrix(1) == squares.square_matrix(1, 1)
+
+The Klein bottle provides a second example: its degree-one mod-two
+cohomology has dimension two, and the Bockstein to degree two has rank one,
+detecting the \(\mathbb Z/2\) summand in integral cohomology. On the torus
+the Bockstein vanishes, since its integral cohomology is torsion-free.
+
+The result stores the underlying :class:`pycombtop.CohomologyResult`
+and one matrix per degree. Rows index the target basis and columns the
+source basis. Matrix entries are canonical residues modulo \(p\).
+The max_faces, max_matrix_entries, max_boundary_entries, and
+max_operation_terms arguments bound enumeration and exact computation;
+exceeding a limit raises :class:`pycombtop.HomologyResourceLimit`.
+
+.. automodule:: pycombtop.bockstein
+   :members:
+   :show-inheritance:
+   :member-order: bysource
