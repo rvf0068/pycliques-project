@@ -297,9 +297,7 @@ def induced_cohomology_map(
     _validate_relative_subcomplex(
         simplicial_map.target, target_relative_to, "target_relative_to"
     )
-    _validate_map_of_pairs(
-        simplicial_map, source_relative_to, target_relative_to
-    )
+    _validate_map_of_pairs(simplicial_map, source_relative_to, target_relative_to)
 
     source_order = _cohomology_vertex_order(simplicial_map.source, source_vertex_order)
     target_order = _cohomology_vertex_order(simplicial_map.target, target_vertex_order)
