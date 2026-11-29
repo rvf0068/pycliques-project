@@ -6,8 +6,29 @@ import importlib
 from typing import Any
 
 import pytest
+import sympy
 
 pycombtop: Any = importlib.import_module("pycombtop")
+
+
+def _multiply(
+    ring: Any,
+    left_degree: int,
+    left: tuple[Any, ...],
+    right_degree: int,
+    right: tuple[Any, ...],
+) -> tuple[Any, ...]:
+    """Multiply arbitrary basis-coordinate vectors using a ring matrix."""
+    right_dimension = ring.cohomology.betti_number(right_degree)
+    tensor_coordinates = [
+        left[i] * right[j]
+        for i in range(len(left))
+        for j in range(right_dimension)
+    ]
+    product = ring.cup_product_matrix(left_degree, right_degree) * sympy.Matrix(
+        tensor_coordinates
+    )
+    return tuple(product)
 
 
 def test_circle_cohomology_ring_has_a_unit_and_zero_generator_square():
@@ -64,6 +85,70 @@ def test_relative_cup_product_is_defined_on_the_quotient_cochains():
     assert ring.betti_numbers == (0, 1, 1)
     assert ring.unit_coordinates is None
     assert ring.cup_product(1, 0, 1, 0) == (1,)
+
+
+def test_associativity_and_unit_on_a_disconnected_complex():
+    complex_ = pycombtop.SimplicialComplex(
+        {0, 1, 2, 3},
+        [{0, 1}, {1, 2}, {0, 2}, {3}],
+    )
+    ring = pycombtop.simplicial_cohomology_ring(complex_, field="Q")
+
+    assert ring.betti_numbers == (2, 1)
+    assert ring.unit_coordinates is not None
+    for degree, dimension in enumerate(ring.betti_numbers):
+        for basis_index in range(dimension):
+            basis_vector = tuple(
+                1 if index == basis_index else 0 for index in range(dimension)
+            )
+            assert _multiply(ring, 0, ring.unit_coordinates, degree, basis_vector) == (
+                basis_vector
+            )
+            assert _multiply(ring, degree, basis_vector, 0, ring.unit_coordinates) == (
+                basis_vector
+            )
+
+    for left_degree, left_dimension in enumerate(ring.betti_numbers):
+        for middle_degree, middle_dimension in enumerate(ring.betti_numbers):
+            for right_degree, right_dimension in enumerate(ring.betti_numbers):
+                if left_degree + middle_degree + right_degree > ring.max_dimension:
+                    continue
+                for left_index in range(left_dimension):
+                    left = tuple(
+                        1 if index == left_index else 0
+                        for index in range(left_dimension)
+                    )
+                    for middle_index in range(middle_dimension):
+                        middle = tuple(
+                            1 if index == middle_index else 0
+                            for index in range(middle_dimension)
+                        )
+                        for right_index in range(right_dimension):
+                            right = tuple(
+                                1 if index == right_index else 0
+                                for index in range(right_dimension)
+                            )
+                            left_product = _multiply(
+                                ring, left_degree, left, middle_degree, middle
+                            )
+                            left_associated = _multiply(
+                                ring,
+                                left_degree + middle_degree,
+                                left_product,
+                                right_degree,
+                                right,
+                            )
+                            right_product = _multiply(
+                                ring, middle_degree, middle, right_degree, right
+                            )
+                            right_associated = _multiply(
+                                ring,
+                                left_degree,
+                                left,
+                                middle_degree + right_degree,
+                                right_product,
+                            )
+                            assert left_associated == right_associated
 
 
 def test_cohomology_ring_respects_an_explicit_vertex_order():
