@@ -227,16 +227,17 @@ def simplicial_integral_cohomology_ring(
         vertex_order=ordered_vertices,
         max_faces=max_faces,
     )
-    class_data = tuple(
-        _class_lattice(
+    class_data = {
+        degree: _class_lattice(
             chains,
             degree,
-            cohomology.cocycle_basis(degree),
+            generators,
             relative_to,
             max_boundary_entries,
         )
-        for degree in range(len(cohomology.cocycle_representatives))
-    )
+        for degree, generators in enumerate(cohomology.cocycle_representatives)
+        if generators
+    }
 
     matrices: list[tuple[sympy.Matrix, ...]] = []
     for p, left_basis in enumerate(cohomology.cocycle_representatives):
