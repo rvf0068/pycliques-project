@@ -11,17 +11,16 @@ from collections.abc import Hashable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
+from .poset_maps import (
+    PosetAdjunctionCertificate,
+    verify_poset_adjunction_certificate,
+)
 from .posets import (
     BeatReduction,
     Poset,
     beat_core,
     lower_fibers,
     verify_beat_reduction,
-)
-
-from .poset_maps import (
-    PosetAdjunctionCertificate,
-    verify_poset_adjunction_certificate,
 )
 
 WeakPointDirection = Literal["lower", "upper"]
