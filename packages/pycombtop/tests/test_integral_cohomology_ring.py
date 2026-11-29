@@ -158,9 +158,7 @@ def test_empty_complex_has_no_integral_cohomology_ring_or_unit():
 
 
 def test_integral_ring_result_validates_degrees_and_indices():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     ring = pycombtop.simplicial_integral_cohomology_ring(circle)
 
     assert ring.cup_product_matrix(5, 0).shape == (0, 0)
@@ -178,9 +176,7 @@ def test_integral_ring_result_validates_degrees_and_indices():
 
 def test_integral_ring_validates_inputs_and_resource_budgets():
     triangle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
 
     with pytest.raises(pycombtop.HomologyResourceLimit):
@@ -199,9 +195,7 @@ def test_integral_ring_validates_inputs_and_resource_budgets():
     with pytest.raises(ValueError, match="subcomplex"):
         pycombtop.simplicial_integral_cohomology_ring(triangle, relative_to=unrelated)
     with pytest.raises(ValueError, match="vertex_order"):
-        pycombtop.simplicial_integral_cohomology_ring(
-            triangle, vertex_order=[0, 1]
-        )
+        pycombtop.simplicial_integral_cohomology_ring(triangle, vertex_order=[0, 1])
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.simplicial_integral_cohomology_ring(triangle, max_faces=0)
     with pytest.raises(ValueError, match="max_product_entries"):
