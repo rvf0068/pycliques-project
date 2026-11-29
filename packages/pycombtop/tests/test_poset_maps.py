@@ -88,7 +88,7 @@ def test_poset_homotopy_certificate_rejects_incomparable_or_incompatible_maps():
     )
 
     other_source = Poset((0, 1), ((1, 0),))
-    incompatible = PosetMap(other_source, diamond, {0: "a", 1: "1"})
+    incompatible = PosetMap(other_source, diamond, {0: "1", 1: "a"})
     assert not verify_poset_homotopy_certificate(
         PosetHomotopyCertificate((first, incompatible))
     )
