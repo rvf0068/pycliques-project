@@ -1,9 +1,9 @@
 """Conservative comparison of finite simplicial homotopy types.
 
 Positive answers require a verified simplicial homotopy-equivalence
-certificate. Negative answers require a mismatch in a selected homology invariant or
-an optional Steenrod-square or graded cohomology-ring rank invariant.
-Matching invariants without a certificate are inconclusive.
+certificate. Negative answers require a mismatch in a selected homology
+invariant or an optional Steenrod-square or graded cohomology-ring rank
+invariant. Matching invariants without a certificate are inconclusive.
 """
 
 from __future__ import annotations
