@@ -294,6 +294,7 @@ def compare_homotopy(
                     )
 
     cohomology_ring_profiles: list[tuple[CoefficientField, int, int, int, int]] = []
+    ring_mismatch: tuple[CoefficientField, int, int, int, int] | None = None
     if compare_cohomology_rings:
         try:
             for field in selected_fields:
@@ -320,47 +321,60 @@ def compare_homotopy(
                             target_ring.cup_product_matrix(left_degree, right_degree),
                             field,
                         )
-                        cohomology_ring_profiles.append(
-                            (
-                                field,
-                                left_degree,
-                                right_degree,
-                                source_rank,
-                                target_rank,
-                            )
+                        profile = (
+                            field,
+                            left_degree,
+                            right_degree,
+                            source_rank,
+                            target_rank,
                         )
-                        if source_rank != target_rank:
-                            coefficient_label = "Q" if field == "Q" else f"GF({field})"
-                            return HomotopyComparisonResult(
-                                status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
-                                reason=(
-                                    f"The cup-product map H^{left_degree} x "
-                                    f"H^{right_degree} -> "
-                                    f"H^{left_degree + right_degree} has different "
-                                    f"ranks over {coefficient_label}; homotopy "
-                                    "equivalences induce isomorphisms of graded "
-                                    "cohomology rings."
-                                ),
-                                field_profiles=tuple(profiles),
-                                diagnostic=certificate_diagnostic,
-                                steenrod_profiles=tuple(steenrod_profiles),
-                                cohomology_ring_profiles=tuple(
-                                    cohomology_ring_profiles
-                                ),
-                            )
+                        cohomology_ring_profiles.append(profile)
+                        if source_rank != target_rank and ring_mismatch is None:
+                            ring_mismatch = profile
         except HomologyResourceLimit as error:
+            if ring_mismatch is None:
+                return HomotopyComparisonResult(
+                    status=HomotopyComparisonStatus.INCONCLUSIVE,
+                    reason=(
+                        "The cohomology-ring comparison exceeded its configured "
+                        "resource limit."
+                    ),
+                    field_profiles=tuple(profiles),
+                    diagnostic=(
+                        f"{certificate_diagnostic} {error}"
+                        if certificate_diagnostic
+                        else str(error)
+                    ),
+                    steenrod_profiles=tuple(steenrod_profiles),
+                    cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                )
+            resource_diagnostic = (
+                "The cohomology-ring comparison stopped after a rank mismatch "
+                f"because its resource limit was reached: {error}"
+            )
+            diagnostic = (
+                f"{certificate_diagnostic} {resource_diagnostic}"
+                if certificate_diagnostic
+                else resource_diagnostic
+            )
+        else:
+            diagnostic = certificate_diagnostic
+
+        if ring_mismatch is not None:
+            field, left_degree, right_degree, _, _ = ring_mismatch
+            coefficient_label = "Q" if field == "Q" else f"GF({field})"
             return HomotopyComparisonResult(
-                status=HomotopyComparisonStatus.INCONCLUSIVE,
+                status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
                 reason=(
-                    "The cohomology-ring comparison exceeded its configured "
-                    "resource limit."
+                    f"The cup-product map H^{left_degree} x "
+                    f"H^{right_degree} -> "
+                    f"H^{left_degree + right_degree} has different "
+                    f"ranks over {coefficient_label}; homotopy "
+                    "equivalences induce isomorphisms of graded "
+                    "cohomology rings."
                 ),
                 field_profiles=tuple(profiles),
-                diagnostic=(
-                    f"{certificate_diagnostic} {error}"
-                    if certificate_diagnostic
-                    else str(error)
-                ),
+                diagnostic=diagnostic,
                 steenrod_profiles=tuple(steenrod_profiles),
                 cohomology_ring_profiles=tuple(cohomology_ring_profiles),
             )
