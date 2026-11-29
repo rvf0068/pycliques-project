@@ -848,7 +848,11 @@ from the tensor products, so they are independent of the chosen cohomology
 bases. A rank mismatch proves that the graded cohomology rings are not
 isomorphic and hence that the complexes are not homotopy equivalent.
 Agreement is only a partial ring fingerprint, not a graded-ring isomorphism
-test, and remains inconclusive.
+test, and remains inconclusive. A second standard regression compares the
+torus with ``S^1 wedge S^1 wedge S^2``: their reduced Betti profiles agree,
+but the rank of ``H^1 tensor H^1 -> H^2`` is one for the torus and zero for
+the sphere wedge. Thus the ring obstruction is not specific to the
+projective-plane example or to torsion phenomena.
 
 The homology face budget, Steenrod matrix-entry and cup-i term budgets, and
 the cohomology multiplication-matrix budget
