@@ -133,10 +133,9 @@ def verify_poset_homotopy_certificate(
     """Verify a finite zig-zag of pointwise comparable order maps."""
     if not isinstance(certificate, PosetHomotopyCertificate):
         return False
-    try:
-        maps = tuple(certificate.maps)
-    except TypeError:
+    if not isinstance(certificate.maps, tuple):
         return False
+    maps = certificate.maps
     if not maps or any(not isinstance(mapping, PosetMap) for mapping in maps):
         return False
 
