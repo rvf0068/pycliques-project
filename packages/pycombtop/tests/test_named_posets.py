@@ -22,6 +22,7 @@ from pycombtop import (
     subgroup_conjugation,
     subgroup_lattice,
 )
+from pycombtop.named_posets import _partition_refinements
 from sympy.combinatorics.named_groups import (
     AbelianGroup,
     CyclicGroup,
@@ -216,3 +217,65 @@ def test_subgroup_validation_and_budgets():
         subgroup_lattice(group, max_subgroups=5)
     assert len(subgroup_lattice(group, max_subgroups=6)) == 6
     assert len(subgroup_lattice(group, max_group_order=None, max_subgroups=None)) == 6
+
+
+def test_boolean_lattice_arbitrary_rank_selection():
+    selected = boolean_lattice(4, ranks=(1, 3))
+    assert len(selected) == 8
+    assert {len(face) for face in selected} == {1, 3}
+    assert selected == boolean_lattice(4).induced(selected)
+    assert selected.lower_covers(frozenset({0, 1, 2})) == {
+        frozenset({0}),
+        frozenset({1}),
+        frozenset({2}),
+    }
+
+    assert len(boolean_lattice(4, ranks=())) == 0
+    combined = boolean_lattice(4, min_rank=1, max_rank=3, ranks=(0, 2, 3, 4))
+    assert combined == boolean_lattice(4, ranks=(2, 3))
+    assert boolean_lattice(4, proper=True, ranks=range(5)) == boolean_lattice(
+        4, proper=True
+    )
+
+    for invalid in ((-1,), (5,), (True,), (1.5,), 2):
+        with pytest.raises(ValueError):
+            boolean_lattice(4, ranks=invalid)
+
+
+def test_partition_lattice_arbitrary_rank_selection():
+    selected = partition_lattice(4, ranks=(0, 2, 3))
+    bottom = frozenset(frozenset({vertex}) for vertex in range(4))
+    rank_two = {part for part in partition_lattice(4) if len(part) == 2}
+    top = frozenset({frozenset(range(4))})
+
+    assert len(selected) == 9
+    assert selected == partition_lattice(4).induced(selected)
+    assert selected.minimal_elements() == {bottom}
+    assert selected.maximal_elements() == {top}
+    assert selected.lower_covers(top) == rank_two
+    assert all(selected.lower_covers(part) == {bottom} for part in rank_two)
+    assert selected.leq(bottom, top)
+
+    combined = partition_lattice(4, min_rank=1, max_rank=3, ranks=(0, 2, 3))
+    assert combined == partition_lattice(4, ranks=(2, 3))
+    assert partition_lattice(4, proper=True, ranks=range(4)) == partition_lattice(
+        4, proper=True
+    )
+    assert len(partition_lattice(4, ranks=())) == 0
+
+    for invalid in ((-1,), (4,), (True,), (1.5,), 2):
+        with pytest.raises(ValueError):
+            partition_lattice(4, ranks=invalid)
+
+
+def test_partition_refinement_generator_edge_cases():
+    assert list(_partition_refinements(frozenset(), 0)) == [frozenset()]
+    assert list(_partition_refinements(frozenset(), 1)) == []
+
+    coarse = frozenset({frozenset({0, 1, 2}), frozenset({3})})
+    expected = {
+        part
+        for part in partition_lattice(4)
+        if len(part) == 3 and refines(part, coarse)
+    }
+    assert set(_partition_refinements(coarse, 3)) == expected

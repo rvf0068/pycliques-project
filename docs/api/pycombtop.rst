@@ -282,7 +282,13 @@ All named constructors return the same ``Poset`` type, so the existing
 order-complex, finite-space and clique-graph tools apply without adapters.
 The Boolean lattice uses subset cardinality as rank; the partition lattice
 uses the number of elements minus the number of blocks. Both support
-inclusive rank intervals and removal of the original minimum and maximum.
+inclusive rank intervals through ``min_rank`` and ``max_rank``, as well as arbitrary
+rank-selected subposets through ``ranks``. The ``ranks`` argument selects original
+lattice ranks; it is intersected with the interval when both forms of
+selection are supplied. Relations across omitted ranks are retained, so the
+result is the induced subposet, not a deletion of cover edges that happen to
+cross an omitted level. The ``proper`` option additionally removes the original
+minimum and maximum.
 The proper part of the Boolean lattice on four elements has the homotopy
 type of a 2-sphere; the proper part of the partition lattice on four
 elements has the homotopy type of a wedge of six circles.
@@ -300,6 +306,13 @@ elements has the homotopy type of a wedge of six circles.
    assert betti_numbers_sc(order_complex(B)) == [0, 0, 1]
    Pi = partition_lattice(4, proper=True)
    assert betti_numbers_sc(order_complex(Pi)) == [0, 6]
+
+   B_selected = boolean_lattice(4, ranks=(1, 3))
+   assert len(B_selected) == 8
+   assert B_selected.leq(frozenset({0}), frozenset({0, 1, 2}))
+
+   Pi_selected = partition_lattice(4, ranks=(0, 2, 3))
+   assert len(Pi_selected) == 9
 
 The reusable partition enumeration, refinement, indexed comparability
 graph and induced symmetric-group permutation helpers formerly in
