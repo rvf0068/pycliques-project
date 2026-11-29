@@ -218,6 +218,7 @@ def test_cohomology_ring_rank_mismatch_proves_not_homotopy_equivalent():
     assert enriched.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
     assert enriched.is_equivalent is False
     assert (2, 2, 2, 1, 0) in enriched.cohomology_ring_profiles
+    assert ("Q", 2, 2, 1, 0) in enriched.cohomology_ring_profiles
     assert "cup-product map" in enriched.reason
 
     rational = pycombtop.compare_homotopy(
