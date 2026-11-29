@@ -432,9 +432,7 @@ def compare_homotopy(
                 cohomology_ring_profiles=tuple(cohomology_ring_profiles),
             )
 
-        max_degree = max(
-            source_integral.max_dimension, target_integral.max_dimension
-        )
+        max_degree = max(source_integral.max_dimension, target_integral.max_dimension)
         for degree in range(max_degree + 1):
             source_rank = source_integral.betti_number(degree)
             target_rank = target_integral.betti_number(degree)
