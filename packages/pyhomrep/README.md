@@ -185,7 +185,7 @@ actual poset labels; the resulting `PermutationAction` uses
 homology, integral homology, and signed orbit chains.
 
 For the Boolean lattice on three elements restricted to ranks 1 and 2,
-the order complex is a six-cycle. The natural \\(S_3\\)-action induces the
+the order complex is a six-cycle. The natural \(S_3\)-action induces the
 sign representation on its first homology:
 
 ```python
