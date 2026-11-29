@@ -154,7 +154,7 @@ def _assert_matrices_agree_as_abelian_group_maps(actual, expected, torsion):
             )
         else:
             assert actual[row, :] == expected[row, :]
-    
+
 
 def test_integral_homology_maps_are_functorial_with_torsion():
     projective_plane = pycombtop.projective_plane_complex()
@@ -191,16 +191,15 @@ def test_integral_homology_maps_are_functorial_with_torsion():
     assert include_map.target_torsion_invariants == (2, 2)
     assert fold_map.source_torsion_invariants == (2, 2)
     assert fold_map.target_torsion_invariants == (2,)
-    assert composite_map.matrix == pycombtop.induced_integral_homology_map(
-        pycombtop.SimplicialMap(
-            projective_plane,
-            projective_plane,
-            {vertex: vertex for vertex in range(6)},
-        ),
-        1,
-        source_vertex_order=range(6),
-        target_vertex_order=range(6),
-    ).matrix
+    identity = pycombtop.SimplicialMap(
+        projective_plane,
+        projective_plane,
+        {vertex: vertex for vertex in range(6)},
+    )
+    identity_map = pycombtop.induced_integral_homology_map(
+        identity, 1, source_vertex_order=range(6), target_vertex_order=range(6)
+    )
+    assert composite_map.matrix == identity_map.matrix
 
     _assert_matrices_agree_as_abelian_group_maps(
         fold_map.matrix * include_map.matrix,
