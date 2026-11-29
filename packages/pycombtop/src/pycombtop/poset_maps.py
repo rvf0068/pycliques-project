@@ -12,10 +12,10 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from .posets import Poset
+
 if TYPE_CHECKING:
     from .simplicial_maps import SimplicialMap
-
-from .posets import Poset
 
 
 class PosetMap:
