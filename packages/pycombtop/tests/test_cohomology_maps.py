@@ -199,7 +199,6 @@ def test_invalid_maps_pairs_fields_degrees_and_budgets_are_rejected():
         pycombtop.induced_cohomology_map(identity, 2, max_faces=0)
 
 
-
 def test_degenerate_edge_map_and_independent_vertex_orientations():
     source = _circle((0, 1, 2, 3))
     target = _circle()
@@ -242,9 +241,7 @@ def test_ambiguous_vertex_labels_use_the_cohomology_order_fallback():
         complex_, complex_, {first: first, second: second}
     )
 
-    result = pycombtop.induced_cohomology_map(
-        identity, 0, field="Q", reduced=False
-    )
+    result = pycombtop.induced_cohomology_map(identity, 0, field="Q", reduced=False)
     assert result.matrix == sympy.eye(1)
 
 
@@ -260,17 +257,11 @@ def test_target_relative_subcomplex_validation_and_empty_source_pair():
     with pytest.raises(TypeError, match="target_relative_to"):
         pycombtop.induced_cohomology_map(identity, 2, target_relative_to=object())
     with pytest.raises(ValueError, match="target_relative_to"):
-        pycombtop.induced_cohomology_map(
-            identity, 2, target_relative_to=unrelated
-        )
+        pycombtop.induced_cohomology_map(identity, 2, target_relative_to=unrelated)
     with pytest.raises(ValueError, match="vertex_order"):
-        pycombtop.induced_cohomology_map(
-            identity, 2, source_vertex_order=(0, 0, 2)
-        )
+        pycombtop.induced_cohomology_map(identity, 2, source_vertex_order=(0, 0, 2))
     with pytest.raises(ValueError, match="vertex_order"):
-        pycombtop.induced_cohomology_map(
-            identity, 2, target_vertex_order=(0, 1)
-        )
+        pycombtop.induced_cohomology_map(identity, 2, target_vertex_order=(0, 1))
 
     relative = pycombtop.induced_cohomology_map(
         identity,
@@ -285,9 +276,7 @@ def test_target_relative_subcomplex_validation_and_empty_source_pair():
 def test_trivial_group_action_returns_the_cohomology_basis_without_matrices():
     circle = _circle()
     action = pycombtop.PermutationAction((0, 1, 2), ())
-    result = pycombtop.induced_cohomology_action(
-        action, circle, 1, field="Q"
-    )
+    result = pycombtop.induced_cohomology_action(action, circle, 1, field="Q")
     ordinary = pycombtop.simplicial_cohomology(circle, field="Q")
     assert result.basis == ordinary.cocycle_basis(1)
     assert result.generator_matrices == ()
@@ -306,17 +295,11 @@ def test_group_action_rejects_invalid_arguments_and_resource_limits():
     with pytest.raises(ValueError, match="prime"):
         pycombtop.induced_cohomology_action(action, circle, 1, field=4)
     with pytest.raises(TypeError, match="relative_to"):
-        pycombtop.induced_cohomology_action(
-            action, circle, 1, relative_to=object()
-        )
+        pycombtop.induced_cohomology_action(action, circle, 1, relative_to=object())
     with pytest.raises(ValueError, match="vertex_order"):
-        pycombtop.induced_cohomology_action(
-            action, circle, 1, vertex_order=(0, 0, 2)
-        )
+        pycombtop.induced_cohomology_action(action, circle, 1, vertex_order=(0, 0, 2))
     with pytest.raises(ValueError, match="max_faces"):
-        pycombtop.induced_cohomology_action(
-            action, circle, 1, max_faces=0
-        )
+        pycombtop.induced_cohomology_action(action, circle, 1, max_faces=0)
 
 def test_group_action_rejects_noninvariant_complex_or_relative_subcomplex():
     circle = _circle()
