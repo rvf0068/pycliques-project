@@ -200,6 +200,12 @@ cohomology has dimension two, and the Bockstein to degree two has rank one,
 detecting the \(\mathbb Z/2\) summand in integral cohomology. On the torus
 the Bockstein vanishes, since its integral cohomology is torsion-free.
 
+Odd-primary torsion is tested on the Moore space \(M(\mathbb Z/3,1)\), the
+mapping cone of a degree-three map of the circle. Its integral second
+cohomology is \(\mathbb Z/3\), and \(\beta_3:H^1(-;\mathbb F_3)\to
+H^2(-;\mathbb F_3)\) is nonzero. Thus the implementation is tested on
+nonzero Bockstein classes at both the prime two and an odd prime.
+
 The result stores the underlying :class:`pycombtop.CohomologyResult`
 and one matrix per degree. Rows index the target basis and columns the
 source basis. Matrix entries are canonical residues modulo \(p\).
