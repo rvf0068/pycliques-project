@@ -89,6 +89,7 @@ def _normalize_sparse_vector(
     vector: dict[int, CohomologyScalar], field: CoefficientField
 ) -> dict[int, CohomologyScalar]:
     """Normalize sparse coordinates in the selected coefficient field."""
+    normalized: dict[int, CohomologyScalar]
     if field == "Q":
         normalized = {index: Fraction(value) for index, value in vector.items()}
     else:
