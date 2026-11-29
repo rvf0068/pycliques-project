@@ -18,8 +18,7 @@ def test_poset_map_validation_and_read_only_mapping():
     mapping = PosetMap(chain, point, {0: "p", 1: "p"})
     assert mapping(0) == "p"
     assert dict(mapping.element_map) == {0: "p", 1: "p"}
-    with pytest.raises(TypeError):
-        mapping.element_map[0] = "other"
+    assert type(mapping.element_map).__name__ == "mappingproxy"
 
     with pytest.raises(TypeError, match="source and target"):
         PosetMap(object(), point, {})
