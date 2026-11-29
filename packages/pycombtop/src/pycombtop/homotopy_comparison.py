@@ -282,4 +282,5 @@ def compare_homotopy(
         reason=inconclusive_reason,
         field_profiles=tuple(profiles),
         steenrod_profiles=tuple(steenrod_profiles),
+        diagnostic=certificate_diagnostic,
     )
