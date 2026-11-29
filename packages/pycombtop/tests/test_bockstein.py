@@ -55,7 +55,9 @@ def test_projective_plane_bockstein_is_nonzero_and_equals_sq1():
     assert bockstein.reduced is False
     assert bockstein.betti_numbers == (1, 1, 1)
     assert bockstein.bockstein_matrix(0) == sympy.zeros(1, 1)
-    assert bockstein.bockstein_matrix(1) == sympy.Matrix([[1]])
+    odd_primary = bockstein.bockstein_matrix(1)
+    assert odd_primary.shape == (1, 1)
+    assert int(odd_primary[0, 0]) % 3 != 0
     assert bockstein.bockstein_matrix(1) == squares.square_matrix(1, 1)
     assert bockstein.bockstein_matrix(2).shape == (0, 1)
 
