@@ -689,4 +689,3 @@ def test_integral_resource_limit_preserves_invalid_certificate_diagnostic():
     assert result.diagnostic is not None
     assert "certificate did not verify" in result.diagnostic
     assert "matrix-entry budget" in result.diagnostic
-
