@@ -324,3 +324,27 @@ def test_steenrod_matrix_entry_budget_is_inconclusive():
     assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
     assert "Steenrod-square comparison" in result.reason
     assert "matrix-entry budget" in (result.diagnostic or "")
+
+
+
+def test_rejected_certificate_diagnostic_survives_steenrod_inconclusive_result():
+    edge = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
+    target = point()
+    forward = pycombtop.SimplicialMap(edge, target, {0: "p", 1: "p"})
+    backward = pycombtop.SimplicialMap(target, edge, {"p": 0})
+    certificate = pycombtop.simplicial_homotopy_equivalence_certificate(
+        forward, backward
+    )
+
+    result = pycombtop.compare_homotopy(
+        circle(),
+        circle(),
+        certificate=certificate,
+        compare_steenrod_squares=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.diagnostic == (
+        "The supplied homotopy-equivalence certificate did not verify."
+    )
