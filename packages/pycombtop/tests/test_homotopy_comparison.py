@@ -292,3 +292,37 @@ def test_steenrod_comparison_limits_and_validation():
             sphere_wedge,
             max_steenrod_operation_terms=0,
         )
+
+
+
+def test_matching_homology_and_steenrod_ranks_remain_inconclusive():
+    projective_plane = _kuehnel_cp2()
+
+    result = pycombtop.compare_homotopy(
+        projective_plane,
+        projective_plane,
+        compare_steenrod_squares=True,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.is_equivalent is None
+    assert result.steenrod_profiles
+    assert all(source == target for _, _, source, target in result.steenrod_profiles)
+
+
+def test_steenrod_matrix_entry_budget_is_inconclusive():
+    projective_plane = _kuehnel_cp2()
+    sphere_wedge = _sphere_2_wedge_sphere_4()
+
+    result = pycombtop.compare_homotopy(
+        projective_plane,
+        sphere_wedge,
+        compare_steenrod_squares=True,
+        max_steenrod_matrix_entries=1,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert "Steenrod-square comparison" in result.reason
+    assert "matrix-entry budget" in (result.diagnostic or "")
