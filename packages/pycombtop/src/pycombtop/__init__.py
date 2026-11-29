@@ -32,10 +32,6 @@ from .cohomology_ring import (
     CohomologyRingResult,
     simplicial_cohomology_ring,
 )
-from .integral_cohomology_ring import (
-    IntegralCohomologyRingResult,
-    simplicial_integral_cohomology_ring,
-)
 from .complex_operations import (
     alexander_dual,
     barycentric_subdivision,
@@ -161,6 +157,10 @@ from .indexed_relative_collapse import (
 from .integral_cohomology_maps import (
     IntegralCohomologyMapResult,
     induced_integral_cohomology_map,
+)
+from .integral_cohomology_ring import (
+    IntegralCohomologyRingResult,
+    simplicial_integral_cohomology_ring,
 )
 from .integral_homology_maps import (
     IntegralHomologyMapResult,
