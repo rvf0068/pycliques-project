@@ -11,6 +11,21 @@ import sympy
 pycombtop: Any = importlib.import_module("pycombtop")
 
 
+def _moore_space_z3() -> Any:
+    """Triangulate the mapping cone of the degree-three map S^1 -> S^1."""
+    facets = []
+    for index in range(9):
+        current = 9 + index % 3
+        following = 9 + (index + 1) % 3
+        facets.append({index, (index + 1) % 9, following})
+        facets.append({index, current, following})
+    for index in range(3):
+        current = 9 + index
+        following = 9 + (index + 1) % 3
+        facets.append({12, current, following})
+    return pycombtop.SimplicialComplex(set(range(13)), facets)
+
+
 def _multiply(
     ring: Any,
     left_degree: int,
@@ -55,6 +70,22 @@ def test_klein_bottle_bockstein_detects_integral_two_torsion():
     assert bockstein.bockstein_matrix(1).shape == (1, 2)
     assert bockstein.bockstein_matrix(1).rank() == 1
     assert bockstein.bockstein_matrix(0) == sympy.zeros(2, 1)
+
+
+
+def test_odd_primary_bockstein_detects_three_torsion():
+    moore_space = _moore_space_z3()
+    integral = pycombtop.integral_simplicial_cohomology(
+        moore_space, reduced=False
+    )
+    bockstein = pycombtop.simplicial_bockstein(
+        moore_space, prime=3, reduced=False
+    )
+
+    assert integral.betti_numbers == (1, 0, 0)
+    assert integral.torsion_invariants == ((), (), (3,))
+    assert bockstein.betti_numbers == (1, 1, 1)
+    assert bockstein.bockstein_matrix(1) == sympy.Matrix([[1]])
 
 
 def test_bockstein_vanishes_on_torus_for_two_and_three():
