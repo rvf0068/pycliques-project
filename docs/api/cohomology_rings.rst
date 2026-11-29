@@ -90,7 +90,9 @@ class of (RP^2, point) is nonzero over GF(2).
 
 This API computes ordinary, not reduced, cohomology. Coefficient fields,
 vertex ordering, and the max_faces resource budget follow the conventions of
-:func:\`pycombtop.simplicial_cohomology\`. Integral cup products are not
+The max_product_entries argument bounds the total size of the multiplication
+matrices and raises HomologyResourceLimit before allocation when the requested
+output would exceed the budget.\n:func:\`pycombtop.simplicial_cohomology\`. Integral cup products are not
 included in this increment because the integral cohomology API currently
 returns group invariants rather than explicit integral cocycle
 representatives.
