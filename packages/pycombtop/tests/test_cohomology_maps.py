@@ -145,8 +145,7 @@ def test_nontrivial_reduced_zero_cohomology_representation():
     assert rotation_matrix**3 == identity
     assert reflection_matrix**2 == identity
     assert (
-        reflection_matrix * rotation_matrix * reflection_matrix
-        == rotation_matrix**-1
+        reflection_matrix * rotation_matrix * reflection_matrix == rotation_matrix**-1
     )
 
 
