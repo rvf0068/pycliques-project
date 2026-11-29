@@ -14,6 +14,11 @@ from .closed_trace_contractibility import (
     ClosedTraceResult,
     check_closed_trace_contractibility,
 )
+from .cohomology import (
+    CocycleRepresentative,
+    CohomologyResult,
+    simplicial_cohomology,
+)
 from .complex_operations import (
     alexander_dual,
     barycentric_subdivision,
@@ -532,6 +537,10 @@ __all__ = [
     "CoveringSearchResult",
     "CoveringSearchStatus",
     "search_covering_divergence",
+    # exact simplicial cohomology
+    "CocycleRepresentative",
+    "CohomologyResult",
+    "simplicial_cohomology",
     # unified exact simplicial homology
     "HomologyResourceLimit",
     "HomologyResult",

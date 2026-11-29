@@ -78,6 +78,59 @@ group-action matrices or the action on torsion subgroups.
    :member-order: bysource
 
 
+Simplicial cohomology
+---------------------
+
+Use simplicial_cohomology for exact cohomology of a finite simplicial complex
+or a relative pair. The coefficient field is GF(p), where p is prime, or the
+rationals (selected with field="Q"). Both reduced and ordinary conventions
+are supported. Relative cohomology uses the quotient cochain complex and
+follows the same reduced-relative convention as simplicial_homology.
+
+Unlike a Betti profile alone, CohomologyResult also stores explicit sparse
+cocycle representatives. For each degree, cocycle_basis(d) returns
+representatives whose cohomology classes form a basis of H^d. Each
+CocycleRepresentative stores nonzero coefficients on oriented simplices;
+as_dict() returns a mapping from the ordered vertex tuple of each simplex
+to its coefficient. Finite-field coefficients are canonical integers modulo
+p, and rational coefficients are Fractions. The selected vertex_order
+determines the displayed orientations and coordinates.
+
+The implementation uses the duals of the existing exact simplicial boundary
+maps and sparse Gaussian elimination over the selected field. It does not
+infer cohomology from homology ranks, use floating-point arithmetic, or
+require a second chain-basis implementation. The face budget raises
+HomologyResourceLimit rather than returning partial data. Integral
+cohomology, induced cohomology maps, and cup products are planned as
+subsequent increments.
+
+.. code-block:: python
+
+   from pycombtop import (
+       projective_plane_complex,
+       simplicial_cohomology,
+   )
+
+   X = projective_plane_complex()
+   mod_two = simplicial_cohomology(X, field=2)
+   rational = simplicial_cohomology(X, field="Q")
+
+   assert mod_two.betti_numbers == (0, 1, 1)
+   assert rational.betti_numbers == (0, 0, 0)
+   alpha = mod_two.cocycle_basis(1)[0]
+   assert alpha.degree == 1
+   assert alpha.as_dict()
+
+For a pair, pass the subcomplex as relative_to. Cocycle coefficients are
+then supported on the quotient chain basis, so simplices belonging to the
+relative subcomplex do not occur in the returned representatives.
+
+.. automodule:: pycombtop.cohomology
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+
 Homotopy Type
 -------------
 
