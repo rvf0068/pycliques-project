@@ -337,7 +337,7 @@ representations.
 
 The integral action interface also provides
 `rational_invariant_betti_number(r)`. It computes the dimension of the
-fixed subspace of (H_r(X;\mathbb{Q})) from the free-to-free blocks of the
+fixed subspace of \\(H_r(X;\mathbb{Q})\\) from the free-to-free blocks of the
 integral generator maps. For a finite group, this agrees with
 `OrbitChainComplex.betti_number(r)`, which computes rational signed
 coinvariant homology. Torsion is retained by the integral maps themselves
