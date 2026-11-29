@@ -335,8 +335,7 @@ def induced_integral_cohomology_map(
                     "induced cohomology map violates a torsion relation"
                 )
         if any(
-            matrix[row, column]
-            for row in range(codomain_torsion_count, matrix.rows)
+            matrix[row, column] for row in range(codomain_torsion_count, matrix.rows)
         ):
             raise ArithmeticError(
                 "torsion generator maps nontrivially to a free summand"

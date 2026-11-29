@@ -123,7 +123,7 @@ def test_constant_circle_map_kills_integral_first_cohomology():
 
 
 def test_pullback_from_projective_plane_to_a_point_kills_the_torsion_class():
-    point = pycombtop.SimplicialComplex({"*" }, [{"*"}])
+    point = pycombtop.SimplicialComplex({"*"}, [{"*"}])
     projective_plane = pycombtop.projective_plane_complex()
     inclusion = pycombtop.SimplicialMap(point, projective_plane, {"*": 0})
 
@@ -177,9 +177,7 @@ def test_ambient_chain_map_budget_applies_before_relative_restriction():
 
 def test_induced_integral_cohomology_map_validates_arguments_pairs_and_budgets():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    boundary = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    boundary = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     identity = pycombtop.SimplicialMap(disk, disk, {0: 0, 1: 1, 2: 2})
     unrelated = pycombtop.SimplicialComplex({0, 1, 3}, [{0, 1, 3}])
     edge = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}])

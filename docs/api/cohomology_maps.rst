@@ -90,7 +90,7 @@ independently for source and target complexes. The same stable-order
 fallback as the cohomology routine is used when orders are omitted.
 
 Integral cohomology with integer coefficients
---------------------------------------------
+---------------------------------------------
 
 The integral analogue,
 :func:`pycombtop.induced_integral_cohomology_map`, computes the same
