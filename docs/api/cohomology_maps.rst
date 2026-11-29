@@ -115,7 +115,6 @@ subcomplex must be invariant under every generator.
    from pycombtop import (
        PermutationAction,
        induced_cohomology_action,
-       simplicial_cohomology,
        SimplicialComplex,
    )
 
