@@ -201,9 +201,10 @@ def partition_lattice(
     if not isinstance(n, int) or isinstance(n, bool) or n < 0:
         raise ValueError("n must be a nonnegative integer")
     maximum_rank = max(0, n - 1)
-    selected = set(
-        _selected_ranks(maximum_rank, min_rank, max_rank, proper, ranks)
+    selected_ranks = _selected_ranks(
+        maximum_rank, min_rank, max_rank, proper, ranks
     )
+    selected = set(selected_ranks)
     parts = [part for part in _partitions(n) if n - len(part) in selected]
     if len(selected_ranks) < 2 or all(
         upper == lower + 1
