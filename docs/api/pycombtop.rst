@@ -290,7 +290,7 @@ order-preserving maps in which each consecutive pair is pointwise
 comparable in one direction across the entire source. The direction may
 change along the zig-zag. **PosetHomotopyCertificate** stores the maps,
 and **verify_poset_homotopy_certificate** replays these conditions.
-A **PosetHomotopyEquivalenceCertificate** additionally supplies maps in
+A **``PosetHomotopyEquivalenceCertificate``** additionally supplies maps in
 both directions and homotopies of both composites to the corresponding
 identities; **verify_poset_homotopy_equivalence** checks the endpoints as
 well as every intermediate comparison.
@@ -305,7 +305,7 @@ criterion.
 
    from pycombtop import (
        Poset, PosetMap, PosetHomotopyCertificate,
-       PosetHomotopyEquivalenceCertificate, compose_poset_maps,
+       ``PosetHomotopyEquivalenceCertificate``, compose_poset_maps,
        identity_poset_map, verify_poset_homotopy_equivalence,
    )
 
@@ -322,7 +322,7 @@ criterion.
    target_homotopy = PosetHomotopyCertificate((
        compose_poset_maps(backward, forward), identity_poset_map(Q)
    ))
-   certificate = PosetHomotopyEquivalenceCertificate(
+   certificate = ``PosetHomotopyEquivalenceCertificate``(
        forward, backward, source_homotopy, target_homotopy
    )
    assert verify_poset_homotopy_equivalence(certificate)
@@ -337,22 +337,22 @@ Galois connections and Quillen fibers
 -------------------------------------
 
 A finite-poset adjunction consists of order-preserving maps
-f: P -> Q and g: Q -> P with f(p) <= q exactly when p <= g(q).
-PosetAdjunctionCertificate stores the two maps;
-verify_poset_adjunction_certificate checks the equivalent unit and
-counit inequalities p <= g(f(p)) and f(g(q)) <= q.
+``f: P -> Q`` and ``g: Q -> P`` with ``f(p) <= q`` exactly when ``p <= g(q)``.
+``PosetAdjunctionCertificate`` stores the two maps;
+``verify_poset_adjunction_certificate`` checks the equivalent unit and
+counit inequalities ``p <= g(f(p))`` and ``f(g(q)) <= q``.
 
 A verified adjunction immediately supplies a finite-space homotopy
 equivalence: the unit and counit are pointwise comparisons between the
 two composites and the identity maps. Use
-poset_homotopy_equivalence_from_adjunction to build the existing
-PosetHomotopyEquivalenceCertificate. No separate homotopy framework
+``poset_homotopy_equivalence_from_adjunction`` to build the existing
+``PosetHomotopyEquivalenceCertificate``. No separate homotopy framework
 is introduced.
 
 The same adjunction gives a Quillen-A fiber certificate for the left
 adjoint. For each q in Q, the lower fiber is exactly the principal
-ideal P_{<= g(q)}, so it has greatest element g(q) and is beat-reducible
-to a singleton. The helper quillen_fiber_certificate_from_adjunction
+ideal ``P_{<= g(q)}``, so it has greatest element g(q) and is beat-reducible
+to a singleton. The helper ``quillen_fiber_certificate_from_adjunction``
 delegates the actual, replayable reductions to the existing Quillen-fiber
 certificate code. The resulting Quillen certificate proves homotopy
 equivalence of the order complexes by Quillen's Theorem A; this is a
@@ -376,13 +376,13 @@ homotopy certificate above.
    g = PosetMap(Q, P, {"a": 1, "b": 2})
    adjunction = PosetAdjunctionCertificate(f, g)
 
-   assert verify_poset_adjunction_certificate(adjunction)
-   finite_space_equivalence = poset_homotopy_equivalence_from_adjunction(
+   assert ``verify_poset_adjunction_certificate``(adjunction)
+   finite_space_equivalence = ``poset_homotopy_equivalence_from_adjunction``(
        adjunction
    )
    assert verify_poset_homotopy_equivalence(finite_space_equivalence)
 
-   quillen = quillen_fiber_certificate_from_adjunction(adjunction)
+   quillen = ``quillen_fiber_certificate_from_adjunction``(adjunction)
    assert verify_quillen_fiber_certificate(P, Q, f.element_map, quillen)
 
 .. automodule:: pycombtop.quillen_certificates
