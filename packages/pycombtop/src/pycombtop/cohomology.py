@@ -18,9 +18,7 @@ from .simplex import SimplicialComplex
 from .simplicial_maps import _ordered_vertices
 
 CohomologyScalar = int | Fraction
-CocycleCoefficients = tuple[
-    tuple[tuple[Hashable, ...], CohomologyScalar], ...
-]
+CocycleCoefficients = tuple[tuple[tuple[Hashable, ...], CohomologyScalar], ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,9 +176,7 @@ def _kernel_basis(
                 pivot_relations[pivot] = _scale_sparse_vector(relation, inverse, field)
                 break
             factor = vector[pivot]
-            vector = _subtract_scaled_sparse_vector(
-                vector, pivot_vector, factor, field
-            )
+            vector = _subtract_scaled_sparse_vector(vector, pivot_vector, factor, field)
             relation = _subtract_scaled_sparse_vector(
                 relation, pivot_relations[pivot], factor, field
             )
@@ -286,9 +282,7 @@ def simplicial_cohomology(
         return CohomologyResult((), (), field, reduced, relative_to is not None)
 
     top = max(basis)
-    has_augmentation = reduced and (
-        relative_to is None or not relative_to.facet_set
-    )
+    has_augmentation = reduced and (relative_to is None or not relative_to.facet_set)
     empty_simplex_basis: tuple[tuple[Hashable, ...], ...] = ((),)
     representatives_by_degree: list[tuple[CocycleRepresentative, ...]] = []
     betti_numbers: list[int] = []
@@ -305,9 +299,7 @@ def simplicial_cohomology(
         else:
             incoming_source_basis = basis.get(degree - 1, ())
         incoming_columns = _coboundary_columns(incoming_source_basis, degree_basis)
-        outgoing_columns = _coboundary_columns(
-            degree_basis, basis.get(degree + 1, ())
-        )
+        outgoing_columns = _coboundary_columns(degree_basis, basis.get(degree + 1, ()))
 
         span_pivots: dict[int, dict[int, CohomologyScalar]] = {}
         for coboundary in incoming_columns:

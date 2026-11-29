@@ -78,9 +78,7 @@ def _assert_cocycle_representatives_are_cocycles(
 
 
 def test_cohomology_of_circle_has_explicit_rational_and_finite_field_cocycles():
-    circle = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    circle = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
 
     for field in (2, 3, "Q"):
         result = pycombtop.simplicial_cohomology(circle, field=field)
@@ -105,9 +103,7 @@ def test_cohomology_of_circle_has_explicit_rational_and_finite_field_cocycles():
 
 def test_reduced_and_ordinary_cohomology_in_degree_zero():
     point = pycombtop.SimplicialComplex({"p"}, [{"p"}])
-    disconnected = pycombtop.SimplicialComplex(
-        {"left", "right"}, [{"left"}, {"right"}]
-    )
+    disconnected = pycombtop.SimplicialComplex({"left", "right"}, [{"left"}, {"right"}])
 
     assert pycombtop.simplicial_cohomology(point).betti_numbers == (0,)
     ordinary_point = pycombtop.simplicial_cohomology(point, reduced=False)
@@ -117,9 +113,7 @@ def test_reduced_and_ordinary_cohomology_in_degree_zero():
     }
 
     reduced = pycombtop.simplicial_cohomology(disconnected, field="Q")
-    ordinary = pycombtop.simplicial_cohomology(
-        disconnected, field="Q", reduced=False
-    )
+    ordinary = pycombtop.simplicial_cohomology(disconnected, field="Q", reduced=False)
     assert reduced.betti_numbers == (1,)
     assert ordinary.betti_numbers == (2,)
     assert len(reduced.cocycle_basis(0)) == 1
@@ -129,9 +123,7 @@ def test_reduced_and_ordinary_cohomology_in_degree_zero():
 
 
 def test_projective_plane_cohomology_detects_characteristic_two():
-    projective_plane = pycombtop.SimplicialComplex(
-        {1, 2, 3, 4, 5, 6}, RP2_FACETS
-    )
+    projective_plane = pycombtop.SimplicialComplex({1, 2, 3, 4, 5, 6}, RP2_FACETS)
 
     mod_two = pycombtop.simplicial_cohomology(projective_plane, field=2)
     mod_three = pycombtop.simplicial_cohomology(projective_plane, field=3)
@@ -167,15 +159,11 @@ def test_cohomology_dimensions_agree_with_homology_for_standard_surfaces():
 
 def test_relative_cohomology_of_pairs_and_void_subcomplex():
     disk = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1, 2}])
-    boundary = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}]
-    )
+    boundary = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}, {0, 2}])
     point = pycombtop.SimplicialComplex({0}, [{0}])
     void = pycombtop.SimplicialComplex(set(), [])
 
-    disk_pair = pycombtop.simplicial_cohomology(
-        disk, relative_to=boundary, field="Q"
-    )
+    disk_pair = pycombtop.simplicial_cohomology(disk, relative_to=boundary, field="Q")
     circle_pair = pycombtop.simplicial_cohomology(
         boundary, relative_to=point, field="Q"
     )
@@ -190,9 +178,7 @@ def test_relative_cohomology_of_pairs_and_void_subcomplex():
     assert circle_pair.relative is True
     assert reduced_void_pair.betti_numbers == reduced_absolute.betti_numbers
     assert disk_pair.cocycle_basis(2)
-    _assert_cocycle_representatives_are_cocycles(
-        disk, disk_pair, relative_to=boundary
-    )
+    _assert_cocycle_representatives_are_cocycles(disk, disk_pair, relative_to=boundary)
     _assert_cocycle_representatives_are_cocycles(
         boundary, circle_pair, relative_to=point
     )
@@ -238,9 +224,11 @@ def test_cohomology_face_budget_and_input_validation():
 
     with pytest.raises(pycombtop.HomologyResourceLimit):
         pycombtop.simplicial_cohomology(triangle, max_faces=6)
-    assert pycombtop.simplicial_cohomology(
-        triangle, max_faces=7
-    ).betti_numbers == (0, 0, 0)
+    assert pycombtop.simplicial_cohomology(triangle, max_faces=7).betti_numbers == (
+        0,
+        0,
+        0,
+    )
     with pytest.raises(TypeError, match="complex_"):
         pycombtop.simplicial_cohomology([{0, 1}])
     with pytest.raises(TypeError, match="relative_to"):
