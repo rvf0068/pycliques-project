@@ -42,9 +42,7 @@ def test_identity_cohomology_pullback_over_rational_and_finite_fields():
 )
 def test_orientation_reversing_map_has_degree_minus_one(field, expected):
     circle = _circle()
-    reflection = pycombtop.SimplicialMap(
-        circle, circle, {0: 0, 1: 2, 2: 1}
-    )
+    reflection = pycombtop.SimplicialMap(circle, circle, {0: 0, 1: 2, 2: 1})
 
     result = pycombtop.induced_cohomology_map(reflection, 1, field=field)
     assert result.matrix == sympy.Matrix([[expected]])
@@ -69,24 +67,16 @@ def test_cohomology_pullback_is_contravariant_under_composition():
     covering = pycombtop.SimplicialMap(
         source, middle, {vertex: vertex % 3 for vertex in source.vertex_set}
     )
-    reflection = pycombtop.SimplicialMap(
-        middle, target, {0: 0, 1: 2, 2: 1}
-    )
+    reflection = pycombtop.SimplicialMap(middle, target, {0: 0, 1: 2, 2: 1})
     composite = pycombtop.SimplicialMap(
         source,
         target,
         {vertex: reflection(covering(vertex)) for vertex in source.vertex_set},
     )
 
-    covering_map = pycombtop.induced_cohomology_map(
-        covering, 1, field="Q"
-    ).matrix
-    reflection_map = pycombtop.induced_cohomology_map(
-        reflection, 1, field="Q"
-    ).matrix
-    composite_map = pycombtop.induced_cohomology_map(
-        composite, 1, field="Q"
-    ).matrix
+    covering_map = pycombtop.induced_cohomology_map(covering, 1, field="Q").matrix
+    reflection_map = pycombtop.induced_cohomology_map(reflection, 1, field="Q").matrix
+    composite_map = pycombtop.induced_cohomology_map(composite, 1, field="Q").matrix
 
     assert composite_map == covering_map * reflection_map
     assert composite_map == sympy.Matrix([[-2]])
@@ -124,13 +114,9 @@ def test_dihedral_group_action_gives_the_standard_left_cohomology_representation
     circle = _circle()
     rotation = Permutation([1, 2, 0], size=3)
     reflection = Permutation([0, 2, 1], size=3)
-    action = pycombtop.PermutationAction(
-        (0, 1, 2), (rotation, reflection)
-    )
+    action = pycombtop.PermutationAction((0, 1, 2), (rotation, reflection))
 
-    result = pycombtop.induced_cohomology_action(
-        action, circle, 1, field="Q"
-    )
+    result = pycombtop.induced_cohomology_action(action, circle, 1, field="Q")
     rotation_matrix, reflection_matrix = result.generator_matrices
     identity = sympy.eye(1)
 
@@ -140,24 +126,17 @@ def test_dihedral_group_action_gives_the_standard_left_cohomology_representation
     assert rotation_matrix**3 == identity
     assert reflection_matrix**2 == identity
     assert (
-        reflection_matrix * rotation_matrix * reflection_matrix
-        == rotation_matrix**-1
+        reflection_matrix * rotation_matrix * reflection_matrix == rotation_matrix**-1
     )
 
 
 def test_nontrivial_reduced_zero_cohomology_representation():
-    discrete = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0}, {1}, {2}]
-    )
+    discrete = pycombtop.SimplicialComplex({0, 1, 2}, [{0}, {1}, {2}])
     rotation = Permutation([1, 2, 0], size=3)
     reflection = Permutation([0, 2, 1], size=3)
-    action = pycombtop.PermutationAction(
-        (0, 1, 2), (rotation, reflection)
-    )
+    action = pycombtop.PermutationAction((0, 1, 2), (rotation, reflection))
 
-    result = pycombtop.induced_cohomology_action(
-        action, discrete, 0, field="Q"
-    )
+    result = pycombtop.induced_cohomology_action(action, discrete, 0, field="Q")
     rotation_matrix, reflection_matrix = result.generator_matrices
     identity = sympy.eye(2)
 
@@ -206,9 +185,7 @@ def test_invalid_maps_pairs_fields_degrees_and_budgets_are_rejected():
     with pytest.raises(TypeError, match="reduced"):
         pycombtop.induced_cohomology_map(identity, 2, reduced=1)
     with pytest.raises(ValueError, match="subcomplex"):
-        pycombtop.induced_cohomology_map(
-            identity, 2, source_relative_to=unrelated
-        )
+        pycombtop.induced_cohomology_map(identity, 2, source_relative_to=unrelated)
     with pytest.raises(ValueError, match="source relative subcomplex"):
         pycombtop.induced_cohomology_map(
             identity,
@@ -217,21 +194,15 @@ def test_invalid_maps_pairs_fields_degrees_and_budgets_are_rejected():
             target_relative_to=edge,
         )
     with pytest.raises(ValueError, match="source relative subcomplex"):
-        pycombtop.induced_cohomology_map(
-            identity, 2, source_relative_to=boundary
-        )
+        pycombtop.induced_cohomology_map(identity, 2, source_relative_to=boundary)
     with pytest.raises(ValueError, match="max_faces"):
         pycombtop.induced_cohomology_map(identity, 2, max_faces=0)
 
 
 def test_group_action_rejects_noninvariant_complex_or_relative_subcomplex():
     circle = _circle()
-    action = pycombtop.PermutationAction(
-        (0, 1, 2), (Permutation([0, 2, 1], size=3),)
-    )
-    noninvariant_complex = pycombtop.SimplicialComplex(
-        {0, 1, 2}, [{0, 1}, {1, 2}]
-    )
+    action = pycombtop.PermutationAction((0, 1, 2), (Permutation([0, 2, 1], size=3),))
+    noninvariant_complex = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}, {1, 2}])
     noninvariant_edge = pycombtop.SimplicialComplex({0, 1, 2}, [{0, 1}])
 
     with pytest.raises(ValueError, match="preserve the simplicial complex"):
