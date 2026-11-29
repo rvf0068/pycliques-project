@@ -189,3 +189,25 @@ def test_quillen_fiber_from_adjunction_rejects_invalid_certificate():
         )
     with pytest.raises(ValueError, match="verified poset adjunction"):
         quillen_fiber_certificate_from_adjunction(object())
+
+
+def test_quillen_adjunction_bridge_checks_unexpected_missing_certificate(monkeypatch):
+    import pycombtop.quillen_certificates as quillen_module
+    from pycombtop import (
+        PosetAdjunctionCertificate,
+        PosetMap,
+        quillen_fiber_certificate_from_adjunction,
+    )
+
+    source = Poset([0, 1], [(0, 1)])
+    target = Poset(["a", "b"], [("a", "b")])
+    left = PosetMap(source, target, {0: "a", 1: "b"})
+    right = PosetMap(target, source, {"a": 0, "b": 1})
+    adjunction = PosetAdjunctionCertificate(left, right)
+
+    # This pair is an adjunction; simulate an internal certificate failure.
+    monkeypatch.setattr(
+        quillen_module, "quillen_fiber_certificate", lambda *args: None
+    )
+    with pytest.raises(RuntimeError, match="should be beat-reducible"):
+        quillen_fiber_certificate_from_adjunction(adjunction)
