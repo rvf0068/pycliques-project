@@ -10,6 +10,7 @@ from ._symbolic_spherical import (
     SphericalGenerationCertificate,
 )
 from ._symbolic_steenrod import SymbolicSq2Certificate
+from .bockstein import BocksteinResult, simplicial_bockstein
 from .closed_trace_contractibility import (
     ClosedTraceResult,
     check_closed_trace_contractibility,
@@ -560,6 +561,8 @@ __all__ = [
     "CoveringSearchStatus",
     "search_covering_divergence",
     # exact simplicial cohomology
+    "BocksteinResult",
+    "simplicial_bockstein",
     "CocycleRepresentative",
     "CohomologyResult",
     "IntegralCocycleRepresentative",
