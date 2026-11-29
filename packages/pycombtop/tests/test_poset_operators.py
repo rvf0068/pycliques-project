@@ -2,7 +2,6 @@ import pytest
 
 from pycombtop import (
     Poset,
-    PosetAdjunctionCertificate,
     PosetClosureOperatorCertificate,
     PosetInteriorOperatorCertificate,
     PosetMap,
