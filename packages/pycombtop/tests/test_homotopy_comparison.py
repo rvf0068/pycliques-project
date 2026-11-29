@@ -326,7 +326,6 @@ def test_steenrod_matrix_entry_budget_is_inconclusive():
     assert "matrix-entry budget" in (result.diagnostic or "")
 
 
-
 def test_rejected_certificate_diagnostic_survives_steenrod_inconclusive_result():
     edge = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
     target = point()
