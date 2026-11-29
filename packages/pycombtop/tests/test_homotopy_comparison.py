@@ -667,3 +667,26 @@ def test_integral_cohomology_combined_comparison_diagnostics(
     assert "integral cohomology" in result.reason
     assert "does not prove homotopy equivalence" in result.reason
 
+def test_integral_resource_limit_preserves_invalid_certificate_diagnostic():
+    edge = pycombtop.SimplicialComplex({0, 1}, [{0, 1}])
+    target = point()
+    forward = pycombtop.SimplicialMap(edge, target, {0: "p", 1: "p"})
+    backward = pycombtop.SimplicialMap(target, edge, {"p": 0})
+    certificate = pycombtop.simplicial_homotopy_equivalence_certificate(
+        forward, backward
+    )
+
+    result = pycombtop.compare_homotopy(
+        _moore_space_z3(),
+        target,
+        certificate=certificate,
+        compare_integral_cohomology=True,
+        max_integral_boundary_entries=1,
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.diagnostic is not None
+    assert "certificate did not verify" in result.diagnostic
+    assert "matrix-entry budget" in result.diagnostic
+
