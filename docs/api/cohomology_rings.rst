@@ -74,8 +74,9 @@ Units and relative cohomology
 
 For an absolute complex, or a relative pair whose subcomplex has no
 vertices, unit_coordinates gives the unit as a vector in the chosen H^0
-basis. For a genuinely relative pair (X,A) with vertices in A, the relative
-cohomology ring need not have a unit, and unit_coordinates is None.
+basis. For a pair (X,A) with vertices in A, unit_coordinates is None:
+relative cohomology rings need not be unital, and this API does not attempt
+to detect special pairs for which a unit happens to exist.
 
 The same Alexander--Whitney construction computes the relative product
 
