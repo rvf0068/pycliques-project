@@ -21,12 +21,12 @@ Partition U into
 
 .. math::
 
-   U^0 = \{u_j \in U : u_j \equiv j \pmod 2\}, \qquad
-   U^1 = U \setminus U^0.
+   U_0 = \{u_j \in U : u_j \equiv j \pmod 2\}, \qquad
+   U_1 = U \setminus U_0.
 
 The cup-i coproduct formula evaluates the cochain representative on the
-faces obtained by deleting ``U^0`` and ``U^1``, respectively, and sums the products
-over the admissible subsets with ``|U^0| = |U^1| = k``. This is the
+faces obtained by deleting the first and second parts, respectively. Only
+subsets with exactly k positions in each part contribute. This is the
 simplicial formula of Medina-Mardones.
 
 The implementation uses this formula on the quotient cochains for relative
