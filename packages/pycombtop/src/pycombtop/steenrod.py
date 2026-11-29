@@ -119,11 +119,13 @@ def simplicial_steenrod_squares(
     On a simplex sigma = [v_0, ..., v_(n+k)], choose a subset
     U = {u_1 < ... < u_(2k)} of its vertex positions and partition it as
 
-    ``U^0`` = {u_j : u_j == j (mod 2)} and ``U^1`` = U minus ``U^0``.
+    Split the selected positions into two parts: the first contains those
+    u_j congruent to j modulo 2, and the second contains the remaining
+    positions.
 
-    The cochain value is the sum over the admissible subsets with
-    ``|U^0| = |U^1| = k`` of the product of the values of x on the two faces
-    obtained by deleting ``U^0`` and ``U^1``, respectively. The result is reduced
+    Only subsets with exactly square positions in each part contribute.
+    The cochain value is the sum of the products of x on the faces obtained
+    by deleting the first and second parts, respectively. The result is reduced
     modulo coboundaries and expressed in the existing explicit cohomology
     bases. All arithmetic is exact over GF(2).
 
