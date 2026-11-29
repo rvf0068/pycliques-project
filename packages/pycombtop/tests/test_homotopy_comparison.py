@@ -281,7 +281,7 @@ def test_torus_and_sphere_wedge_are_separated_by_the_cup_product():
     assert enriched.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
     assert enriched.is_equivalent is False
     assert (2, 1, 1, 1, 0) in enriched.cohomology_ring_profiles
-    assert ("Q", 1, 1, 1, 1, 0) in enriched.cohomology_ring_profiles
+    assert ("Q", 1, 1, 1, 0) in enriched.cohomology_ring_profiles
     assert "cup-product map H^1 x H^1" in enriched.reason
 
 
