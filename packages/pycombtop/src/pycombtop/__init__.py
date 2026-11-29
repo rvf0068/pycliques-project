@@ -78,6 +78,11 @@ from .hom_complex import (
     is_multihomomorphism,
     iter_multihomomorphisms,
 )
+from .cohomology import (
+    CocycleRepresentative,
+    CohomologyResult,
+    simplicial_cohomology,
+)
 from .homology import (
     HomologyResult,
     IntegralHomologyResult,
@@ -532,6 +537,10 @@ __all__ = [
     "CoveringSearchResult",
     "CoveringSearchStatus",
     "search_covering_divergence",
+    # exact simplicial cohomology
+    "CocycleRepresentative",
+    "CohomologyResult",
+    "simplicial_cohomology",
     # unified exact simplicial homology
     "HomologyResourceLimit",
     "HomologyResult",
