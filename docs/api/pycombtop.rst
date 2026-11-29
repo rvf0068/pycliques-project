@@ -305,7 +305,7 @@ criterion.
 
    from pycombtop import (
        Poset, PosetMap, PosetHomotopyCertificate,
-       ``PosetHomotopyEquivalenceCertificate``, compose_poset_maps,
+       PosetHomotopyEquivalenceCertificate, compose_poset_maps,
        identity_poset_map, verify_poset_homotopy_equivalence,
    )
 
@@ -322,7 +322,7 @@ criterion.
    target_homotopy = PosetHomotopyCertificate((
        compose_poset_maps(backward, forward), identity_poset_map(Q)
    ))
-   certificate = ``PosetHomotopyEquivalenceCertificate``(
+   certificate = PosetHomotopyEquivalenceCertificate(
        forward, backward, source_homotopy, target_homotopy
    )
    assert verify_poset_homotopy_equivalence(certificate)
