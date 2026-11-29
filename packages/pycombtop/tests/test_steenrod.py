@@ -11,14 +11,15 @@ import sympy
 pycombtop: Any = importlib.import_module("pycombtop")
 
 
-def _projective_plane_product_facets() -> list[set[int]]:
+def _kuehnel_cp2_facets() -> list[set[int]]:
     """Build Kühnel's nine-vertex triangulation of the complex projective plane.
 
     Use the affine plane over GF(3), with the three vertical lines as the
     distinguished parallel class. The facets are unions of intersecting
     nonvertical lines and the nine prescribed pairs of distinguished lines.
     """
-    vertex = lambda x, y: 3 * x + y
+    def vertex(x: int, y: int) -> int:
+        return 3 * x + y
     special = [
         {vertex(x, y) for y in range(3)}
         for x in range(3)
@@ -69,7 +70,7 @@ def test_projective_plane_has_nonzero_degree_one_square():
 
 
 def test_kuehnel_projective_plane_has_nonzero_sq2_in_degree_two():
-    facets = _projective_plane_product_facets()
+    facets = _kuehnel_cp2_facets()
     assert len(facets) == 36
     projective_plane = pycombtop.SimplicialComplex(set(range(9)), facets)
 
@@ -119,7 +120,7 @@ def test_positive_squares_vanish_on_torus_degree_one_classes():
 
 def test_steenrod_squares_are_invariant_under_vertex_reordering():
     projective_plane = pycombtop.SimplicialComplex(
-        set(range(9)), _projective_plane_product_facets()
+        set(range(9)), _kuehnel_cp2_facets()
     )
     standard = pycombtop.simplicial_steenrod_squares(
         projective_plane, reduced=False
