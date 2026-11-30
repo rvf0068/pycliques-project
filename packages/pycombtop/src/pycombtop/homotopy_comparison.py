@@ -598,7 +598,9 @@ def compare_homotopy(
                         diagnostic=diagnostic,
                         steenrod_profiles=tuple(steenrod_profiles),
                         cohomology_ring_profiles=tuple(cohomology_ring_profiles),
-                        integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                        integral_cohomology_profiles=tuple(
+                            integral_cohomology_profiles
+                        ),
                         finite_quotient_profiles=tuple(finite_quotient_profiles),
                     )
         except HomologyResourceLimit as error:
