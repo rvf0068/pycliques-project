@@ -216,9 +216,7 @@ def compare_homotopy(
         type(max_finite_quotient_assignments) is not int
         or max_finite_quotient_assignments < 1
     ):
-        raise ValueError(
-            "max_finite_quotient_assignments must be a positive integer"
-        )
+        raise ValueError("max_finite_quotient_assignments must be a positive integer")
     if (
         type(max_finite_quotient_presentation_letters) is not int
         or max_finite_quotient_presentation_letters < 1
@@ -499,9 +497,7 @@ def compare_homotopy(
         for complex_ in (source, target):
             graph = nx.Graph()
             graph.add_nodes_from(complex_.vertex_set)
-            graph.add_edges_from(
-                tuple(face) for face in complex_.faces_of_dimension(1)
-            )
+            graph.add_edges_from(tuple(face) for face in complex_.faces_of_dimension(1))
             if not graph or not nx.is_connected(graph):
                 raise ValueError(
                     "finite-quotient comparison requires connected complexes"
