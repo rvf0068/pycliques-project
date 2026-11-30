@@ -183,7 +183,7 @@ def test_finite_quotient_presentation_letter_budget_is_inconclusive(
     assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
     assert "presentation simplification" in result.reason
     assert result.finite_quotient_profiles == ()
-    assert calls == limited_call
+    assert calls == 2
 
 
 def test_finite_quotient_resource_limit_is_inconclusive(monkeypatch):
