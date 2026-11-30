@@ -17,16 +17,12 @@ def _torus_homology_wedge():
     rename = {vertex: f"circle-{vertex}" for vertex in second.base_set}
     second = pycombtop.relabel_complex(second, rename)
     base = min(first.vertex_set)
-    two_circles = pycombtop.wedge_sum(
-        first, second, base, rename[second_base]
-    )
+    two_circles = pycombtop.wedge_sum(first, second, base, rename[second_base])
     sphere = pycombtop.sphere_complex(2)
     sphere_base = min(sphere.vertex_set)
     sphere_rename = {vertex: f"sphere-{vertex}" for vertex in sphere.base_set}
     sphere = pycombtop.relabel_complex(sphere, sphere_rename)
-    return pycombtop.wedge_sum(
-        two_circles, sphere, base, sphere_rename[sphere_base]
-    )
+    return pycombtop.wedge_sum(two_circles, sphere, base, sphere_rename[sphere_base])
 
 
 def test_count_homomorphisms_from_free_group():
@@ -120,9 +116,7 @@ def test_finite_quotient_budget_is_inconclusive():
 
 
 def test_finite_quotients_require_connected_inputs():
-    disconnected = pycombtop.SimplicialComplex(
-        {0, 1}, [{0}, {1}]
-    )
+    disconnected = pycombtop.SimplicialComplex({0, 1}, [{0}, {1}])
     with pytest.raises(ValueError, match="connected"):
         pycombtop.compare_homotopy(
             disconnected,
