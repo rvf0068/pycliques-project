@@ -207,12 +207,26 @@ def compare_homotopy(
     ):
         raise ValueError("max_integral_boundary_entries must be a positive integer")
     selected_quotient_groups = tuple(finite_quotient_groups)
-    if any(not isinstance(group, PermutationGroup) for group in selected_quotient_groups):
-        raise TypeError("finite_quotient_groups must contain PermutationGroup instances")
-    if type(max_finite_quotient_assignments) is not int or max_finite_quotient_assignments < 1:
-        raise ValueError("max_finite_quotient_assignments must be a positive integer")
-    if type(max_finite_quotient_presentation_letters) is not int or max_finite_quotient_presentation_letters < 1:
-        raise ValueError("max_finite_quotient_presentation_letters must be a positive integer")
+    if any(
+        not isinstance(group, PermutationGroup) for group in selected_quotient_groups
+    ):
+        raise TypeError(
+            "finite_quotient_groups must contain PermutationGroup instances"
+        )
+    if (
+        type(max_finite_quotient_assignments) is not int
+        or max_finite_quotient_assignments < 1
+    ):
+        raise ValueError(
+            "max_finite_quotient_assignments must be a positive integer"
+        )
+    if (
+        type(max_finite_quotient_presentation_letters) is not int
+        or max_finite_quotient_presentation_letters < 1
+    ):
+        raise ValueError(
+            "max_finite_quotient_presentation_letters must be a positive integer"
+        )
 
     certificate_diagnostic = None
     if certificate is not None:
@@ -520,8 +534,10 @@ def compare_homotopy(
                     ),
                     field_profiles=tuple(profiles),
                     diagnostic=(
-                        f"Source letters: {sum(map(len, source_reduction.reduced.relators))}; "
-                        f"target letters: {sum(map(len, target_reduction.reduced.relators))}; "
+                        "Source letters: "
+                        f"{sum(map(len, source_reduction.reduced.relators))}; "
+                        "target letters: "
+                        f"{sum(map(len, target_reduction.reduced.relators))}; "
                         f"budget: {max_finite_quotient_presentation_letters}."
                     ),
                     steenrod_profiles=tuple(steenrod_profiles),
@@ -550,14 +566,17 @@ def compare_homotopy(
                         ),
                         field_profiles=tuple(profiles),
                         diagnostic=(
-                            f"Target group order {len(tuple(group.generate_dimino()))}; "
+                            "Target group order "
+                            f"{len(tuple(group.generate_dimino()))}; "
                             f"source assignments {source_count.total_assignments}, "
                             f"target assignments {target_count.total_assignments}, "
                             f"budget {max_finite_quotient_assignments}."
                         ),
                         steenrod_profiles=tuple(steenrod_profiles),
                         cohomology_ring_profiles=tuple(cohomology_ring_profiles),
-                        integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                        integral_cohomology_profiles=tuple(
+                            integral_cohomology_profiles
+                        ),
                         finite_quotient_profiles=tuple(finite_quotient_profiles),
                     )
                 profile = (
