@@ -574,12 +574,14 @@ def compare_homotopy(
                         ),
                         finite_quotient_profiles=tuple(finite_quotient_profiles),
                     )
-                profile = (
-                    len(tuple(group.generate_dimino())),
+                assert source_count.count is not None
+                assert target_count.count is not None
+                finite_profile = (
+                    int(group.order()),
                     source_count.count,
                     target_count.count,
                 )
-                finite_quotient_profiles.append(profile)
+                finite_quotient_profiles.append(finite_profile)
                 if source_count.count != target_count.count:
                     return HomotopyComparisonResult(
                         status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
