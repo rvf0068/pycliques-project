@@ -54,6 +54,10 @@ from .covering_divergence_search import (
     CoveringSearchStatus,
     search_covering_divergence,
 )
+from .finite_quotients import (
+    HomomorphismCountResult,
+    count_presentation_homomorphisms,
+)
 from .facet_punctures import (
     FacetPunctureWedgeCertificate,
     facet_puncture_wedge_certificate,
@@ -372,6 +376,8 @@ from .weighted_conicity import (
 # This controls what happens if someone runs `from pycombtop import *`
 __all__ = [
     # standard complex operations and named complexes
+    "HomomorphismCountResult",
+    "count_presentation_homomorphisms",
     "alexander_dual",
     "barycentric_subdivision",
     "cone",
