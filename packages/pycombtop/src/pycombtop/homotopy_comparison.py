@@ -9,13 +9,12 @@ invariant. Matching invariants without a certificate are inconclusive.
 from __future__ import annotations
 
 from collections.abc import Iterable
-
-import networkx as nx
-from sympy.combinatorics import PermutationGroup
 from dataclasses import dataclass
 from enum import Enum
 
+import networkx as nx
 import sympy
+from sympy.combinatorics import PermutationGroup
 
 from .cohomology import integral_simplicial_cohomology
 from .cohomology_ring import simplicial_cohomology_ring
