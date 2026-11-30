@@ -49,12 +49,16 @@ def count_presentation_homomorphisms(
     if type(max_assignments) is not int or max_assignments < 1:
         raise ValueError("max_assignments must be a positive integer")
 
-    elements = tuple(target.generate_dimino())
-    group_order = len(elements)
+    group_order = int(target.order())
     total = group_order ** len(presentation.generators)
     if total > max_assignments:
         return HomomorphismCountResult(None, 0, total, True)
+    if not presentation.generators:
+        return HomomorphismCountResult(1, 1, 1, False)
 
+    elements = tuple(target.generate_dimino())
+    if len(elements) != group_order:
+        raise RuntimeError("Permutation group enumeration disagrees with its order")
     identity = target.identity
     count = 0
     for images in product(elements, repeat=len(presentation.generators)):
