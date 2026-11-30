@@ -9,6 +9,9 @@ invariant. Matching invariants without a certificate are inconclusive.
 from __future__ import annotations
 
 from collections.abc import Iterable
+
+import networkx as nx
+from sympy.combinatorics import PermutationGroup
 from dataclasses import dataclass
 from enum import Enum
 
@@ -16,6 +19,8 @@ import sympy
 
 from .cohomology import integral_simplicial_cohomology
 from .cohomology_ring import simplicial_cohomology_ring
+from .finite_quotients import count_presentation_homomorphisms
+from .fundamental_group import cellular_presentation
 from .homology import (
     CoefficientField,
     HomologyBackend,
@@ -73,6 +78,7 @@ class HomotopyComparisonResult:
     integral_cohomology_profiles: tuple[
         tuple[int, int, tuple[int, ...], int, tuple[int, ...]], ...
     ] = ()
+    finite_quotient_profiles: tuple[tuple[int, int, int], ...] = ()
 
     @property
     def is_equivalent(self) -> bool | None:
@@ -128,6 +134,8 @@ def compare_homotopy(
     max_cohomology_product_entries: int = 250_000,
     compare_integral_cohomology: bool = False,
     max_integral_boundary_entries: int = 250_000,
+    finite_quotient_groups: Iterable[PermutationGroup] = (),
+    max_finite_quotient_assignments: int = 1_000_000,
 ) -> HomotopyComparisonResult:
     """Compare finite simplicial complexes without overclaiming.
 
@@ -196,6 +204,11 @@ def compare_homotopy(
         or max_integral_boundary_entries < 1
     ):
         raise ValueError("max_integral_boundary_entries must be a positive integer")
+    selected_quotient_groups = tuple(finite_quotient_groups)
+    if any(not isinstance(group, PermutationGroup) for group in selected_quotient_groups):
+        raise TypeError("finite_quotient_groups must contain PermutationGroup instances")
+    if type(max_finite_quotient_assignments) is not int or max_finite_quotient_assignments < 1:
+        raise ValueError("max_finite_quotient_assignments must be a positive integer")
 
     certificate_diagnostic = None
     if certificate is not None:
@@ -463,6 +476,95 @@ def compare_homotopy(
                     integral_cohomology_profiles=tuple(integral_cohomology_profiles),
                 )
 
+    finite_quotient_profiles: list[tuple[int, int, int]] = []
+    if selected_quotient_groups:
+        skeletons = []
+        for complex_ in (source, target):
+            graph = nx.Graph()
+            graph.add_nodes_from(complex_.vertex_set)
+            graph.add_edges_from(
+                tuple(face) for face in complex_.faces_of_dimension(1)
+            )
+            if not graph or not nx.is_connected(graph):
+                raise ValueError(
+                    "finite-quotient comparison requires connected complexes"
+                )
+            two_skeleton_facets = [
+                set(face) for face in complex_.faces_of_dimension(2)
+            ]
+            two_skeleton_facets.extend(
+                {vertex} for vertex in complex_.vertex_set
+            )
+            skeletons.append(
+                SimplicialComplex(complex_.vertex_set, two_skeleton_facets)
+            )
+        try:
+            source_presentation = cellular_presentation(skeletons[0])
+            target_presentation = cellular_presentation(skeletons[1])
+            for group in selected_quotient_groups:
+                source_count = count_presentation_homomorphisms(
+                    source_presentation,
+                    group,
+                    max_assignments=max_finite_quotient_assignments,
+                )
+                target_count = count_presentation_homomorphisms(
+                    target_presentation,
+                    group,
+                    max_assignments=max_finite_quotient_assignments,
+                )
+                if source_count.limited or target_count.limited:
+                    return HomotopyComparisonResult(
+                        status=HomotopyComparisonStatus.INCONCLUSIVE,
+                        reason=(
+                            "The finite-quotient homomorphism comparison exceeded "
+                            "its configured assignment budget."
+                        ),
+                        field_profiles=tuple(profiles),
+                        diagnostic=(
+                            f"Target group order {len(tuple(group.generate_dimino()))}; "
+                            f"source assignments {source_count.total_assignments}, "
+                            f"target assignments {target_count.total_assignments}, "
+                            f"budget {max_finite_quotient_assignments}."
+                        ),
+                        steenrod_profiles=tuple(steenrod_profiles),
+                        cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                        integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                        finite_quotient_profiles=tuple(finite_quotient_profiles),
+                    )
+                profile = (
+                    len(tuple(group.generate_dimino())),
+                    source_count.count,
+                    target_count.count,
+                )
+                finite_quotient_profiles.append(profile)
+                if source_count.count != target_count.count:
+                    return HomotopyComparisonResult(
+                        status=HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT,
+                        reason=(
+                            "The fundamental groups have different numbers of "
+                            "homomorphisms to a selected finite permutation group; "
+                            "homotopy equivalences induce isomorphisms of "
+                            "fundamental groups."
+                        ),
+                        field_profiles=tuple(profiles),
+                        diagnostic=diagnostic,
+                        steenrod_profiles=tuple(steenrod_profiles),
+                        cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                        integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                        finite_quotient_profiles=tuple(finite_quotient_profiles),
+                    )
+        except HomologyResourceLimit as error:
+            return HomotopyComparisonResult(
+                status=HomotopyComparisonStatus.INCONCLUSIVE,
+                reason="The finite-quotient comparison exceeded a resource limit.",
+                field_profiles=tuple(profiles),
+                diagnostic=str(error),
+                steenrod_profiles=tuple(steenrod_profiles),
+                cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                finite_quotient_profiles=tuple(finite_quotient_profiles),
+            )
+
     if (
         compare_steenrod_squares
         and compare_cohomology_rings
@@ -529,4 +631,5 @@ def compare_homotopy(
         cohomology_ring_profiles=tuple(cohomology_ring_profiles),
         diagnostic=certificate_diagnostic,
         integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+        finite_quotient_profiles=tuple(finite_quotient_profiles),
     )
