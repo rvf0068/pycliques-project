@@ -58,10 +58,11 @@ class HomotopyComparisonResult:
     cohomology_ring_profiles stores (field, left_degree, right_degree,
     source_rank, target_rank) tuples for completed cup-product comparisons.
     integral_cohomology_profiles stores (degree, source_free_rank,
-    source_torsion, target_free_rank, target_torsion) tuples. A positive
-    result stores the verified simplicial homotopy-equivalence certificate.
-    A negative result is justified by a homology, Steenrod, ring, or integral
-    cohomology mismatch, depending on the selected comparisons.
+    source_torsion, target_free_rank, target_torsion) tuples. Finite-quotient
+    profiles store (target_group_order, source_hom_count, target_hom_count).
+    A positive result stores the verified simplicial homotopy-equivalence
+    certificate. A negative result is justified by a mismatch in one of the
+    selected homotopy invariants.
     """
 
     status: HomotopyComparisonStatus
@@ -647,9 +648,9 @@ def compare_homotopy(
         )
     else:
         inconclusive_reason = (
-            "The requested reduced homology profiles agree, but no "
-            "homotopy-equivalence certificate was supplied and homology "
-            "agreement alone does not prove homotopy equivalence."
+            "The requested homology, cohomology, and finite-quotient profiles "
+            "agree, but no homotopy-equivalence certificate was supplied. "
+            "Agreement of these invariants does not prove homotopy equivalence."
         )
     return HomotopyComparisonResult(
         status=HomotopyComparisonStatus.INCONCLUSIVE,
