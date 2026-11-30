@@ -885,8 +885,12 @@ group), constructs a cellular presentation using the existing
 `cellular_presentation` routine, and applies the existing elementary
 presentation reductions before enumerating generator images. For each
 target group it counts homomorphisms `pi_1(X) -> H` exactly. Different
-counts prove that the fundamental groups, and hence the spaces, are not
-isomorphic or homotopy equivalent. Equal counts are inconclusive.
+counts prove that the fundamental groups are not isomorphic and therefore
+that the spaces are not homotopy equivalent. Equal counts are inconclusive
+and do not establish that the fundamental groups are isomorphic. The
+reported `finite_quotient_profiles` follow the order of the supplied target
+groups; each profile records the target group order, source count, and
+target count.
 
 Both the presentation simplification and the assignment enumeration are
 bounded by `max_finite_quotient_presentation_letters` (default 1000000)
