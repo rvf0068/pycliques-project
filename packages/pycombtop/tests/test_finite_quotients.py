@@ -125,6 +125,7 @@ def test_finite_quotients_require_connected_inputs():
             backend="python",
         )
 
+
 def test_negative_generator_letters_are_evaluated_with_inverses():
     presentation = pycombtop.CellularPresentation((1,), ((1, -1),))
     result = pycombtop.count_presentation_homomorphisms(
