@@ -124,3 +124,85 @@ def test_finite_quotients_require_connected_inputs():
             finite_quotient_groups=(symmetric_group_3(),),
             backend="python",
         )
+
+def test_negative_generator_letters_are_evaluated_with_inverses():
+    presentation = pycombtop.CellularPresentation((1,), ((1, -1),))
+    result = pycombtop.count_presentation_homomorphisms(
+        presentation, symmetric_group_3()
+    )
+
+    assert result.count == 6
+    assert result.assignments_examined == 6
+
+
+def test_matching_finite_quotient_counts_remain_inconclusive():
+    point = pycombtop.SimplicialComplex({"p"}, [{"p"}])
+    result = pycombtop.compare_homotopy(
+        point,
+        point,
+        finite_quotient_groups=(symmetric_group_3(),),
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert result.finite_quotient_profiles == ((6, 1, 1),)
+    assert "selected finite-quotient homomorphism counts also agree" in result.reason
+
+
+@pytest.mark.parametrize("limited_call", [1, 2])
+def test_finite_quotient_presentation_letter_budget_is_inconclusive(
+    monkeypatch, limited_call
+):
+    from types import SimpleNamespace
+
+    from pycombtop.fundamental_group import CellularPresentation
+
+    calls = 0
+
+    def stub_reduction(presentation, *, max_total_letters):
+        nonlocal calls
+        calls += 1
+        return SimpleNamespace(
+            reduced=CellularPresentation((), ()),
+            limited=calls == limited_call,
+        )
+
+    monkeypatch.setattr(
+        "pycombtop.homotopy_comparison.reduce_cellular_presentation",
+        stub_reduction,
+    )
+    torus = pycombtop.torus_complex()
+    result = pycombtop.compare_homotopy(
+        torus,
+        torus,
+        finite_quotient_groups=(symmetric_group_3(),),
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert "presentation simplification" in result.reason
+    assert result.finite_quotient_profiles == ()
+    assert calls == limited_call
+
+
+def test_finite_quotient_resource_limit_is_inconclusive(monkeypatch):
+    from pycombtop.homology_backend import HomologyResourceLimit
+
+    def raise_resource_limit(complex_):
+        raise HomologyResourceLimit("cellular presentation budget exhausted")
+
+    monkeypatch.setattr(
+        "pycombtop.homotopy_comparison.cellular_presentation",
+        raise_resource_limit,
+    )
+    torus = pycombtop.torus_complex()
+    result = pycombtop.compare_homotopy(
+        torus,
+        torus,
+        finite_quotient_groups=(symmetric_group_3(),),
+        backend="python",
+    )
+
+    assert result.status is pycombtop.HomotopyComparisonStatus.INCONCLUSIVE
+    assert "finite-quotient comparison exceeded a resource limit" in result.reason
+    assert "cellular presentation budget exhausted" in (result.diagnostic or "")
