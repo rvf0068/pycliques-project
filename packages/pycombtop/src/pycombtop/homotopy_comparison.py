@@ -567,7 +567,7 @@ def compare_homotopy(
                         field_profiles=tuple(profiles),
                         diagnostic=(
                             "Target group order "
-                            f"{len(tuple(group.generate_dimino()))}; "
+                            f"{int(group.order())}; "
                             f"source assignments {source_count.total_assignments}, "
                             f"target assignments {target_count.total_assignments}, "
                             f"budget {max_finite_quotient_assignments}."
