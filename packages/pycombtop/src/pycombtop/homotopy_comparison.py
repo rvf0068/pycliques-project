@@ -20,7 +20,7 @@ import sympy
 from .cohomology import integral_simplicial_cohomology
 from .cohomology_ring import simplicial_cohomology_ring
 from .finite_quotients import count_presentation_homomorphisms
-from .fundamental_group import cellular_presentation
+from .fundamental_group import cellular_presentation, reduce_cellular_presentation
 from .homology import (
     CoefficientField,
     HomologyBackend,
@@ -136,6 +136,7 @@ def compare_homotopy(
     max_integral_boundary_entries: int = 250_000,
     finite_quotient_groups: Iterable[PermutationGroup] = (),
     max_finite_quotient_assignments: int = 1_000_000,
+    max_finite_quotient_presentation_letters: int = 1_000_000,
 ) -> HomotopyComparisonResult:
     """Compare finite simplicial complexes without overclaiming.
 
@@ -209,6 +210,8 @@ def compare_homotopy(
         raise TypeError("finite_quotient_groups must contain PermutationGroup instances")
     if type(max_finite_quotient_assignments) is not int or max_finite_quotient_assignments < 1:
         raise ValueError("max_finite_quotient_assignments must be a positive integer")
+    if type(max_finite_quotient_presentation_letters) is not int or max_finite_quotient_presentation_letters < 1:
+        raise ValueError("max_finite_quotient_presentation_letters must be a positive integer")
 
     certificate_diagnostic = None
     if certificate is not None:
@@ -490,17 +493,42 @@ def compare_homotopy(
                     "finite-quotient comparison requires connected complexes"
                 )
             two_skeleton_facets = [
-                set(face) for face in complex_.faces_of_dimension(2)
+                set(face)
+                for dimension in (1, 2)
+                for face in complex_.faces_of_dimension(dimension)
             ]
-            two_skeleton_facets.extend(
-                {vertex} for vertex in complex_.vertex_set
-            )
+            two_skeleton_facets.extend({vertex} for vertex in complex_.vertex_set)
             skeletons.append(
                 SimplicialComplex(complex_.vertex_set, two_skeleton_facets)
             )
         try:
-            source_presentation = cellular_presentation(skeletons[0])
-            target_presentation = cellular_presentation(skeletons[1])
+            source_reduction = reduce_cellular_presentation(
+                cellular_presentation(skeletons[0]),
+                max_total_letters=max_finite_quotient_presentation_letters,
+            )
+            target_reduction = reduce_cellular_presentation(
+                cellular_presentation(skeletons[1]),
+                max_total_letters=max_finite_quotient_presentation_letters,
+            )
+            if source_reduction.limited or target_reduction.limited:
+                return HomotopyComparisonResult(
+                    status=HomotopyComparisonStatus.INCONCLUSIVE,
+                    reason=(
+                        "The finite-quotient presentation simplification exceeded "
+                        "its configured letter budget."
+                    ),
+                    field_profiles=tuple(profiles),
+                    diagnostic=(
+                        f"Source letters: {sum(map(len, source_reduction.reduced.relators))}; "
+                        f"target letters: {sum(map(len, target_reduction.reduced.relators))}; "
+                        f"budget: {max_finite_quotient_presentation_letters}."
+                    ),
+                    steenrod_profiles=tuple(steenrod_profiles),
+                    cohomology_ring_profiles=tuple(cohomology_ring_profiles),
+                    integral_cohomology_profiles=tuple(integral_cohomology_profiles),
+                )
+            source_presentation = source_reduction.reduced
+            target_presentation = target_reduction.reduced
             for group in selected_quotient_groups:
                 source_count = count_presentation_homomorphisms(
                     source_presentation,
