@@ -877,6 +877,37 @@ face budget is exhausted, the comparison is inconclusive and records the
 resource diagnostic. The option is disabled by default, like the Steenrod
 and ring refinements, to keep ordinary comparisons inexpensive.
 
+A further option tests finite quotients of the fundamental group. Supply
+one or more SymPy `PermutationGroup` targets through
+`finite_quotient_groups=(H1, H2, ...)`. The comparison takes the
+2-skeleton (higher-dimensional simplices do not affect the fundamental
+group), constructs a cellular presentation using the existing
+`cellular_presentation` routine, and applies the existing elementary
+presentation reductions before enumerating generator images. For each
+target group it counts homomorphisms `pi_1(X) -> H` exactly. Different
+counts prove that the fundamental groups, and hence the spaces, are not
+isomorphic or homotopy equivalent. Equal counts are inconclusive.
+
+Both the presentation simplification and the assignment enumeration are
+bounded by `max_finite_quotient_presentation_letters` (default 1000000)
+and `max_finite_quotient_assignments` (default 1000000), respectively.
+If either budget is exhausted, the comparison is inconclusive rather than
+returning a partial count. This option currently requires connected
+complexes and is disabled by default. It is an explicit-target obstruction,
+not an algorithm for finding finite quotients or deciding group isomorphism.
+
+For a small illustration, the torus and
+`S^1 wedge S^1 wedge S^2` have the same integral homology groups. Their
+fundamental groups are `Z^2` and the free group of rank two. With
+`H = S_3`, the numbers of homomorphisms are 18 and 36, respectively:
+the first counts commuting pairs in `S_3`, while every pair determines a
+homomorphism from the free group. Thus this finite-quotient test separates
+these examples even when homology profiles agree.
+
+.. automodule:: pycombtop.finite_quotients
+   :members:
+   :show-inheritance:
+
 The homology face budget, Steenrod matrix-entry and cup-i term budgets, and
 the cohomology multiplication-matrix budget
 ``max_cohomology_product_entries`` (default 250000 per ring computation)
