@@ -671,6 +671,11 @@ def compare_homotopy(
             "agree, but no homotopy-equivalence certificate was supplied. "
             "Agreement of these invariants does not prove homotopy equivalence."
         )
+    if selected_quotient_groups:
+        inconclusive_reason += (
+            " The selected finite-quotient homomorphism counts also agree; "
+            "agreement of these counts does not prove homotopy equivalence."
+        )
     return HomotopyComparisonResult(
         status=HomotopyComparisonStatus.INCONCLUSIVE,
         reason=inconclusive_reason,
