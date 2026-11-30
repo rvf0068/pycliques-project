@@ -59,6 +59,10 @@ from .facet_punctures import (
     facet_puncture_wedge_certificate,
     verify_facet_puncture_wedge,
 )
+from .finite_quotients import (
+    HomomorphismCountResult,
+    count_presentation_homomorphisms,
+)
 from .flag_edge_star import (
     FlagMove,
     FlagReductionCertificate,
@@ -372,6 +376,8 @@ from .weighted_conicity import (
 # This controls what happens if someone runs `from pycombtop import *`
 __all__ = [
     # standard complex operations and named complexes
+    "HomomorphismCountResult",
+    "count_presentation_homomorphisms",
     "alexander_dual",
     "barycentric_subdivision",
     "cone",
