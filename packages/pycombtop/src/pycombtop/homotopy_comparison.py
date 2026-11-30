@@ -669,9 +669,9 @@ def compare_homotopy(
         )
     else:
         inconclusive_reason = (
-            "The requested homology, cohomology, and finite-quotient profiles "
-            "agree, but no homotopy-equivalence certificate was supplied. "
-            "Agreement of these invariants does not prove homotopy equivalence."
+            "The requested reduced homology profiles agree, but no "
+            "homotopy-equivalence certificate was supplied. Agreement of "
+            "these invariants does not prove homotopy equivalence."
         )
     if selected_quotient_groups:
         inconclusive_reason += (
