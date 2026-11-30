@@ -1,9 +1,8 @@
 """Tests for finite-quotient homomorphism obstructions."""
 
+import pycombtop
 import pytest
 from sympy.combinatorics import Permutation, PermutationGroup
-
-import pycombtop
 
 
 def symmetric_group_3():
@@ -97,7 +96,10 @@ def test_finite_quotients_distinguish_torus_from_same_homology_wedge():
         backend="python",
     )
 
-    assert result.field_profiles == ((2, (0, 2, 1), (0, 2, 1)), ("Q", (0, 2, 1), (0, 2, 1)))
+    assert result.field_profiles == (
+        (2, (0, 2, 1), (0, 2, 1)),
+        ("Q", (0, 2, 1), (0, 2, 1)),
+    )
     assert result.status is pycombtop.HomotopyComparisonStatus.PROVED_NOT_EQUIVALENT
     assert result.finite_quotient_profiles == ((6, 18, 36),)
 
