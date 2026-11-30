@@ -54,14 +54,14 @@ from .covering_divergence_search import (
     CoveringSearchStatus,
     search_covering_divergence,
 )
-from .finite_quotients import (
-    HomomorphismCountResult,
-    count_presentation_homomorphisms,
-)
 from .facet_punctures import (
     FacetPunctureWedgeCertificate,
     facet_puncture_wedge_certificate,
     verify_facet_puncture_wedge,
+)
+from .finite_quotients import (
+    HomomorphismCountResult,
+    count_presentation_homomorphisms,
 )
 from .flag_edge_star import (
     FlagMove,
