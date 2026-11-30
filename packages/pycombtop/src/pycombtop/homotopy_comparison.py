@@ -1,9 +1,12 @@
 """Conservative comparison of finite simplicial homotopy types.
 
 Positive answers require a verified simplicial homotopy-equivalence
-certificate. Negative answers require a mismatch in a selected homology
-invariant or an optional Steenrod-square or graded cohomology-ring rank
-invariant. Matching invariants without a certificate are inconclusive.
+certificate. Negative answers require a mismatch in a selected homotopy
+invariant: reduced homology over a selected coefficient field, a positive
+Steenrod-square rank, a graded cohomology multiplication-map rank, an
+integral cohomology group, or a homomorphism count into a selected finite
+permutation group. Optional comparisons are disabled by default. Matching
+invariant profiles without a verified certificate are inconclusive.
 """
 
 from __future__ import annotations
@@ -141,32 +144,56 @@ def compare_homotopy(
     """Compare finite simplicial complexes without overclaiming.
 
     A supplied certificate is independently verified first. If it verifies,
-    the result is PROVED_EQUIVALENT and no homology is computed.
+    the result is PROVED_EQUIVALENT and no homology or optional obstruction
+    calculations are needed.
 
     Otherwise, exact reduced homology is compared over each requested field
     (by default GF(2) and Q). A mismatch over any one field proves that the
     complexes are not homotopy equivalent. If compare_steenrod_squares is
     true, the ranks of all positive mod-2 Steenrod squares are compared as
     additional homotopy obstructions. Since Steenrod operations are natural,
-    a rank mismatch proves that the complexes are not homotopy equivalent.
-    The fields argument must then include GF(2).
+    a rank mismatch proves non-equivalence. The fields argument must then
+    include GF(2).
 
-    If all requested profiles agree, the result is INCONCLUSIVE: matching
-    homology and Steenrod ranks do not prove homotopy equivalence. Increase
-    fields to test additional prime characteristics; no finite default
-    field list detects all possible torsion. If compare_cohomology_rings is
-    true, the ranks of the graded multiplication maps
-    H^p tensor H^q -> H^(p+q) are also compared over every selected field.
-    These ranks are basis-independent; a mismatch proves that the graded
-    cohomology rings are not isomorphic. Matching ranks are only a partial
-    ring fingerprint and remain inconclusive. If
+    If compare_cohomology_rings is true, the ranks of the graded
+    multiplication maps H^p tensor H^q -> H^(p+q) are compared over every
+    selected field. These ranks are basis-independent; a mismatch proves
+    that the graded cohomology rings are not isomorphic. Matching ranks are
+    only a partial ring fingerprint and remain inconclusive. If
     compare_integral_cohomology is true, free ranks and torsion invariant
     factors of integral cohomology are compared degree by degree. A mismatch
     proves non-equivalence; matching integral groups remain inconclusive.
 
-    HomologyResourceLimit is converted into an inconclusive result. Other
-    invalid inputs, including invalid coefficient fields, raise their usual
-    TypeError or ValueError.
+    If finite_quotient_groups is nonempty, each entry must be a finite
+    SymPy PermutationGroup. Both input complexes must be connected. The
+    comparison extracts their 2-skeleta, constructs cellular presentations,
+    and applies bounded elementary generator-relator eliminations. It then
+    counts homomorphisms from each fundamental group into each supplied
+    finite group. Different counts for any one group prove that the
+    fundamental groups are not isomorphic, hence that the spaces are not
+    homotopy equivalent. Matching counts are inconclusive and do not
+    establish group isomorphism. The resulting finite_quotient_profiles
+    are ordered like finite_quotient_groups and contain (target group order,
+    source count, target count).
+
+    The presentation-reduction and homomorphism-enumeration computations
+    are bounded by max_finite_quotient_presentation_letters and
+    max_finite_quotient_assignments, respectively. If either budget is
+    exhausted, the comparison is inconclusive; no partial homomorphism count
+    is reported. Finite quotients are explicit targets supplied by the
+    caller: this routine does not search for quotients or decide group
+    isomorphism.
+
+    If all requested invariant profiles agree and no certificate verifies,
+    the result is INCONCLUSIVE. Agreement of any finite collection of these
+    invariants does not prove homotopy equivalence. Increase fields to test
+    additional prime characteristics; no finite default field list detects
+    all possible torsion.
+
+    Homology and presentation resource exhaustion is converted into an
+    inconclusive result. Other invalid inputs, including invalid coefficient
+    fields and invalid finite-group targets, raise their usual TypeError or
+    ValueError.
     """
     if not isinstance(source, SimplicialComplex) or not isinstance(
         target, SimplicialComplex
