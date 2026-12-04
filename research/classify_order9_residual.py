@@ -128,6 +128,10 @@ def load_progress(
         index = record.get("graph_index")
         if not isinstance(index, int):
             raise ValueError(f"{path}:{line_number}: missing graph_index")
+        if record.get("run_signature") != run_signature:
+            raise ValueError(
+                f"{path}:{line_number}: checkpoint has a different run signature"
+            )
         event = record.get("event")
         if event == "classification":
             classified.add(index)
@@ -559,12 +563,7 @@ def main() -> int:
         run_configuration, sort_keys=True, separators=(",", ":")
     )
     run_signature = hashlib.sha256(canonical_config.encode("utf-8")).hexdigest()
-    _RUN_METADATA.update(
-        {
-            "run_signature": run_signature,
-            "run_configuration": run_configuration,
-        }
-    )
+    _RUN_METADATA.update({"run_signature": run_signature})
 
     if args.output.exists() and args.output.stat().st_size > 0:
         classified, completed_iterates, finished = load_progress(
