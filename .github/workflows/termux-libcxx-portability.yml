@@ -1,0 +1,35 @@
+name: Termux libc++ native source portability
+
+on:
+  pull_request:
+    paths:
+      - "packages/pycliques/src/pycliques/_octahedral_incidence_walk.cpp"
+      - ".github/workflows/termux-libcxx-portability.yml"
+  push:
+    branches:
+      - "codex/termux-libcxx-incidence-20261204"
+    paths:
+      - "packages/pycliques/src/pycliques/_octahedral_incidence_walk.cpp"
+      - ".github/workflows/termux-libcxx-portability.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compile-libcxx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Clang and libc++
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang libc++-dev libc++abi-dev
+
+      - name: Compile incidence worker against libc++
+        run: |
+          clang++ --version
+          clang++ -O2 -std=c++17 -stdlib=libc++ \
+            packages/pycliques/src/pycliques/_octahedral_incidence_walk.cpp \
+            -o "$RUNNER_TEMP/incidence-walk-libcxx"
+          test -x "$RUNNER_TEMP/incidence-walk-libcxx"
