@@ -17,6 +17,7 @@ does not establish that no other divergent retraction exists.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,7 @@ from pycombtop import recursive_betti_upper_bounds
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "indeterminate_order_9.txt"
 DEFAULT_OUTPUT = ROOT / "research" / "order9_residual_results.jsonl"
+_RUN_METADATA: dict[str, Any] = {}
 
 
 def read_indeterminate_graphs(path: Path) -> list[tuple[int, str]]:
@@ -74,8 +76,10 @@ def read_indeterminate_graphs(path: Path) -> list[tuple[int, str]]:
     return entries
 
 
-def load_progress(path: Path) -> tuple[set[int], dict[int, set[int]], set[int]]:
-    """Return classified, completed-iterate, and finished graph indices.
+def load_progress(
+    path: Path, *, run_signature: str
+) -> tuple[set[int], dict[int, set[int]], set[int]]:
+    """Return progress after validating the exact input and run configuration.
 
     A final incomplete JSON line is discarded. This makes an abrupt process
     termination safe without silently accepting malformed complete records.
@@ -95,7 +99,24 @@ def load_progress(path: Path) -> tuple[set[int], dict[int, set[int]], set[int]]:
             stream.writelines(lines)
             stream.flush()
 
-    for line_number, line in enumerate(lines, start=1):
+    if not lines:
+        return classified, iterates, finished
+    try:
+        header = json.loads(lines[0])
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}:1: malformed run-configuration record") from exc
+    if header.get("event") != "run_config":
+        raise ValueError(
+            f"{path} has no run-configuration header; use --no-resume "
+            "or choose a new output path"
+        )
+    if header.get("run_signature") != run_signature:
+        raise ValueError(
+            f"{path} belongs to a different input or parameter configuration; "
+            "use --no-resume or choose a new output path"
+        )
+
+    for line_number, line in enumerate(lines[1:], start=2):
         if not line.strip():
             continue
         try:
@@ -110,6 +131,10 @@ def load_progress(path: Path) -> tuple[set[int], dict[int, set[int]], set[int]]:
         event = record.get("event")
         if event == "classification":
             classified.add(index)
+            # Recover a definitive classifier result if interruption occurred
+            # after its durable record but before any separate completion event.
+            if record.get("verdict") != Verdict.INDETERMINATE.name:
+                finished.add(index)
         elif event == "iterate":
             iterates.setdefault(index, set()).add(record["iterate"])
         elif event == "finished":
@@ -118,9 +143,10 @@ def load_progress(path: Path) -> tuple[set[int], dict[int, set[int]], set[int]]:
 
 
 def append_record(path: Path, record: dict[str, Any]) -> None:
-    """Append and flush one self-contained progress record."""
+    """Append and flush one self-contained, configuration-stamped record."""
+    stamped = {**_RUN_METADATA, **record}
     with path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(record, sort_keys=True) + "\n")
+        stream.write(json.dumps(stamped, sort_keys=True) + "\n")
         stream.flush()
 
 
@@ -145,6 +171,12 @@ def classify_initial(
         "iterations_checked": result.iterations_checked,
         "bound_exceeded": result.bound_exceeded,
         "certificate_rule": certificate.rule if certificate is not None else None,
+        "classifier_parameters": {
+            "tries": tries,
+            "bound": bound,
+            "clockwork_depth": 2,
+            "retraction_depth": 2,
+        },
     }
 
 
@@ -159,6 +191,8 @@ def inspect_iterate(
     max_states: int,
     max_assignments: int,
     homology_states: int,
+    tries: int,
+    bound: int,
 ) -> tuple[dict[str, Any], bool]:
     """Search one pared iterate; return its record and whether it proves divergence."""
     bounds = recursive_betti_upper_bounds(
@@ -217,6 +251,8 @@ def inspect_iterate(
                 "max_states_per_family": max_states,
                 "max_assignments_per_family": max_assignments,
                 "homology_states": homology_states,
+                "tries": tries,
+                "bound": bound,
             },
             "families": families,
         },
@@ -278,6 +314,9 @@ def run_graph(
                 },
             )
             print(f"{index} classifier ERROR {type(exc).__name__}: {exc}", flush=True)
+            # The required first stage did not complete. Leave the graph
+            # unfinished so the next invocation retries this classifier.
+            return
 
     # Reconstruct the sequence deterministically. Level zero is completely
     # pared, and each subsequent level is the completely pared clique graph.
@@ -367,6 +406,8 @@ def run_graph(
                 max_states=max_states,
                 max_assignments=max_assignments,
                 homology_states=homology_states,
+                tries=tries,
+                bound=bound,
             )
             append_record(output, record)
             completed_iterates.setdefault(index, set()).add(iterate)
@@ -489,7 +530,52 @@ def main() -> int:
     if args.no_resume and args.output.exists():
         args.output.unlink()
 
-    classified, completed_iterates, finished = load_progress(args.output)
+    run_configuration = {
+        "schema_version": 1,
+        "input_path": str(args.input.resolve()),
+        "graphs": [
+            {"graph_index": index, "graph6": graph6}
+            for index, graph6 in entries
+        ],
+        "parameters": {
+            "tries": args.tries,
+            "bound": args.bound,
+            "max_target_order": args.max_target_order,
+            "max_patterns": args.max_patterns,
+            "max_states": args.max_states,
+            "max_assignments": args.max_assignments,
+            "homology_states": args.homology_states,
+            "preflight_index": args.preflight_index,
+            "count_states": args.count_states,
+            "families": list(FAMILIES),
+            "clockwork_depth": 2,
+            "retraction_depth": 2,
+            "adaptive_homology_pivots": 2,
+            "pare_initial": True,
+            "relabel": True,
+        },
+    }
+    canonical_config = json.dumps(run_configuration, sort_keys=True, separators=(",", ":"))
+    run_signature = hashlib.sha256(canonical_config.encode("utf-8")).hexdigest()
+    _RUN_METADATA.update(
+        {
+            "run_signature": run_signature,
+            "run_configuration": run_configuration,
+        }
+    )
+
+    if args.output.exists():
+        classified, completed_iterates, finished = load_progress(
+            args.output, run_signature=run_signature
+        )
+    else:
+        classified, completed_iterates, finished = set(), {}, set()
+        append_record(
+            args.output,
+            {"event": "run_config", "run_signature": run_signature,
+             "run_configuration": run_configuration},
+        )
+
     for index, graph6 in entries:
         if index in finished:
             print(f"{index} already finished; skipping", flush=True)
