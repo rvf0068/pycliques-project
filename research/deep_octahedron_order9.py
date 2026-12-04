@@ -114,6 +114,9 @@ def main() -> int:
             "Place indeterminate_order_9.txt in the repository root or pass --input."
         )
 
+    if args.input.resolve() == args.output.resolve():
+        parser.error("--output must differ from --input; refusing to overwrite the input file")
+
     entries = read_indeterminate_graphs(args.input)
     if not entries:
         parser.error(f"no graph records found in {args.input}")
