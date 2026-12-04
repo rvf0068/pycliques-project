@@ -1710,6 +1710,7 @@ dependencies = [
 dev = [
     { name = "jupyter" },
     { name = "mypy" },
+    { name = "pycombtop", extras = ["gudhi"] },
     { name = "pydata-sphinx-theme" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1745,6 +1746,7 @@ requires-dist = [
 dev = [
     { name = "jupyter", specifier = ">=1.1.1" },
     { name = "mypy", specifier = ">=1.15.0" },
+    { name = "pycombtop", extras = ["gudhi"] },
     { name = "pydata-sphinx-theme", specifier = ">=0.15.4" },
     { name = "pytest", specifier = ">=8.3.3" },
     { name = "pytest-cov" },
