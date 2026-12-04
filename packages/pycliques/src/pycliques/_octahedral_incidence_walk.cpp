@@ -1,5 +1,5 @@
 // Adaptive weighted cut walk adapted from blind_octahedral_retractions.org.
-// GNU libstdc++ bit scanning; only validated compact supports enter this worker.
+// Uses GNU bit scans when available and standard C++17 bitset::test otherwise.
 #include <algorithm>
 #include <array>
 #include <bitset>
@@ -23,6 +23,21 @@ struct Cut {
 bool adaptive;
 int n, ground_bytes;
 VertexSet full;
+
+// Return the first set bit strictly after previous (or from zero when
+// previous is -1). libstdc++ has efficient private extensions; libc++ does
+// not, so use the portable C++17 bitset::test interface there.
+int next_vertex(const VertexSet &bits, int previous = -1) {
+#ifdef __GLIBCXX__
+  return static_cast<int>(previous < 0 ? bits._Find_first()
+                                       : bits._Find_next(previous));
+#else
+  for (int i = previous + 1; i < n; ++i)
+    if (bits.test(i))
+      return i;
+  return n;
+#endif
+}
 Word ground;
 vector<Word> supports;
 vector<VertexSet> disjoint;
@@ -113,7 +128,7 @@ Word best_anchored_cut(int a, int b, const VertexSet &need,
     fl.add(2 + __builtin_ctzll(y), 1, inf);
   for (int dir = 0; dir < 2; dir++) {
     const auto &hs = dir ? disjoint[a] : disjoint[b];
-    for (int x = hs._Find_first(); x < n; x = hs._Find_next(x)) {
+    for (int x = next_vertex(hs); x < n; x = next_vertex(hs, x)) {
       int w = need[x]           ? (adaptive ? 1300 * (1 + miss_weight[x]) : 3000) +
                                       (variation ? draw(160) : 0)
               : covered_once[x] ? 10 + (variation ? draw(10) : 0)
@@ -192,9 +207,9 @@ int score(const VertexSet &prop, const VertexSet &need,
 bool add_pair(vector<Cut> &st, int olda, int oldb, int variation) {
   auto [need, covered_once, allow] = cut_totals(st);
   vector<pair<int, int>> edges;
-  for (int a = allow._Find_first(); a < n; a = allow._Find_next(a)) {
+  for (int a = next_vertex(allow); a < n; a = next_vertex(allow, a)) {
     VertexSet opts = disjoint[a] & allow;
-    for (int b = opts._Find_next(a); b < n; b = opts._Find_next(b))
+    for (int b = next_vertex(opts, a); b < n; b = next_vertex(opts, b))
       edges.emplace_back(a, b);
   }
   if (edges.empty())
@@ -233,7 +248,7 @@ bool add_pair(vector<Cut> &st, int olda, int oldb, int variation) {
     for (int d = 0; d < 2; d++) {
       VertexSet opts = (d ? disjoint[a] : disjoint[b]) & need;
       vector<int> vs;
-      for (int x = opts._Find_first(); x < n; x = opts._Find_next(x))
+      for (int x = next_vertex(opts); x < n; x = next_vertex(opts, x))
         vs.push_back(x);
       shuffle(vs.begin(), vs.end(), rng);
       int num = min<int>(5, vs.size());
@@ -328,7 +343,7 @@ int main(int argc, char **argv) {
     }
     auto prev = cut_totals(local);
     if (adaptive && ((it % 23 == 2 && stalled_steps > 12) || it % 59 == 11)) {
-      for (int x = prev.need._Find_first(); x < n; x = prev.need._Find_next(x)) {
+      for (int x = next_vertex(prev.need); x < n; x = next_vertex(prev.need, x)) {
         if (miss_weight[x] < 15)
           miss_weight[x]++;
       }
@@ -357,11 +372,11 @@ int main(int argc, char **argv) {
     if (adaptive && !trial.empty() && trial.size() < 64 && prev.need.any() &&
         draw(100) < 57) {
       vector<int> holes;
-      for (int x = prev.need._Find_first(); x < n; x = prev.need._Find_next(x))
+      for (int x = next_vertex(prev.need); x < n; x = next_vertex(prev.need, x))
         holes.push_back(x);
       int x = holes[draw(holes.size())];
       vector<int> cand;
-      for (int a = disjoint[x]._Find_first(); a < n; a = disjoint[x]._Find_next(a))
+      for (int a = next_vertex(disjoint[x]); a < n; a = next_vertex(disjoint[x], a))
         cand.push_back(a);
       shuffle(cand.begin(), cand.end(), rng);
       int val = 1e9, pa = -1, pb = -1;
@@ -369,7 +384,7 @@ int main(int argc, char **argv) {
       for (int j = 0; j < (int)trial.size(); j++) {
         const auto &p = trial[j];
         VertexSet h = disjoint[p.a] | disjoint[p.b];
-        for (int v = h._Find_first(); v < n; v = h._Find_next(v))
+        for (int v = next_vertex(h); v < n; v = next_vertex(h, v))
           blockers[v] |= Word(1) << j;
       }
       int stop = min<int>(cand.size(), 5 + draw(18));
@@ -377,8 +392,8 @@ int main(int argc, char **argv) {
       int intensity = 35 + draw(150);
       for (int t = 0; t < stop; t++) {
         int a = cand[t];
-        for (int b = disjoint[a]._Find_first(); b < n;
-             b = disjoint[a]._Find_next(b)) {
+        for (int b = next_vertex(disjoint[a]); b < n;
+             b = next_vertex(disjoint[a], b)) {
           Word bits = blockers[a] | blockers[b];
           int local = __builtin_popcountll(bits) * intensity + draw(160);
           if (a == x || b == x)
