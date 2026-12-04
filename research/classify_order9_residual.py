@@ -23,7 +23,7 @@ from typing import Any
 
 import networkx as nx
 
-from pycliques import CliqueSequence
+from pycliques import CliqueSequence, count_maximal_cliques
 from pycliques.small import Verdict, classify_clique_behavior
 from pycliques.targeted_retractions import (
     FAMILIES,
@@ -238,6 +238,8 @@ def run_graph(
     max_states: int,
     max_assignments: int,
     homology_states: int,
+    preflight_index: int,
+    count_states: int,
 ) -> None:
     """Resume and process one graph, checkpointing every stage."""
     graph = nx.from_graph6_bytes(graph6.encode("ascii"))
@@ -289,6 +291,45 @@ def run_graph(
     failed_iterates: set[int] = set()
 
     for iterate in range(tries):
+        if iterate == 1 and index == preflight_index:
+            initial_pared = sequence[0]
+            exact_count = count_maximal_cliques(
+                initial_pared,
+                max_states=count_states,
+            )
+            append_record(
+                output,
+                {
+                    "event": "clique_count_preflight",
+                    "graph_index": index,
+                    "graph6": graph6,
+                    "source_iterate": 0,
+                    "next_iterate": 1,
+                    "exact_count": exact_count,
+                    "count_states": count_states,
+                },
+            )
+            if exact_count is not None and exact_count > bound:
+                append_record(
+                    output,
+                    {
+                        "event": "finished",
+                        "graph_index": index,
+                        "graph6": graph6,
+                        "outcome": "inconclusive_exact_count_exceeds_bound",
+                        "next_iterate_order": exact_count,
+                        "reason": (
+                            "the exact number of maximal cliques exceeds the "
+                            "configured construction bound"
+                        ),
+                    },
+                )
+                print(
+                    f"{index} exact next-iterate order={exact_count} exceeds bound={bound}",
+                    flush=True,
+                )
+                return
+
         current = sequence[iterate]
         if current is None:
             if failed_iterates:
@@ -408,6 +449,13 @@ def main() -> int:
     parser.add_argument("--max-assignments", type=int, default=500_000)
     parser.add_argument("--homology-states", type=int, default=100_000)
     parser.add_argument(
+        "--preflight-index",
+        type=int,
+        default=260910,
+        help="graph index whose first clique-graph order is counted exactly (0 disables)",
+    )
+    parser.add_argument("--count-states", type=int, default=1_000_000)
+    parser.add_argument(
         "--no-resume",
         action="store_true",
         help="start a fresh output file instead of resuming existing JSONL results",
@@ -429,6 +477,7 @@ def main() -> int:
         args.max_states,
         args.max_assignments,
         args.homology_states,
+        args.count_states,
     ) < 1:
         parser.error("all search budgets must be positive")
 
@@ -458,6 +507,8 @@ def main() -> int:
             max_states=args.max_states,
             max_assignments=args.max_assignments,
             homology_states=args.homology_states,
+            preflight_index=args.preflight_index,
+            count_states=args.count_states,
         )
 
     print(f"Progress and results saved to {args.output}", flush=True)
