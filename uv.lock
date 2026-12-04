@@ -1710,7 +1710,7 @@ dependencies = [
 dev = [
     { name = "jupyter" },
     { name = "mypy" },
-    { name = "pycombtop", extras = ["gudhi"] },
+    { name = "pycombtop", extra = ["gudhi"] },
     { name = "pydata-sphinx-theme" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1727,7 +1727,7 @@ lint = [
     { name = "ruff" },
 ]
 test = [
-    { name = "pycombtop", extras = ["gudhi"] },
+    { name = "pycombtop", extra = ["gudhi"] },
     { name = "pytest" },
     { name = "pytest-cov" },
 ]
@@ -1746,7 +1746,7 @@ requires-dist = [
 dev = [
     { name = "jupyter", specifier = ">=1.1.1" },
     { name = "mypy", specifier = ">=1.15.0" },
-    { name = "pycombtop", extras = ["gudhi"] },
+    { name = "pycombtop", extra = ["gudhi"] },
     { name = "pydata-sphinx-theme", specifier = ">=0.15.4" },
     { name = "pytest", specifier = ">=8.3.3" },
     { name = "pytest-cov" },
@@ -1763,7 +1763,7 @@ lint = [
     { name = "ruff", specifier = ">=0.11.0" },
 ]
 test = [
-    { name = "pycombtop", extras = ["gudhi"] },
+    { name = "pycombtop", extra = ["gudhi"] },
     { name = "pytest", specifier = ">=8.3.3" },
     { name = "pytest-cov" },
 ]
