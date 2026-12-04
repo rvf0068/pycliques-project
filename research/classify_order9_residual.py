@@ -580,6 +580,19 @@ def main() -> int:
             },
         )
 
+    # If interruption truncated the very first header record, load_progress
+    # has removed it and left an empty file. Restore the header before appending
+    # any checkpoints.
+    if args.output.stat().st_size == 0:
+        append_record(
+            args.output,
+            {
+                "event": "run_config",
+                "run_signature": run_signature,
+                "run_configuration": run_configuration,
+            },
+        )
+
     for index, graph6 in entries:
         if index in finished:
             print(f"{index} already finished; skipping", flush=True)
