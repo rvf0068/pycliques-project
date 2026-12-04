@@ -13,8 +13,10 @@ dependencies = [
     "pycliques",
     "sympy>=1.14.0",
     "scipy>=1.11",
-    "gudhi==3.13.0",
 ]
+
+[project.optional-dependencies]
+gudhi = ["gudhi==3.13.0"]
 
 [project.scripts]
 homotopy-indeterminate = "pycombtop.homotopy_file:main"
