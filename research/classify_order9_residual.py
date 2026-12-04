@@ -555,7 +555,9 @@ def main() -> int:
             "relabel": True,
         },
     }
-    canonical_config = json.dumps(run_configuration, sort_keys=True, separators=(",", ":"))
+    canonical_config = json.dumps(
+        run_configuration, sort_keys=True, separators=(",", ":")
+    )
     run_signature = hashlib.sha256(canonical_config.encode("utf-8")).hexdigest()
     _RUN_METADATA.update(
         {
@@ -564,7 +566,7 @@ def main() -> int:
         }
     )
 
-    if args.output.exists():
+    if args.output.exists() and args.output.stat().st_size > 0:
         classified, completed_iterates, finished = load_progress(
             args.output, run_signature=run_signature
         )
@@ -572,8 +574,11 @@ def main() -> int:
         classified, completed_iterates, finished = set(), {}, set()
         append_record(
             args.output,
-            {"event": "run_config", "run_signature": run_signature,
-             "run_configuration": run_configuration},
+            {
+                "event": "run_config",
+                "run_signature": run_signature,
+                "run_configuration": run_configuration,
+            },
         )
 
     for index, graph6 in entries:
