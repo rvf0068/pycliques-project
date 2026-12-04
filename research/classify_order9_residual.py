@@ -66,7 +66,7 @@ def read_indeterminate_graphs(path: Path) -> list[tuple[int, str]]:
             # Validate the encoding now, before starting a long batch.
             try:
                 nx.from_graph6_bytes(graph6.encode("ascii"))
-            except (UnicodeEncodeError, ValueError) as exc:
+            except (UnicodeEncodeError, nx.NetworkXException, ValueError) as exc:
                 raise ValueError(
                     f"{path}:{line_number}: invalid graph6 encoding {graph6!r}"
                 ) from exc
@@ -211,6 +211,13 @@ def inspect_iterate(
             "homology_states": bounds.states_explored,
             "homology_limited": bounds.is_limited,
             "reduced_euler_characteristic": bounds.reduced_euler_characteristic,
+            "search_budgets": {
+                "max_target_order": max_target_order,
+                "max_patterns_per_family": max_patterns,
+                "max_states_per_family": max_states,
+                "max_assignments_per_family": max_assignments,
+                "homology_states": homology_states,
+            },
             "families": families,
         },
         divergent,
