@@ -286,10 +286,18 @@ def run_graph(
         relabel=True,
     )
     already_done = completed_iterates.get(index, set())
+    failed_iterates: set[int] = set()
 
     for iterate in range(tries):
         current = sequence[iterate]
         if current is None:
+            if failed_iterates:
+                print(
+                    f"{index} stopped at iterate {iterate}; "
+                    f"earlier iterate errors still need retry: {sorted(failed_iterates)}",
+                    flush=True,
+                )
+                return
             append_record(
                 output,
                 {
@@ -343,6 +351,7 @@ def run_graph(
                 )
                 return
         except Exception as exc:
+            failed_iterates.add(iterate)
             append_record(
                 output,
                 {
@@ -358,6 +367,14 @@ def run_graph(
                 flush=True,
             )
             # Do not mark this iterate complete; a resumed run retries it.
+
+    if failed_iterates:
+        print(
+            f"{index} incomplete; iterate errors will be retried: "
+            f"{sorted(failed_iterates)}",
+            flush=True,
+        )
+        return
 
     append_record(
         output,
