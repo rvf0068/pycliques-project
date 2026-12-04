@@ -115,7 +115,9 @@ def main() -> int:
         )
 
     if args.input.resolve() == args.output.resolve():
-        parser.error("--output must differ from --input; refusing to overwrite the input file")
+        parser.error(
+            "--output must differ from --input; refusing to overwrite the input file"
+        )
 
     entries = read_indeterminate_graphs(args.input)
     if not entries:
