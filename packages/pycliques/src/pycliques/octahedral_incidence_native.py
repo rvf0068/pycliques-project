@@ -1,4 +1,4 @@
-"""Explicitly built portable C++17 adaptive cut walk for implicit intersection graphs."""
+"""Explicitly built portable C++17 cut walk for implicit intersection graphs."""
 
 from __future__ import annotations
 
