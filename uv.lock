@@ -1726,6 +1726,7 @@ lint = [
     { name = "ruff" },
 ]
 test = [
+    { name = "pycombtop", extras = ["gudhi"] },
     { name = "pytest" },
     { name = "pytest-cov" },
 ]
@@ -1760,6 +1761,7 @@ lint = [
     { name = "ruff", specifier = ">=0.11.0" },
 ]
 test = [
+    { name = "pycombtop", extras = ["gudhi"] },
     { name = "pytest", specifier = ">=8.3.3" },
     { name = "pytest-cov" },
 ]
@@ -1769,7 +1771,6 @@ name = "pycombtop"
 version = "0.1.0"
 source = { editable = "packages/pycombtop" }
 dependencies = [
-    { name = "gudhi" },
     { name = "networkx" },
     { name = "numpy" },
     { name = "pycliques" },
@@ -1777,15 +1778,21 @@ dependencies = [
     { name = "sympy" },
 ]
 
+[package.optional-dependencies]
+gudhi = [
+    { name = "gudhi" },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "gudhi", specifier = "==3.13.0" },
+    { name = "gudhi", marker = "extra == 'gudhi'", specifier = "==3.13.0" },
     { name = "networkx", specifier = ">=3.6" },
     { name = "numpy" },
     { name = "pycliques", editable = "packages/pycliques" },
     { name = "scipy", specifier = ">=1.11" },
     { name = "sympy", specifier = ">=1.14.0" },
 ]
+provides-extras = ["gudhi"]
 
 [[package]]
 name = "pycparser"
