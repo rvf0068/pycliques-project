@@ -40,6 +40,12 @@ pip install ./packages/pycombtop
 pip install ./packages/pyhomrep
 ```
 
+GUDHI is an optional accelerator for `pycombtop` homology. The ordinary
+`pycombtop` installation uses its exact pure-Python backend when GUDHI is
+unavailable. Install the extra with `pip install "pycombtop[gudhi]"` on
+platforms with a compatible GUDHI distribution. For native Termux/Android
+build instructions, see [docs/termux_gudhi.md](docs/termux_gudhi.md).
+
 ## Working with the repository
 
 Run `make test` for package, doctest and fast research coverage, or `make research-test` for the research tests. The ordinary suite excludes census-scale replays marked `slow`. The dedicated workflows carry out the native and MILP checks.
