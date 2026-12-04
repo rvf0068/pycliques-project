@@ -44,6 +44,10 @@ jobs:
         if: matrix.package == 'pycliques'
         run: sudo apt-get update && sudo apt-get install -y libz3-4
 
+      - name: Install optional GUDHI test backend
+        if: matrix.package == 'pycombtop'
+        run: uv pip install --python .venv/bin/python "gudhi==3.13.0"
+
       - name: Run Tests
         timeout-minutes: 15
         run: |
@@ -59,7 +63,7 @@ jobs:
         uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage-${{ matrix.package }}.xml
+          files: ./coverage-${PACKAGE}.xml
           flags: ${{ matrix.package }}
           fail_ci_if_error: false # Don't break build if Codecov is down
 

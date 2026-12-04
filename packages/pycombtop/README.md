@@ -2,6 +2,14 @@
 
 Build simplicial complexes from generating faces and use reductions, matchings, homology and covering graphs to study their topology. Install from the repository root with `uv sync` or `pip install ./packages/pycliques ./packages/pycombtop`.
 
+The exact simplicial homology API has a portable pure-Python backend and can use GUDHI as an accelerator. The default installation does not require GUDHI; when it is absent, `backend="auto"` falls back to exact sparse boundary reduction. To install the accelerated backend where a compatible GUDHI distribution is available, use:
+
+```bash
+pip install "pycombtop[gudhi]"
+```
+
+To select the backend explicitly, pass `backend="gudhi"` or `backend="python"` to `simplicial_homology`. The GUDHI backend supports absolute homology over prime fields; relative pairs and rational coefficients use the Python backend.
+
 ```python
 import networkx as nx
 from pycombtop import homotopy_type_with_verdict
@@ -15,7 +23,6 @@ Use `kind` to distinguish a proved wedge, reduced Betti numbers over GF(2), and 
 For exact simplicial homology, use `simplicial_homology(X, field=2)`. Select a prime field with `field=p`, rational coefficients with `field="Q"`, or the portable exact reducer with `backend="python"`. Relative homology is available with `relative_to=A`. The automatic backend uses GUDHI when appropriate and falls back to the pure-Python implementation.
 
 [Certified reductions and references](https://github.com/rvf0068/pycliques-project/blob/main/docs/certified_homotopy.md)
-
 
 ## Integral homology
 

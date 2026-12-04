@@ -22,7 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
       - name: Install verified GUDHI backend
-        run: uv sync --frozen --python 3.11
+        run: |
+          uv sync --frozen --python 3.11
+          uv pip install --python .venv/bin/python "gudhi==3.13.0"
       - name: Retrieve PINNED historical homotopy census records (read-only)
         run: |
           git clone --depth 1 --filter=blob:none https://github.com/rvf0068/pycliques-homotopy-census.git "$RUNNER_TEMP/homotopy-census"
