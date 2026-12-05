@@ -143,8 +143,12 @@ if raw is not None:
 ```
 
 Compile the optional weighted walk explicitly with
-`python -m pycliques.octahedral_incidence_native --build` (GNU C++17/libstdc++).
-The walk currently supports at most 64 ground atoms and 1280 active host
+`python -m pycliques.octahedral_incidence_native --build`. GCC/libstdc++ is
+supported, and Clang/libc++ is supported as well; on Android Termux select it
+with `CXX=clang++ python -m pycliques.octahedral_incidence_native --build`.
+The libc++ implementation uses standard C++17 `bitset::test` iteration,
+while libstdc++ retains its optimized bit-scan extensions. The walk currently
+supports at most 64 ground atoms and 1280 active host
 vertices. Its state is a family of compatible antipodal pairs and cuts
 separating their supports. A cut covers every support contained wholly in
 one shore. An anchored weighted minimum-cut optimization favors uncovered
