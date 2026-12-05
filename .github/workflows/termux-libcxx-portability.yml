@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "packages/pycliques/src/pycliques/_octahedral_incidence_walk.cpp"
+      - "packages/pycliques/src/pycliques/octahedral_incidence.py"
+      - "docs/coaffine_octahedral_search.md"
       - ".github/workflows/termux-libcxx-portability.yml"
   push:
     branches:
       - "codex/termux-libcxx-incidence-20261204"
     paths:
       - "packages/pycliques/src/pycliques/_octahedral_incidence_walk.cpp"
+      - "packages/pycliques/src/pycliques/octahedral_incidence.py"
+      - "docs/coaffine_octahedral_search.md"
       - ".github/workflows/termux-libcxx-portability.yml"
 
 permissions:
@@ -21,15 +25,66 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install Clang and libc++
         run: |
           sudo apt-get update
           sudo apt-get install --yes clang libc++-dev libc++abi-dev
 
-      - name: Compile incidence worker against libc++
+      - name: Install pycliques and Python requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install networkx==3.6.1
+          python -m pip install -e packages/pycliques
+
+      - name: Compile incidence worker against libc++ and run a walk
         run: |
           clang++ --version
           clang++ -O2 -std=c++17 -stdlib=libc++ \
             packages/pycliques/src/pycliques/_octahedral_incidence_walk.cpp \
             -o "$RUNNER_TEMP/incidence-walk-libcxx"
           test -x "$RUNNER_TEMP/incidence-walk-libcxx"
+          INCIDENCE_WALK="$RUNNER_TEMP/incidence-walk-libcxx" python - <<'PY'
+          import os
+          from pathlib import Path
+
+          import pycliques as pc
+          from pycliques.retractions import RetractionSearchStatus
+
+          # Six coordinate halfspaces in the 3-cube have intersection graph O_3.
+          host = pc.ImplicitCliqueGraph.from_family(
+              [
+                  {
+                      vertex
+                      for vertex in range(8)
+                      if (vertex >> coordinate) & 1 == bit
+                  }
+                  for coordinate in range(3)
+                  for bit in (0, 1)
+              ]
+          )
+          result = pc.find_octahedral_retraction_incidence(
+              host,
+              executable=Path(os.environ["INCIDENCE_WALK"]),
+              max_steps=20,
+              time_limit=10,
+          )
+          if result.status is not RetractionSearchStatus.FOUND:
+              raise SystemExit(
+                  f"libc++ incidence walk failed: {result.status.name}, "
+                  f"uncovered={result.uncovered}, step={result.states_explored}"
+              )
+          if result.dimension != 3 or result.uncovered != 0:
+              raise SystemExit(
+                  f"unexpected libc++ witness: O_{result.dimension}, "
+                  f"uncovered={result.uncovered}"
+              )
+          print(
+              f"PASS libc++ walk: O_{result.dimension}, "
+              f"{result.states_explored} steps, full retraction verified"
+          )
+          PY
