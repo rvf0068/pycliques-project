@@ -217,8 +217,11 @@ def find_octahedral_retraction_incidence(
 ) -> IncidenceOctahedronResult:
     """Search any octahedral dimension >= min_dimension in an implicit host.
 
-    'walk' uses the optional GNU C++17 weighted cut walk (at most 64 ground
-    atoms and 1280 active cliques). 'sat' uses the existing optional Linux
+    'walk' uses the optional portable C++17 weighted cut walk (at most 64
+    ground atoms and 1280 active cliques). It builds with GCC/libstdc++ or
+    Clang/libc++; the latter uses the standard bitset::test fallback.
+    Choose the compiler explicitly when building, e.g. CXX=clang++ on Termux.
+    'sat' uses the existing optional Linux
     Z3 shared library, exact incidence constraints and optional retained
     pairs. 'hybrid' uses half the wall budget for the walk, then tries SAT
     retaining a reproducibly sampled half of the best pairs. Failure of
