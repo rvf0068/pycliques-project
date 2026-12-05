@@ -1,4 +1,4 @@
-"""Explicitly built native adaptive cut walk for implicit intersection graphs."""
+"""Explicitly built portable C++17 cut walk for implicit intersection graphs."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def _cached(cache_dir: Path | None = None) -> Path:
 def build_incidence_native(
     *, compiler: str | None = None, cache_dir: Path | None = None
 ) -> Path:
-    """Explicitly compile the optional GNU C++17/libstdc++ walk."""
+    """Explicitly compile the optional C++17 walk (GCC/libstdc++ or Clang/libc++)."""
     cxx = compiler or os.environ.get("CXX", "g++")
     if shutil.which(cxx) is None:
         raise RuntimeError(f"C++ compiler {cxx!r} not found")
